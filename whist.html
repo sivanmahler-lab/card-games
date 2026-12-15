@@ -3765,7 +3765,7 @@ function openScoreboard(){
   const hasRounds = S.roundHistory && S.roundHistory.length;
   document.getElementById('scoreboard-content').innerHTML = `
     <h3 style="color:var(--gold-bright);margin-bottom:10px;">🏆 לוח תוצאות</h3>
-    ${S.carry && S.carry.games ? overallStandingsHTML(`מי מוביל: ניקוד מצטבר, ${S.carry.games} משחקים + המשחק הזה`) : ''}
+    ${S.carry && S.carry.games ? overallStandingsHTML('מי מוביל: ניקוד מצטבר, '+(S.carry.games===1?'המשחק הקודם':S.carry.games+' משחקים קודמים')+' + המשחק הזה') : ''}
     ${hasRounds ? whistScoreHTML(null) : '<p style="color:rgba(250,244,230,.7);margin:14px 0;">עדיין לא הסתיים אף סיבוב. הניקוד יופיע כאן אחרי הסיבוב הראשון.</p>'}
     <button class="btn-primary" onclick="closeScoreboard()">סגירה</button>
   `;
