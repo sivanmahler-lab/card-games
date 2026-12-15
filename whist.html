@@ -61,8 +61,8 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--felt-1);color:var(
    :cover on a min-height:100% body covers the same ground without that failure mode. */
 body{
   background-image:
-    linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)),
-    url('whist-pc.jpg'),
+    radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.38) 100%),
+    linear-gradient(transparent, transparent),
     repeating-linear-gradient(135deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 5px),
     radial-gradient(ellipse at 50% 20%, rgba(255,255,255,0.06), transparent 55%),
     radial-gradient(circle at 50% 50%, var(--felt-3) 0%, var(--felt-2) 55%, var(--felt-1) 100%);
@@ -72,8 +72,8 @@ body{
 @media (max-width:768px){
   body{
     background-image:
-      linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)),
-      url('whist-mobile.jpg'),
+      radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.38) 100%),
+      linear-gradient(transparent, transparent),
       repeating-linear-gradient(135deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 5px),
       radial-gradient(ellipse at 50% 20%, rgba(255,255,255,0.06), transparent 55%),
       radial-gradient(circle at 50% 50%, var(--felt-3) 0%, var(--felt-2) 55%, var(--felt-1) 100%);
@@ -148,8 +148,8 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
      as several comma-separated layers paints each independently: an earlier layer whose url()
      404s just shows nothing for that layer, not the whole property). */
   background-image:
-    linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)),
-    url('whist-pc.jpg'),
+    radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.38) 100%),
+    linear-gradient(transparent, transparent),
     repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0px, rgba(255,255,255,.025) 1px, transparent 1px, transparent 5px),
     radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.07), transparent 55%),
     radial-gradient(circle at 50% 50%, var(--felt-3) 0%, var(--felt-2) 55%, var(--felt-1) 100%);
@@ -160,8 +160,8 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
 @media (max-width:768px){
   #splash-screen{
     background-image:
-      linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)),
-      url('whist-mobile.jpg'),
+      radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.38) 100%),
+      linear-gradient(transparent, transparent),
       repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0px, rgba(255,255,255,.025) 1px, transparent 1px, transparent 5px),
       radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.07), transparent 55%),
       radial-gradient(circle at 50% 50%, var(--felt-3) 0%, var(--felt-2) 55%, var(--felt-1) 100%);
