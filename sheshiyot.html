@@ -1103,6 +1103,29 @@ body.is-online .rematch-tb-room{display:inline;}
    which made the whole table scroll sideways on phones. The cards themselves fit; hide the
    phantom overflow instead of letting the table wobble left and right. */
 #table-wrap{overflow-x:hidden;}
+
+/* ---------- Bigger own cards (Dec 2026) ----------
+   The player's own six cards (#pw-0) are the ones read and acted on every turn, so they are
+   now clearly bigger than the opponents' at every width. Widths are capped so the bottom row
+   [buttons][hand][hint] still fits inside the felt on each phone size. */
+#pw-0 .pcell{width:72px;height:101px;border-radius:12px;}
+#pw-0 .pcell.face .r{font-size:16px;top:4px;right:5px;}
+@media(min-width:700px){
+  #pw-0 .pcell{width:84px;height:118px;}
+  #pw-0 .pcell.face .r{font-size:18px;}
+}
+@media(max-width:480px){
+  #pw-0 .pcell{width:60px;height:84px;border-radius:10px;}
+  #pw-0 .pcell.face .r{font-size:14px;top:3px;right:4px;}
+}
+@media(max-width:360px){
+  #pw-0 .pcell{width:54px;height:76px;}
+  #pw-0 .pcell.face .r{font-size:13px;}
+}
+@media(max-height:640px) and (min-width:481px){
+  #pw-0 .pcell{width:60px;height:84px;}
+  #pw-0 .pcell.face .r{font-size:14px;}
+}
 </style>
 </head>
 <body>
