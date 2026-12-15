@@ -1523,6 +1523,7 @@ function updateRoomBadge(){
   }
 }
 function goLobby(){
+  if(window.HostHandoff) HostHandoff.stop();
   cleanupOnlineListeners();
   isOnline=false; isHost=false; myOnlineSeat=0; roomCode=''; roomRef=null;
   showScreen('screen-lobby');
@@ -1607,7 +1608,7 @@ function listenForResetVote(){
   _resetVoteListenerOff = ()=>voteRef.off('value', handler);
 }
 function handleResetVoteUpdate(vote, voteRef){
-  const humanSeats = [0,1,2,3].filter(s=>S && S.isHuman[s]);
+  const humanSeats = [0,1,2,3].filter(s=>S && S.isHuman[s] && !seatIsAway(s));
   const votes = vote.votes || {};
   // Any explicit "no" immediately kills the proposal for everyone watching — no need to wait
   // out the rest of the room once one person has declined.
@@ -2737,6 +2738,11 @@ function advanceTrumpBidding(){
     return;
   }
   if(S.isHuman[p]){
+    if(isOnline && isHost && p!==myOnlineSeat && seatIsAway(p)){
+      hideControlPanel();
+      scheduleTurnAction(()=>{ if(seatIsAway(p)) botTrumpBid(p); else advanceTrumpBidding(); }, 1000);
+      return;
+    }
     if(isOnline && isHost && p!==myOnlineSeat){
       // Remote human's turn — push state and wait for their action
       showToast(`⏳ מחכה ל-${S.names[p]}...`, 3000);
@@ -2910,6 +2916,11 @@ function advanceTrickBidding(){
   }
   const p = S.declareOrder[S.declareIdx];
   if(S.isHuman[p]){
+    if(isOnline && isHost && p!==myOnlineSeat && seatIsAway(p)){
+      hideControlPanel();
+      scheduleTurnAction(()=>{ if(seatIsAway(p)) botDeclare(p); else advanceTrickBidding(); }, 930);
+      return;
+    }
     if(isOnline && isHost && p!==myOnlineSeat){
       showToast(`⏳ מחכה ל-${S.names[p]}...`, 3000);
       waitForRemoteAction(p);
@@ -3107,6 +3118,15 @@ function advancePlaying(){
   renderTable();
   const p = currentTrickPlayer();
   if(S.isHuman[p]){
+    if(isOnline && isHost && p!==myOnlineSeat && seatIsAway(p)){
+      hideControlPanel();
+      clearTimeout(window.__botWatchdog);
+      window.__botWatchdog = scheduleTurnAction(()=>{
+        if(!seatIsAway(p)){ advancePlaying(); return; }
+        try{ botPlay(p); } catch(err){ console.error('botPlay failed', err); }
+      }, 800);
+      return;
+    }
     if(isOnline && isHost && p!==myOnlineSeat){
       showToast(`⏳ מחכה ל-${S.names[p]}...`, 3000);
       waitForRemoteAction(p);
@@ -3967,13 +3987,14 @@ function findRejoinSeat(code, players, myName){
 }
 async function rejoinSeat(code, seat, myName, data){
   const ref = fbDb.ref('rooms/'+code);
-  roomCode = code; myOnlineSeat = seat; isHost = (seat===0); isOnline = true; roomRef = ref;
+  roomCode = code; myOnlineSeat = seat; isHost = (seat===HostHandoff.readHostSeat(data.meta)); isOnline = true; roomRef = ref;
   await ref.child('players/'+seat+'/present').set(true);
   await ref.child('meta/lastActive').set(Date.now());
   ref.child('players/'+seat+'/present').onDisconnect().set(false);
   if(isHost) ref.child('meta/lastActive').onDisconnect().set(Date.now());
   saveOnlineSession(myName);
   cleanupOnlineListeners();
+  startHostHandoff();
   const gs = data.gameState;
   if(data.meta.status==='waiting' || !gs || !gs.phase || gs.phase==='idle'){ showWaitingScreen(myName); return; }
   if(isHost) resumeOnlineHostGame(gs, data.players||{});
@@ -4070,6 +4091,7 @@ async function createRoom(){
     roomRefNow.child('meta/lastActive').onDisconnect().set(Date.now());
 
     roomRef = roomRefNow;
+    startHostHandoff();
     saveOnlineSession(myName);
     showWaitingScreen();
 
@@ -4126,6 +4148,7 @@ async function joinRoom(){
     // the host's onDisconnect in createRoom() above for the full rationale.
     roomRefNow.child('players/'+seat+'/present').onDisconnect().set(false);
     roomRef = roomRefNow;
+    startHostHandoff();
     saveOnlineSession(myName);
     showWaitingScreen();
 
@@ -4380,6 +4403,7 @@ function startOnlineClientGame(remoteState, playersData){
     if(!snap.exists()) return;
     const remote = snap.val();
     if(!remote || !remote.phase) return;
+    if(typeof remote.hostSeat==='number' && window.HostHandoff && remote.hostSeat!==HostHandoff.hostSeat()) return;
 
     const wasRoundEnd = (remote.phase==='round-end');
     // roundEndData.results already carries each player's real pts for this round (computed
@@ -4507,7 +4531,9 @@ function checkMyTurn(){
 
 function pushStateToFirebase(){
   if(!isOnline || !isHost || !roomRef) return;
+  if(window.HostHandoff && !HostHandoff.canHostAct()) return;
   const state = {
+    hostSeat: myOnlineSeat,
     phase: S.phase,
     trumpBid: S.trumpBid || null,
     trumpSuit: S.trumpSuit !== undefined ? S.trumpSuit : null,
@@ -4558,6 +4584,8 @@ function listenForPendingActions(){
   const handler = actionsRef.on('child_added', snap=>{
     const key = snap.key;
     const action = snap.val();
+    // Not (or no longer) the connected host: leave the action queued for whoever runs the game.
+    if(window.HostHandoff && !HostHandoff.canHostAct()) return;
     if(action && action.type) processRemoteAction(action);
     actionsRef.child(key).remove();
   });
@@ -4603,6 +4631,57 @@ function submitRemoteAction(type, data){
     data,
     ts: Date.now()
   }).catch(e=>showToast('שגיאת שליחה: '+e.message));
+}
+
+/* ============================= HOST HAND-OFF ============================= */
+// When the room owner's device drops out mid-game, another connected player takes over running
+// the game (see js/online/host-handoff.js). The seat that lost hosting is played automatically
+// by the new host until that player comes back.
+function seatIsAway(p){ return !!(window.HostHandoff && HostHandoff.isAway(p)); }
+function currentActorSeat(){
+  if(!S) return -1;
+  if(S.phase==='trump-bidding') return S.bidTurn;
+  if(S.phase==='trick-bidding') return S.declareOrder ? S.declareOrder[S.declareIdx] : -1;
+  if(S.phase==='playing' && S.currentTrick.length<4) return currentTrickPlayer();
+  return -1;
+}
+function startHostHandoff(){
+  if(!window.HostHandoff || !roomRef) return;
+  HostHandoff.start({
+    ref: ()=>roomRef,
+    db: ()=>fbDb,
+    seat: ()=>myOnlineSeat,
+    isHost: ()=>isHost,
+    setHost: v=>{ isHost = !!v; },
+    becomeHost: (gs, players)=>{
+      cleanupOnlineListeners();
+      document.getElementById('round-end-modal').classList.remove('show');
+      resumeOnlineHostGame(gs, players);
+    },
+    becomeClient: (gs, players)=>{
+      const nextGen = ((S && S.genId)||0)+1;
+      cleanupOnlineListeners();
+      hideControlPanel();
+      startOnlineClientGame(gs, players);
+      S.genId = nextGen; // stale host timers from before the hand-off no-op
+      renderTable();
+      checkMyTurn();
+    },
+    resumeHosting: ()=>{
+      // Reconnected and still the host: pick up actions queued while offline, then resync.
+      if(_actionListenerOff){ try{ _actionListenerOff(); }catch(e){} _actionListenerOff=null; }
+      listenForPendingActions();
+      pushStateToFirebase();
+    },
+    onAway: ()=>{
+      const p = currentActorSeat();
+      if(p>=0 && p!==myOnlineSeat && S.isHuman[p]){
+        S.turnSig=''; S.genId=(S.genId||0)+1;
+        redriveRestoredPhase();
+      }
+    },
+    toast: msg=>showToast(msg, 3500),
+  });
 }
 
 function cleanupOnlineListeners(){
@@ -4768,6 +4847,7 @@ if('serviceWorker' in navigator){
 }
 </script>
 <script src="js/ui/turn-alert.js"></script>
+<script src="js/online/host-handoff.js"></script>
 <script>
 // Online turn alert (see js/ui/turn-alert.js): buzz + chime when it becomes this player's turn
 // to bid or play in an online room. Polled so it catches every way the state can change.

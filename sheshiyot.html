@@ -1649,6 +1649,7 @@ function startNextRound(){
   showScreen('screen-game');
   renderAll();
   maybeBotTurn();
+  if(isOnline && isHost) driveAwaySeats();
 }
 // Small helper so startNextRound() can pick the next starter using the *previous* round's
 // S.active before buildRoundState() replaces S — same skip-inactive-seats logic as
@@ -2263,7 +2264,7 @@ function finishTurnAction(){
   renderAll();
   // auto-advance shortly after, unless human might still want to declare finished
   const myActual = seatFor(0);
-  if(!S.isHuman[S.turn]){
+  if(isBotSeat(S.turn)){
     setTimeout(advanceTurn, 400);
   }
 }
@@ -2285,10 +2286,16 @@ function advanceTurn(){
   renderAll();
   maybeBotTurn();
 }
+let _botTurnKey='', _botTurnAt=0;
 function maybeBotTurn(){
   if(isOnline && !isHost) return;
   if(S.phase!=='playing') return;
-  if(S.isHuman[S.turn]) return;
+  if(!isBotSeat(S.turn)) return;
+  // One bot turn per seat-turn: several triggers (advanceTurn, a tab coming back, a seat going
+  // away online) can ask for the same turn; only the first one schedules it.
+  const key = [S.roundNum, S.turn, S.discardPile.length, S.drawPile.length].join('|');
+  if(_botTurnKey===key && Date.now()-_botTurnAt<5000) return;
+  _botTurnKey = key; _botTurnAt = Date.now();
   // ~400ms — the "handoff" pause before a bot even starts thinking, down from 700ms per the
   // "turn transition delay ~400ms max" pacing ask.
   setTimeout(()=>botTakeTurn(S.turn), 400);
@@ -3280,6 +3287,7 @@ function updateTopbarMode(){
   document.body.classList.toggle('is-online', !!(typeof isOnline!=='undefined' && isOnline));
 }
 function goLobby(){
+  if(window.HostHandoff) HostHandoff.stop();
   cleanupOnlineListeners();
   isOnline=false; isHost=false; myOnlineSeat=0; roomCode=''; roomRef=null;
   showScreen('screen-lobby');
@@ -3370,7 +3378,7 @@ function listenForResetVote(){
 }
 function handleResetVoteUpdate(vote, voteRef){
   const myActual = seatFor(0);
-  const humanSeats = [0,1,2,3].filter(s=>S.active && S.active[s] && S.isHuman[s]);
+  const humanSeats = [0,1,2,3].filter(s=>S.active && S.active[s] && S.isHuman[s] && !(window.HostHandoff && HostHandoff.isAway(s)));
   const votes = vote.votes || {};
   const anyNo = humanSeats.some(s=>votes[s]===false);
   if(anyNo){
@@ -3571,13 +3579,14 @@ function findRejoinSeat(code, players, myName){
 }
 async function rejoinSeat(code, seat, myName, data){
   const ref = fbDB.ref('sheshiyot_rooms/'+code);
-  roomCode = code; myOnlineSeat = seat; isHost = (seat===0); isOnline = true; roomRef = ref;
+  roomCode = code; myOnlineSeat = seat; isHost = (seat===HostHandoff.readHostSeat(data.meta)); isOnline = true; roomRef = ref;
   await ref.child('players/'+seat+'/present').set(true);
   await ref.child('meta/lastActive').set(Date.now());
   ref.child('players/'+seat+'/present').onDisconnect().set(false);
   if(isHost) ref.child('meta/lastActive').onDisconnect().set(Date.now());
   saveOnlineSession(myName);
   cleanupOnlineListeners();
+  startHostHandoff();
   const gs = data.gameState;
   if(data.meta.status==='waiting' || !gs || !gs.phase || gs.phase==='idle'){ showWaitingScreen(myName); return; }
   if(isHost) resumeOnlineHostGame(gs, data.players||{});
@@ -3671,6 +3680,7 @@ async function createRoom(){
   ref.child('players/0/present').onDisconnect().set(false);
   ref.child('meta/lastActive').onDisconnect().set(Date.now());
   roomRef = ref;
+  startHostHandoff();
   saveOnlineSession(myName);
   showWaitingScreen(myName);
 
@@ -3713,6 +3723,7 @@ async function joinRoom(){
   roomCode = code;
   isOnline = true; isHost = false; myOnlineSeat = seat;
   roomRef = ref;
+  startHostHandoff();
   saveOnlineSession(myName);
   showWaitingScreen(myName);
 
@@ -3876,6 +3887,7 @@ function startOnlineClientGame(remoteState, players){
   const ongoingStateHandler = ongoingStateRef.on('value', snap=>{
     if(!snap.exists()) return;
     const newRemote = snap.val();
+    if(newRemote && typeof newRemote.__hostSeat==='number' && window.HostHandoff && newRemote.__hostSeat!==HostHandoff.hostSeat()) return;
     // Figure out whose hand actually changed (if any) before overwriting S, so the
     // player watching can see who acted and what flew where — same experience as
     // watching a bot's turn locally.
@@ -3915,7 +3927,9 @@ function applyRemoteState(remote){
 }
 function pushStateToFirebase(){
   if(!roomRef) return;
+  if(window.HostHandoff && !HostHandoff.canHostAct()) return;
   const clean = JSON.parse(JSON.stringify(S));
+  clean.__hostSeat = myOnlineSeat;
   roomRef.child('gameState').set(clean).catch(e=>console.error('pushState failed', e));
   // Activity heartbeat: every state push also stamps meta/lastActive, so a room that's mid-game
   // but between explicit player actions is never mistaken for a stale/ghost room by the
@@ -3945,6 +3959,8 @@ function listenForPendingActions(){
   const handler = actionsRef.on('child_added', snap=>{
     const key = snap.key;
     const act = snap.val();
+    // Not (or no longer) the connected host: leave the action queued for whoever runs the game.
+    if(window.HostHandoff && !HostHandoff.canHostAct()) return;
     if(act && act.from!==undefined) applyHostAction(act);
     actionsRef.child(key).remove();
   }, err=>console.error('actions queue listener error', err));
@@ -3957,6 +3973,7 @@ function applyHostAction(act){
     S.peeked[p]=true;
     if(allPeeked()){ S.phase='playing'; S.turn=S.starter; openInitialDiscard(); }
     renderAll(); pushStateToFirebase();
+    if(S.phase==='playing') maybeBotTurn();
     return;
   }
   if(act.type==='reorderHand'){
@@ -4058,6 +4075,63 @@ function applyHostAction(act){
   if(_pendingAnim){ const fn=_pendingAnim; _pendingAnim=null; fn(); }
   pushStateToFirebase();
 }
+/* ============================= HOST HAND-OFF ============================= */
+// When the room owner's device drops out mid-game, another connected player takes over running
+// the game (see js/online/host-handoff.js). The seat that lost hosting is played automatically
+// by the new host until that player comes back.
+function isBotSeat(p){
+  if(!S.isHuman[p]) return true;
+  return !!(isOnline && isHost && window.HostHandoff && HostHandoff.isAway(p));
+}
+// Make sure an away seat never holds the game up: peek for it, undo a draw it left hanging,
+// and let the bot logic take its turn.
+function driveAwaySeats(){
+  if(!S || !isOnline || !isHost) return;
+  const wasPeek = S.phase==='peek';
+  for(let p=0;p<4;p++){
+    if(S.active && !S.active[p]) continue;
+    if(S.phase==='peek' && !S.peeked[p] && isBotSeat(p)) applyHostAction({type:'peek', from:p});
+  }
+  if(wasPeek) return; // the last peek already started play (and the first bot turn, if any)
+  if(S.phase!=='playing' || !isBotSeat(S.turn)) return;
+  const p = S.turn;
+  if(S.pendingDraw && S.pendingDraw.owner===p){
+    if(S.pendingDraw.source==='open') S.discardPile.push(S.pendingDraw.card);
+    else S.drawPile.push(S.pendingDraw.card);
+    S.pendingDraw = null;
+    renderAll(); pushStateToFirebase();
+  }
+  if(S.turnActed) setTimeout(()=>{ if(S && S.phase==='playing' && S.turn===p && S.turnActed) advanceTurn(); }, 400);
+  else maybeBotTurn();
+}
+function startHostHandoff(){
+  if(!window.HostHandoff || !roomRef) return;
+  HostHandoff.start({
+    ref: ()=>roomRef,
+    db: ()=>fbDB,
+    seat: ()=>myOnlineSeat,
+    isHost: ()=>isHost,
+    setHost: v=>{ isHost = !!v; },
+    becomeHost: (gs)=>{
+      cleanupOnlineListeners();
+      resumeOnlineHostGame(gs);
+      driveAwaySeats();
+    },
+    becomeClient: (gs, players)=>{
+      cleanupOnlineListeners();
+      startOnlineClientGame(gs, players);
+    },
+    resumeHosting: ()=>{
+      // Reconnected and still the host: pick up actions queued while offline, then resync.
+      if(_actionListenerOff){ try{ _actionListenerOff(); }catch(e){} _actionListenerOff=null; }
+      listenForPendingActions();
+      pushStateToFirebase();
+    },
+    onAway: ()=>driveAwaySeats(),
+    toast: msg=>showToast(msg),
+  });
+}
+
 function cleanupOnlineListeners(){
   if(_playersListenerOff){ try{ _playersListenerOff(); }catch(e){} _playersListenerOff=null; }
   if(_stateListenerOff){ try{ _stateListenerOff(); }catch(e){} _stateListenerOff=null; }
@@ -4213,6 +4287,7 @@ if('serviceWorker' in navigator){
 }
 </script>
 <script src="js/ui/turn-alert.js"></script>
+<script src="js/online/host-handoff.js"></script>
 <script>
 // Online turn alert (see js/ui/turn-alert.js): buzz + chime when it becomes this player's turn
 // in an online room. Polled so it catches every way the state can change.
