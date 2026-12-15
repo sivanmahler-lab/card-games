@@ -771,6 +771,24 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
   .tb-btn{padding:5px 6px;font-size:10px;}
   #topbar .brand{font-size:13px;}
 }
+
+/* ---------- Top bar, phone fit (Dec 2026) ----------
+   Each top-bar button is an icon + a label. On phones only the icons show, so all four
+   buttons always fit without cutting "לובי" off or making the page scroll sideways.
+   The "new game" button only shows while a game table is on screen (body.in-game), and its
+   label says "באותו חדר" only in an online room (body.is-online). */
+.tb-btn .tb-ic{display:none;}
+.rematch-tb-btn{display:none !important;}
+body.in-game .rematch-tb-btn{display:inline-flex !important;align-items:center;gap:4px;}
+.rematch-tb-room{display:none;}
+body.is-online .rematch-tb-room{display:inline;}
+@media(max-width:600px){
+  .tb-btns{gap:5px !important;flex-shrink:0 !important;}
+  .tb-btn{padding:0 !important;width:38px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:17px !important;line-height:1;}
+  body.in-game .rematch-tb-btn{display:inline-flex !important;}
+  .tb-btn .tb-ic{display:inline;}
+  .tb-btn .tb-lbl{display:none;}
+}
 </style>
 </head>
 <body>
@@ -807,10 +825,10 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
 <g transform="rotate(45.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#6e1720" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
 <g transform="rotate(54.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#8a1f2b" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g></svg> וויסט <span class="tb-trump" id="tb-trump" style="display:none;"></span><span class="tb-room" id="tb-room" style="display:none;" onclick="copyRoomCode()" title="לחץ להעתקת קוד החדר"></span></div>
     <div class="tb-btns">
-      <button class="tb-btn rematch-tb-btn" onclick="newGame()" title="מאתחל את המשחק (חלוקה חדשה, ניקוד מאופס) באותו החדר, עם אותם שחקנים — בלי לצאת ובלי להזמין מחדש">🔄 <span class="rematch-tb-full">משחק חדש באותו חדר</span><span class="rematch-tb-short">משחק חדש</span></button>
-      <button class="tb-btn" onclick="openScoreboard()" title="מציג את לוח התוצאות בכל שלב במשחק">🏆 <span class="sb-full">לוח תוצאות</span><span class="sb-short">תוצאות</span></button>
-      <button class="tb-btn" onclick="openInstructions()">הוראות</button>
-      <button class="tb-btn" onclick="goHub()">לובי</button>
+      <button class="tb-btn rematch-tb-btn" onclick="newGame()" title="מתחיל משחק חדש: חלוקה חדשה וניקוד מאופס" aria-label="משחק חדש"><span class="tb-ic" aria-hidden="true">🔄</span><span class="tb-lbl">🔄 משחק חדש<span class="rematch-tb-room"> באותו חדר</span></span></button>
+      <button class="tb-btn" onclick="openScoreboard()" title="לוח התוצאות" aria-label="לוח תוצאות"><span class="tb-ic" aria-hidden="true">🏆</span><span class="tb-lbl">🏆 לוח תוצאות</span></button>
+      <button class="tb-btn" onclick="openInstructions()" title="הוראות המשחק" aria-label="הוראות"><span class="tb-ic" aria-hidden="true">📖</span><span class="tb-lbl">הוראות</span></button>
+      <button class="tb-btn" onclick="goHub()" title="חזרה ללובי המשחקים" aria-label="לובי"><span class="tb-ic" aria-hidden="true">🏠</span><span class="tb-lbl">לובי</span></button>
     </div>
   </div>
 
@@ -1469,6 +1487,14 @@ setInterval(heartbeatCheck, 1500);
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  updateTopbarMode();
+}
+// Top bar mode: the "new game" button shows only while a table is on screen, and says
+// "באותו חדר" only in an online room (see the "Top bar, phone fit" CSS block).
+function updateTopbarMode(){
+  const game = document.getElementById('screen-game');
+  document.body.classList.toggle('in-game', !!(game && game.classList.contains('active')));
+  document.body.classList.toggle('is-online', !!(typeof isOnline!=='undefined' && isOnline));
 }
 // Small persistent room-code badge in the topbar during an online match, so if a friend's
 // device disconnects/refreshes, whoever is left can immediately see and resend the code
@@ -3844,7 +3870,7 @@ function isRoomStale(data){
 }
 
 async function createRoom(){
-  if(!fbDb){ showToast('יש להגדיר Firebase קודם'); return; }
+  if(!fbDb){ showToast('אין חיבור אונליין כרגע, נסו שוב בעוד רגע'); return; }
   const myName = document.getElementById('online-name').value.trim();
   if(!myName){ showToast('נא להזין את השם שלך'); document.getElementById('online-name').focus(); return; }
   saveMyName(myName);
@@ -3890,7 +3916,7 @@ async function createRoom(){
 }
 
 async function joinRoom(){
-  if(!fbDb){ showToast('יש להגדיר Firebase קודם'); return; }
+  if(!fbDb){ showToast('אין חיבור אונליין כרגע, נסו שוב בעוד רגע'); return; }
   const code = (document.getElementById('join-code').value.trim().toUpperCase());
   if(code.length!==6){ showToast('קוד חדר חייב להיות 6 תווים'); return; }
   const myName = document.getElementById('online-name').value.trim();
@@ -4393,7 +4419,7 @@ const SplashScreen = {
   totalMs: 2000,
   stages: [
     { at: 0,    text: 'מערבב את החפיסה...' },
-    { at: 700,  text: 'מתחבר ל-Firebase...' },
+    { at: 700,  text: 'מתחבר למשחק אונליין...' },
     { at: 1400, text: 'מכין את השולחן...' },
   ],
   _done: false,
