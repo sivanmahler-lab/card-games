@@ -3661,18 +3661,18 @@ function showRoundEndModal(results){
 // How many rounds a match lasts. Chosen on the vs-computer setup screen and by the host in the
 // online waiting room; remembered on this device. 0 = no limit (the old open-ended behaviour).
 const MATCH_LEN_KEY = 'whist-match-len';
-const MATCH_LEN_OPTIONS = [5,10,15,20,0];
+const MATCH_LEN_OPTIONS = [13,5,0]; // a full Whist game is 13 rounds
 function getMatchLenPref(){
   try{
     const v = localStorage.getItem(MATCH_LEN_KEY);
-    if(v===null) return 10;
+    if(v===null) return 13;
     const n = parseInt(v,10);
-    return MATCH_LEN_OPTIONS.includes(n) ? n : 10;
-  } catch(e){ return 10; }
+    return MATCH_LEN_OPTIONS.includes(n) ? n : 13;
+  } catch(e){ return 13; }
 }
 function matchLenFieldHTML(id){
   const cur = getMatchLenPref();
-  const opts = MATCH_LEN_OPTIONS.map(n=>`<option value="${n}"${n===cur?' selected':''}>${n ? n+' סיבובים' : 'ללא הגבלה'}</option>`).join('');
+  const opts = MATCH_LEN_OPTIONS.map(n=>`<option value="${n}"${n===cur?' selected':''}>${n===13 ? 'משחק מלא, 13 סיבובים' : (n ? 'משחק קצר, '+n+' סיבובים' : 'ללא הגבלה')}</option>`).join('');
   return `<div class="field"><label for="${id}">אורך המשחק</label><select id="${id}">${opts}</select></div>`;
 }
 function readMatchLenChoice(id){
