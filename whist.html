@@ -1798,6 +1798,11 @@ function resumeSavedGame(saved){
     roundPill.className = 'pill round';
   }
   renderTable();
+  redriveRestoredPhase();
+}
+// Picks the game back up from whatever phase a restored S is in (a reloaded solo game, or an
+// online room owner coming back — see resumeOnlineHostGame()).
+function redriveRestoredPhase(){
   try{
     if(S.phase==='trump-bidding') advanceTrumpBidding();
     else if(S.phase==='trick-bidding') advanceTrickBidding();
@@ -3673,6 +3678,7 @@ function roundLabel(){
   return 'סיבוב '+S.roundNum+(S && S.matchLen ? '/'+S.matchLen : '');
 }
 function showMatchEndModal(results, isHostOrLocal){
+  if(isOnline) clearOnlineSession();
   const best = Math.max(...S.totals);
   const winners = S.names.filter((n,i)=>S.totals[i]===best);
   const iWon = isOnline ? S.totals[myOnlineSeat]===best : (S.isHuman[0] && S.totals[0]===best);
@@ -3929,6 +3935,104 @@ function isRoomStale(data){
   return (Date.now() - lastActive) > ROOM_STALE_MS;
 }
 
+// ---------- Rejoining an online game in progress (Dec 2026) ----------
+// A player whose page reloaded or closed mid-game keeps their seat in the room (a disconnect only
+// flips players/N/present to false). Joining the same room again with the same name, or tapping
+// "חזרה למשחק" on the prompt this device shows when the page opens, puts them back in that seat.
+// Seat 0 is the room owner, who runs the game: a returning owner rebuilds the game from the
+// room's gameState and carries on from the current turn.
+const ONLINE_SESSION_KEY = 'whist_online_session_v1';
+const ONLINE_SESSION_MAX_MS = 6*60*60*1000;
+function saveOnlineSession(name){
+  try{ localStorage.setItem(ONLINE_SESSION_KEY, JSON.stringify({code:roomCode, seat:myOnlineSeat, name:name||'', at:Date.now()})); }catch(e){}
+}
+function loadOnlineSession(){
+  try{
+    const s = JSON.parse(localStorage.getItem(ONLINE_SESSION_KEY)||'null');
+    if(!s || !s.code || typeof s.seat!=='number' || (Date.now()-(s.at||0))>ONLINE_SESSION_MAX_MS) return null;
+    return s;
+  }catch(e){ return null; }
+}
+function clearOnlineSession(){ try{ localStorage.removeItem(ONLINE_SESSION_KEY); }catch(e){} }
+function sameName(a,b){ return String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase(); }
+// The seat this player can take back in room `code`: >=0 the seat, -1 no seat under that name,
+// -2 that name is still connected from another device.
+function findRejoinSeat(code, players, myName){
+  const seats = [0,1,2,3].filter(s=>players[s] && players[s].joined && sameName(players[s].name, myName));
+  if(!seats.length) return -1;
+  const sess = loadOnlineSession();
+  if(sess && sess.code===code && seats.includes(sess.seat)) return sess.seat;
+  const free = seats.find(s=>!players[s].present);
+  return free!==undefined ? free : -2;
+}
+async function rejoinSeat(code, seat, myName, data){
+  const ref = fbDb.ref('rooms/'+code);
+  roomCode = code; myOnlineSeat = seat; isHost = (seat===0); isOnline = true; roomRef = ref;
+  await ref.child('players/'+seat+'/present').set(true);
+  await ref.child('meta/lastActive').set(Date.now());
+  ref.child('players/'+seat+'/present').onDisconnect().set(false);
+  if(isHost) ref.child('meta/lastActive').onDisconnect().set(Date.now());
+  saveOnlineSession(myName);
+  cleanupOnlineListeners();
+  const gs = data.gameState;
+  if(data.meta.status==='waiting' || !gs || !gs.phase || gs.phase==='idle'){ showWaitingScreen(myName); return; }
+  if(isHost) resumeOnlineHostGame(gs, data.players||{});
+  else startOnlineClientGame(gs, data.players||{});
+  showToast('חזרת למשחק 👋', 1800);
+}
+function showOnlineRejoinModal(sess, onYes, onNo){
+  let bg = document.getElementById('online-rejoin-modal');
+  if(!bg){
+    bg = document.createElement('div');
+    bg.className = 'modal-bg'; bg.id = 'online-rejoin-modal';
+    bg.innerHTML = '<div class="modal" style="max-width:400px;text-align:center;">'
+      + '<h2 style="font-size:20px;">יש לך משחק אונליין באמצע</h2>'
+      + '<p id="online-rejoin-sub" style="margin:8px 0 20px;line-height:1.6;"></p>'
+      + '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
+      + '<button type="button" id="online-rejoin-yes" style="font-family:inherit;cursor:pointer;border-radius:10px;padding:10px 20px;font-weight:800;font-size:15px;border:none;color:#241a05;background:linear-gradient(160deg,#f0d896,#d4af5a);">חזרה למשחק</button>'
+      + '<button type="button" id="online-rejoin-no" style="font-family:inherit;cursor:pointer;border-radius:10px;padding:10px 20px;font-weight:700;font-size:15px;background:transparent;color:#f0d896;border:1px solid rgba(212,175,90,.5);">לא עכשיו</button>'
+      + '</div></div>';
+    document.body.appendChild(bg);
+  }
+  bg.querySelector('#online-rejoin-sub').textContent = 'בחדר '+sess.code+', בשם '+sess.name+'. לחזור למקום שלך בשולחן?';
+  bg.querySelector('#online-rejoin-yes').onclick = ()=>{ bg.classList.remove('show'); onYes(); };
+  bg.querySelector('#online-rejoin-no').onclick = ()=>{ bg.classList.remove('show'); if(onNo) onNo(); };
+  bg.classList.add('show');
+}
+// Runs once the splash is gone: if this device was in an online game that is still being
+// played, offer to go back to it. `fallback` runs whenever there is nothing to offer (or the
+// player says not now) — in Whist it is the solo-game resume prompt.
+async function offerOnlineRejoin(fallback){
+  const done = ()=>{ if(fallback) fallback(); };
+  const sess = loadOnlineSession();
+  let deepLink = false;
+  try{ deepLink = /^[A-Z0-9]{6}$/.test((new URLSearchParams(location.search).get('room')||'').trim().toUpperCase()); }catch(e){}
+  if(!sess || deepLink){ done(); return; }
+  try{
+    if(!(await onlineDbReady())){ done(); return; }
+    const data = (await fbDb.ref('rooms/'+sess.code).once('value')).val();
+    const p = data && data.players && data.players[sess.seat];
+    if(!data || !data.meta || data.meta.status!=='playing' || isRoomStale(data) || !p || !sameName(p.name, sess.name)){
+      clearOnlineSession(); done(); return;
+    }
+    showOnlineRejoinModal(sess, async ()=>{
+      try{
+        const fresh = (await fbDb.ref('rooms/'+sess.code).once('value')).val();
+        if(!fresh || !fresh.meta || fresh.meta.status!=='playing' || isRoomStale(fresh)){
+          clearOnlineSession(); showToast('המשחק הזה כבר לא פעיל'); return;
+        }
+        saveMyName(sess.name);
+        await rejoinSeat(sess.code, sess.seat, sess.name, fresh);
+      }catch(e){ console.error('rejoin failed', e); showToast('לא הצלחנו לחזור למשחק, נסו שוב'); }
+    }, done);
+  }catch(e){ console.error('online rejoin check failed', e); done(); }
+}
+async function onlineDbReady(){
+  // whist.html connects to Firebase as the page loads (tryInitFirebase on 'load'); give it a moment.
+  for(let i=0;i<25 && !fbDb;i++) await new Promise(r=>setTimeout(r,200));
+  return !!fbDb;
+}
+
 async function createRoom(){
   if(!fbDb){ showToast('אין חיבור אונליין כרגע, נסו שוב בעוד רגע'); return; }
   const myName = document.getElementById('online-name').value.trim();
@@ -3966,6 +4070,7 @@ async function createRoom(){
     roomRefNow.child('meta/lastActive').onDisconnect().set(Date.now());
 
     roomRef = roomRefNow;
+    saveOnlineSession(myName);
     showWaitingScreen();
 
     sendAdminAlert(`🎴 וויסט - ${myName} יצר/ה חדר חדש`);
@@ -3987,11 +4092,18 @@ async function joinRoom(){
     const snap = await fbDb.ref('rooms/'+code).once('value');
     if(!snap.exists()){ showToast('חדר לא נמצא: '+code); return; }
     const data = snap.val();
-    if(data.meta.status!=='waiting'){ showToast('המשחק כבר התחיל בחדר זה'); return; }
+    if(data.meta.status==='closed'){ showToast('בעל החדר סגר את החדר הזה'); return; }
     // Ghost-room guard: a room with no lastActive heartbeat in the last 30 minutes is treated
     // as abandoned rather than joinable, even if its onDisconnect cleanup never fired (e.g. the
     // host's browser crashed instead of closing cleanly).
     if(isRoomStale(data)){ showToast('החדר הזה לא פעיל יותר'); fbDb.ref('rooms/'+code).remove().catch(()=>{}); return; }
+    // Coming back: a seat already held under this name goes back to this player (see rejoinSeat).
+    const rejoin = findRejoinSeat(code, data.players||{}, myName);
+    if(rejoin>=0){ await rejoinSeat(code, rejoin, myName, data); return; }
+    if(data.meta.status!=='waiting'){
+      showToast(rejoin===-2 ? 'שחקן בשם הזה כבר מחובר למשחק' : 'המשחק כבר התחיל. כדי לחזור אליו, היכנסו עם אותו שם ששיחקתם בו', 4000);
+      return;
+    }
 
     const players = data.players || {};
     let seat = -1;
@@ -4014,6 +4126,7 @@ async function joinRoom(){
     // the host's onDisconnect in createRoom() above for the full rationale.
     roomRefNow.child('players/'+seat+'/present').onDisconnect().set(false);
     roomRef = roomRefNow;
+    saveOnlineSession(myName);
     showWaitingScreen();
 
     sendAdminAlert(`👥 וויסט - ${myName} הצטרף/ה לחדר`);
@@ -4199,6 +4312,7 @@ async function shareRoomWhatsapp(){
 }
 
 function leaveRoom(){
+  clearOnlineSession();
   if(roomRef){
     if(isHost){
       roomRef.child('meta/status').set('closed').catch(()=>{});
@@ -4284,6 +4398,33 @@ function startOnlineClientGame(remoteState, playersData){
     checkMyTurn();
   });
   _stateListenerOff = ()=>ongoingStateRef.off('value', ongoingStateHandler);
+}
+
+// A room owner coming back mid-game: rebuild S from the room's gameState (everything the table
+// needs is in it; bots just lose their memory of who is out of which suit for the rest of this
+// round), listen for the other players' moves again, and carry on from the current turn.
+function resumeOnlineHostGame(remoteState, playersData){
+  S = freshState();
+  S.mode = 'online';
+  let botIdx = 0;
+  for(let s=0;s<4;s++){
+    if(playersData[s] && playersData[s].joined){
+      S.names[s] = playersData[s].name;
+      S.isHuman[s] = true;
+    } else {
+      S.names[s] = BOT_NAMES[botIdx++];
+      S.isHuman[s] = false;
+    }
+  }
+  applyRemoteState(remoteState);
+  S.genId = (S.genId||0)+1;
+  S.turnSig=''; S.turnSigTime=Date.now();
+  S.resolvingTrick=false;
+  listenForPendingActions();
+  listenForResetVote();
+  beginMatchClientSide();
+  redriveRestoredPhase();
+  pushStateToFirebase();
 }
 
 function beginMatchClientSide(){
@@ -4511,7 +4652,7 @@ const SplashScreen = {
     if(!el){
       // No splash element to wait on (shouldn't normally happen) — still need to fire whatever
       // was waiting on the splash actually being gone.
-      showResumeGamePrompt();
+      offerOnlineRejoin(showResumeGamePrompt);
       return;
     }
     el.classList.add('fade-out');
@@ -4531,7 +4672,7 @@ const SplashScreen = {
       // Calling this only after the splash element is actually removed guarantees the prompt is
       // the first thing the player can actually see and interact with, not just the first thing
       // that happened to be technically present in the DOM.
-      showResumeGamePrompt();
+      offerOnlineRejoin(showResumeGamePrompt);
     }, 550);
   }
 };
