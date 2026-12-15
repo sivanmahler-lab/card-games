@@ -1087,17 +1087,17 @@ button.pill.attn{background:linear-gradient(160deg,var(--gold-bright),var(--gold
    buttons always fit without cutting "לובי" off or making the page scroll sideways.
    The "new game" button only shows while a game table is on screen (body.in-game), and its
    label says "באותו חדר" only in an online room (body.is-online). */
-.tb-btn .tb-ic{display:none;}
+.tb-btns .tb-btn .tb-ic{display:none;}
 .rematch-tb-btn{display:none !important;}
 body.in-game .rematch-tb-btn{display:inline-flex !important;align-items:center;gap:4px;}
 .rematch-tb-room{display:none;}
 body.is-online .rematch-tb-room{display:inline;}
 @media(max-width:600px){
   .tb-btns{gap:5px !important;flex-shrink:0 !important;}
-  .tb-btn{padding:0 !important;width:38px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:17px !important;line-height:1;}
+  .tb-btns .tb-btn{padding:0 !important;width:38px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:17px !important;line-height:1;}
   body.in-game .rematch-tb-btn{display:inline-flex !important;}
-  .tb-btn .tb-ic{display:inline;}
-  .tb-btn .tb-lbl{display:none;}
+  .tb-btns .tb-btn .tb-ic{display:inline;}
+  .tb-btns .tb-btn .tb-lbl{display:none;}
 }
 </style>
 </head>
