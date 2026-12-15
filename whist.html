@@ -797,6 +797,8 @@ body.is-online .rematch-tb-room{display:inline;}
 /* match length select + winner screen */
 .field select option{background:#173527;color:#faf4e6;}
 .match-winner{font-size:22px;font-weight:800;color:#faf4e6;margin:6px 0 12px;}
+.overall-title{font-size:14px;font-weight:700;color:rgba(250,244,230,.75);margin:6px 0 4px;}
+.overall-hint{color:rgba(250,244,230,.5);font-size:12px;margin-top:10px;}
 .rr-totals-row.me-winner .rr-totals-score,.rr-totals-row.me-winner .rr-player-name{color:var(--gold-bright);font-weight:800;}
 .match-history{margin:4px 0 8px;text-align:start;}
 .match-history summary{cursor:pointer;color:rgba(250,244,230,.75);font-size:14px;padding:6px 0;}
@@ -1576,7 +1578,9 @@ function resetMatchInPlace(){
   if(!S) return;
   const names = S.names.slice(), isHuman = S.isHuman.slice();
   const mode = S.mode;
+  const carry = nextCarry(S);
   S = freshState();
+  S.carry = carry;
   S.mode = mode;
   S.names = names;
   S.isHuman = isHuman;
@@ -1628,7 +1632,9 @@ function handleResetVoteUpdate(vote, voteRef){
       // just carrying over the current names/seats as-is, since nobody's seat assignment
       // changed and freshState() already resets everything else (hands, bids, totals, etc).
       const names = S.names.slice(), isHuman = S.isHuman.slice();
+      const carry = nextCarry(S);
       S = freshState();
+      S.carry = carry;
       S.mode = 'online';
       S.names = names;
       S.isHuman = isHuman;
@@ -3697,6 +3703,36 @@ function isMatchOver(){
 function roundLabel(){
   return 'סיבוב '+S.roundNum+(S && S.matchLen ? '/'+S.matchLen : '');
 }
+/* ============================= RUNNING SCORE ACROSS GAMES ============================= */
+// S.carry = {games, totals[4]}: the points from every finished game played at this table/room,
+// so the group can see who leads across games. A game abandoned midway adds nothing.
+function nextCarry(old){
+  const c = (old && old.carry) ? {games:old.carry.games||0, totals:(old.carry.totals||[0,0,0,0]).slice()} : {games:0, totals:[0,0,0,0]};
+  if(old && old.matchLen && old.phase==='round-end' && old.roundNum>=old.matchLen){
+    c.games++;
+    for(let i=0;i<4;i++) c.totals[i] += (old.totals[i]||0);
+  }
+  return c;
+}
+// Points so far across all games here, the current one included.
+function overallTotals(){
+  const base = (S.carry && S.carry.totals) || [0,0,0,0];
+  return [0,1,2,3].map(i=>(base[i]||0)+(S.totals[i]||0));
+}
+function overallStandingsHTML(title){
+  const tot = overallTotals();
+  const best = Math.max(...tot);
+  const rows = S.names.map((n,i)=>({n,t:tot[i]})).sort((a,b)=>b.t-a.t)
+    .map((r,k)=>`<div class="rr-player-row rr-totals-row${r.t===best?' me-winner':''}">
+        <span class="rr-player-name">${r.t===best?'👑 ':(k+1)+'. '}${r.n}</span>
+        <span class="rr-totals-score">${r.t}</span></div>`).join('');
+  return `<div class="overall-title">${title}</div><div class="rr-round-block rr-totals-block" style="margin-bottom:10px;">${rows}</div>`;
+}
+function startAnotherMatch(){
+  closeRoundEnd();
+  if(isOnline && !isHost){ submitRemoteAction('newMatch', {}); showToast('מתחילים משחק חדש...'); return; }
+  resetMatchInPlace();
+}
 function showMatchEndModal(results, isHostOrLocal){
   if(isOnline) clearOnlineSession();
   const best = Math.max(...S.totals);
@@ -3713,13 +3749,11 @@ function showMatchEndModal(results, isHostOrLocal){
     <h3 style="color:var(--gold-bright);margin-bottom:4px;">המשחק נגמר אחרי ${S.roundNum} סיבובים</h3>
     <div class="match-winner">${headline}</div>
     <div class="rr-round-block rr-totals-block" style="margin-bottom:10px;">${ranking}</div>
+    ${S.carry && S.carry.games ? overallStandingsHTML(`ניקוד מצטבר, ${S.carry.games+1} משחקים`) : ''}
     <details class="match-history"><summary>כל הסיבובים</summary>${whistScoreHTML(results)}</details>
-    ${isHostOrLocal
-      ? `<button class="btn-primary" onclick="closeRoundEnd(); resetMatchInPlace();">משחק חדש</button>
-         <button class="btn-secondary" onclick="closeRoundEnd(); goLobby();">חזרה ללובי</button>`
-      : `<p style="color:rgba(250,244,230,.5);font-size:13px;margin-top:12px;">בעל החדר יכול להתחיל משחק חדש</p>
-         <button class="btn-secondary" onclick="closeRoundEnd(); goLobby();">חזרה ללובי</button>`
-    }
+    <button class="btn-primary" onclick="startAnotherMatch()">עוד משחק${isOnline?' באותו חדר':''}</button>
+    <button class="btn-secondary" onclick="closeRoundEnd(); goLobby();">חזרה ללובי</button>
+    ${S.carry && S.carry.games ? '' : '<p class="overall-hint">במשחק הבא יופיע גם ניקוד מצטבר משני המשחקים</p>'}
   `;
   document.getElementById('round-end-modal').classList.add('show');
   // A finished single-player match shouldn't come back as "continue your game?" on next visit.
@@ -3731,6 +3765,7 @@ function openScoreboard(){
   const hasRounds = S.roundHistory && S.roundHistory.length;
   document.getElementById('scoreboard-content').innerHTML = `
     <h3 style="color:var(--gold-bright);margin-bottom:10px;">🏆 לוח תוצאות</h3>
+    ${S.carry && S.carry.games ? overallStandingsHTML(`מי מוביל: ניקוד מצטבר, ${S.carry.games} משחקים + המשחק הזה`) : ''}
     ${hasRounds ? whistScoreHTML(null) : '<p style="color:rgba(250,244,230,.7);margin:14px 0;">עדיין לא הסתיים אף סיבוב. הניקוד יופיע כאן אחרי הסיבוב הראשון.</p>'}
     <button class="btn-primary" onclick="closeScoreboard()">סגירה</button>
   `;
@@ -4491,6 +4526,7 @@ function applyRemoteState(remote){
   S.roundType = remote.roundType || null;
   S.roundHistory = remote.roundHistory || [];
   S.roundEndData = remote.roundEndData || null;
+  S.carry = remote.carry || null;
   // Use received hands (clients only render their own face-up). Firebase turns an empty
   // array ([]) into `null` on the wire, and can turn a whole all-empty hands array into
   // `null` too — normalize every seat back to a real (possibly empty) array so nothing
@@ -4558,6 +4594,7 @@ function pushStateToFirebase(){
     hands: S.hands,
     roundHistory: S.roundHistory || [],
     roundEndData: S.roundEndData || null,
+    carry: S.carry || null,
   };
   roomRef.child('gameState').set(state).catch(e=>console.error('Firebase push failed',e));
   // Activity heartbeat: every host-driven state push also stamps meta/lastActive, so a room
@@ -4620,6 +4657,9 @@ function processRemoteAction(action){
   } else if(action.type==='play'){
     const {suit, rank} = action.data.card;
     playCard(seat, {suit, rank});
+  } else if(action.type==='newMatch'){
+    // Any player may start the next game once this one is over.
+    if(isMatchOver()){ closeRoundEnd(); resetMatchInPlace(); }
   }
 }
 
