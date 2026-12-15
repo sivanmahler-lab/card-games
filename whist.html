@@ -2215,6 +2215,7 @@ function renderOwnFan(fan, actual){
   probe.className='card'; probe.style.visibility='hidden'; probe.style.position='absolute';
   fan.appendChild(probe);
   const cardW = probe.offsetWidth || 60;
+  const probeH = probe.offsetHeight;
   fan.removeChild(probe);
 
   // Index-based geometry, recomputed from the CURRENT hand every time it changes: a card's x/y/
@@ -2242,11 +2243,18 @@ function renderOwnFan(fan, actual){
   const slotCount = n;
 
   const maxSpread = cardW*0.86;
-  const spread = slotCount>1 ? Math.min(maxSpread, (containerW-cardW)/(slotCount-1)) : 0;
-  const totalWidth = cardW + spread*(slotCount-1);
-  const startX = Math.max(0, (containerW-totalWidth)/2);
   const mid = (slotCount-1)/2;
   const maxAngle = Math.min(26, 220/slotCount);
+  // The edge cards are rotated around a point below them (transform-origin 50% 120%), which
+  // swings their top outer corner, where the rank is printed, past the fan's own box. Keep that
+  // swing inside the box on both sides, so the leftmost card's number is never cut off on a phone.
+  const cardH = probeH || cardW*1.4;
+  const rad = (slotCount>1 ? maxAngle : 0)*Math.PI/180;
+  const swing = Math.max(0, 1.2*cardH*Math.sin(rad) - (cardW/2)*(1-Math.cos(rad)));
+  const usableW = Math.max(cardW, containerW - 2*swing);
+  const spread = slotCount>1 ? Math.min(maxSpread, (usableW-cardW)/(slotCount-1)) : 0;
+  const totalWidth = cardW + spread*(slotCount-1);
+  const startX = Math.max(swing, (containerW-totalWidth)/2);
   const arcLift = Math.min(16, containerH*0.18);
 
   // isPlayable was already computed above (shared with the memoization signature) — nothing
