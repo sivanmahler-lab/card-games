@@ -4565,5 +4565,16 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
+<script src="js/ui/turn-alert.js"></script>
+<script>
+// Online turn alert (see js/ui/turn-alert.js): buzz + chime when it becomes this player's turn
+// to bid or play in an online room. Polled so it catches every way the state can change.
+setInterval(()=>{
+  if(!window.TurnAlert) return;
+  let mine = false;
+  try{ mine = !!(isOnline && S && S.isHuman && S.isHuman[myOnlineSeat] && isCurrentActor(myOnlineSeat)); }catch(e){}
+  TurnAlert.check(mine);
+}, 600);
+</script>
 </body>
 </html>
