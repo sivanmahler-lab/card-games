@@ -1099,6 +1099,10 @@ body.is-online .rematch-tb-room{display:inline;}
   .tb-btns .tb-btn .tb-ic{display:inline;}
   .tb-btns .tb-btn .tb-lbl{display:none;}
 }
+/* The side players' card grids are scaled down visually but keep their full-size layout box,
+   which made the whole table scroll sideways on phones. The cards themselves fit; hide the
+   phantom overflow instead of letting the table wobble left and right. */
+#table-wrap{overflow-x:hidden;}
 </style>
 </head>
 <body>
