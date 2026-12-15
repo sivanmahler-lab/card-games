@@ -793,6 +793,13 @@ body.is-online .rematch-tb-room{display:inline;}
    drop the small fan icon there and let that side shrink, so the four buttons always fit. */
 #topbar .brand{min-width:0;}
 @media(max-width:420px){ body.is-online #topbar .brand svg{display:none;} }
+
+/* match length select + winner screen */
+.field select option{background:#173527;color:#faf4e6;}
+.match-winner{font-size:22px;font-weight:800;color:#faf4e6;margin:6px 0 12px;}
+.rr-totals-row.me-winner .rr-totals-score,.rr-totals-row.me-winner .rr-player-name{color:var(--gold-bright);font-weight:800;}
+.match-history{margin:4px 0 8px;text-align:start;}
+.match-history summary{cursor:pointer;color:rgba(250,244,230,.75);font-size:14px;padding:6px 0;}
 </style>
 </head>
 <body>
@@ -978,6 +985,7 @@ body.is-online .rematch-tb-room{display:inline;}
 
       <div class="waiting-status" id="waiting-status"><span class="spinner"></span>ממתין לשחקנים...</div>
 
+      <div id="room-matchlen-wrap" style="display:none;margin-top:10px;text-align:start;"></div>
       <button class="btn-primary" id="start-room-btn" onclick="startOnlineHostGame()" disabled style="display:none;">התחל משחק</button>
       <button class="btn-secondary" onclick="leaveRoom()">עזוב חדר</button>
     </div>
@@ -1313,6 +1321,7 @@ function freshState(){
     hands:[[],[],[],[]],
     totals:[0,0,0,0],
     roundNum:1,
+    matchLen:0, // rounds in this match; 0 = no limit (see getMatchLenPref)
     // Separate from roundNum on purpose: roundNum is the SCORED round count shown in the UI
     // pill, which only advances once a round actually finishes (see finishRound()'s roundNum++).
     // dealNum advances on every physical deal of new cards — including a redeal after everyone
@@ -1523,8 +1532,8 @@ function goLobby(){
   document.getElementById('gate').classList.remove('show');
   gateCallback=null;
   updateRoomBadge();
-  // Leaving to the lobby is the only "end of match" signal a single-player game has (there's no
-  // final-score/winner screen — the scoreboard is open-ended) — so this is where a saved
+  // Leaving to the lobby ends a match early (a match with a set length also clears its save when
+  // the winner screen shows — see showMatchEndModal) — so this is where a saved
   // in-progress game gets cleared, whether the player got here via "New Game" or the round-end
   // modal's "Back to lobby" button.
   clearSavedGame();
@@ -1782,10 +1791,10 @@ function resumeSavedGame(saved){
   }
   const roundPill = document.getElementById('pill-round');
   if(S.roundType){
-    roundPill.textContent = 'סיבוב '+S.roundNum+' — '+(S.roundType==='UP' ? 'UP ⬆' : 'UNDER ⬇');
+    roundPill.textContent = roundLabel()+' — '+(S.roundType==='UP' ? 'UP ⬆' : 'UNDER ⬇');
     roundPill.className = 'pill round '+(S.roundType==='UP'?'up':'under');
   } else {
-    roundPill.textContent = 'סיבוב '+S.roundNum;
+    roundPill.textContent = roundLabel();
     roundPill.className = 'pill round';
   }
   renderTable();
@@ -1899,6 +1908,7 @@ async function chooseMode(mode){
         משחק מול המחשב
       </h2>
       <div class="field"><label>השם שלך</label><input id="inp-name" value="${myName}" maxlength="12"></div>
+      ${matchLenFieldHTML('inp-matchlen')}
       <button class="btn-primary" onclick="startComputerGame()">התחל משחק</button>
       <button class="btn-secondary" onclick="goLobby()">חזרה ללובי</button>`;
   }
@@ -1928,6 +1938,7 @@ function startComputerGame(){
   S.names[0] = document.getElementById('inp-name').value.trim() || 'את/ה';
   S.isHuman = [true,false,false,false];
   saveMyName(S.names[0]);
+  readMatchLenChoice('inp-matchlen');
   beginMatch();
 }
 function startFriendsGame(){
@@ -1955,6 +1966,7 @@ function startMixedGame(){
 function beginMatch(){
   S.totals=[0,0,0,0];
   S.roundNum=1;
+  S.matchLen = getMatchLenPref();
   S.starter=0;
   S.roundHistory=[]; // one entry per finished round, for the cumulative match table
   showScreen('screen-game');
@@ -1997,7 +2009,7 @@ function startRound(){
   S.revealedHuman=-1;
   S.roundEndData=null;
   S.resolvingTrick=false;
-  document.getElementById('pill-round').textContent = 'סיבוב '+S.roundNum;
+  document.getElementById('pill-round').textContent = roundLabel();
   document.getElementById('pill-round').className = 'pill round';
   document.getElementById('pill-trump').style.display='none';
   document.getElementById('tb-trump').style.display='none';
@@ -2879,7 +2891,7 @@ function advanceTrickBidding(){
     const sum = S.bids.reduce((a,b)=>a+b,0);
     S.roundType = sum>13?'UP':'UNDER';
     const roundPill = document.getElementById('pill-round');
-    roundPill.textContent = 'סיבוב '+S.roundNum+' — '+(S.roundType==='UP' ? 'UP ⬆' : 'UNDER ⬇');
+    roundPill.textContent = roundLabel()+' — '+(S.roundType==='UP' ? 'UP ⬆' : 'UNDER ⬇');
     roundPill.className = 'pill round '+(S.roundType==='UP'?'up':'under');
     hideControlPanel();
     showDeclareSummary(()=>{
@@ -3633,6 +3645,7 @@ function whistScoreHTML(results){
 }
 function showRoundEndModal(results){
   const isHostOrLocal = !isOnline || isHost;
+  if(isMatchOver()){ showMatchEndModal(results, isHostOrLocal); return; }
   document.getElementById('round-end-content').innerHTML = `
     <h3 style="color:var(--gold-bright);margin-bottom:10px;">סיום סיבוב ${S.roundNum}</h3>
     ${whistScoreHTML(results)}
@@ -3643,6 +3656,62 @@ function showRoundEndModal(results){
     }
   `;
   document.getElementById('round-end-modal').classList.add('show');
+}
+/* ============================= MATCH LENGTH / WINNER ============================= */
+// How many rounds a match lasts. Chosen on the vs-computer setup screen and by the host in the
+// online waiting room; remembered on this device. 0 = no limit (the old open-ended behaviour).
+const MATCH_LEN_KEY = 'whist-match-len';
+const MATCH_LEN_OPTIONS = [5,10,15,20,0];
+function getMatchLenPref(){
+  try{
+    const v = localStorage.getItem(MATCH_LEN_KEY);
+    if(v===null) return 10;
+    const n = parseInt(v,10);
+    return MATCH_LEN_OPTIONS.includes(n) ? n : 10;
+  } catch(e){ return 10; }
+}
+function matchLenFieldHTML(id){
+  const cur = getMatchLenPref();
+  const opts = MATCH_LEN_OPTIONS.map(n=>`<option value="${n}"${n===cur?' selected':''}>${n ? n+' סיבובים' : 'ללא הגבלה'}</option>`).join('');
+  return `<div class="field"><label for="${id}">אורך המשחק</label><select id="${id}">${opts}</select></div>`;
+}
+function readMatchLenChoice(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  try{ localStorage.setItem(MATCH_LEN_KEY, String(parseInt(el.value,10)||0)); } catch(e){}
+}
+function isMatchOver(){
+  return !!(S && S.matchLen && S.phase==='round-end' && S.roundNum >= S.matchLen);
+}
+function roundLabel(){
+  return 'סיבוב '+S.roundNum+(S && S.matchLen ? '/'+S.matchLen : '');
+}
+function showMatchEndModal(results, isHostOrLocal){
+  const best = Math.max(...S.totals);
+  const winners = S.names.filter((n,i)=>S.totals[i]===best);
+  const iWon = isOnline ? S.totals[myOnlineSeat]===best : (S.isHuman[0] && S.totals[0]===best);
+  const headline = winners.length>1
+    ? `תיקו בין ${winners.join(' ו')}`
+    : `${winners[0]} ${iWon ? 'ניצחת! 🎉' : 'ניצח/ה'}`;
+  const ranking = S.names.map((n,i)=>({n,t:S.totals[i]})).sort((a,b)=>b.t-a.t)
+    .map((r,k)=>`<div class="rr-player-row rr-totals-row${r.t===best?' me-winner':''}">
+        <span class="rr-player-name">${k===0||r.t===best?'🏆 ':(k+1)+'. '}${r.n}</span>
+        <span class="rr-totals-score">${r.t}</span></div>`).join('');
+  document.getElementById('round-end-content').innerHTML = `
+    <h3 style="color:var(--gold-bright);margin-bottom:4px;">המשחק נגמר אחרי ${S.roundNum} סיבובים</h3>
+    <div class="match-winner">${headline}</div>
+    <div class="rr-round-block rr-totals-block" style="margin-bottom:10px;">${ranking}</div>
+    <details class="match-history"><summary>כל הסיבובים</summary>${whistScoreHTML(results)}</details>
+    ${isHostOrLocal
+      ? `<button class="btn-primary" onclick="closeRoundEnd(); resetMatchInPlace();">משחק חדש</button>
+         <button class="btn-secondary" onclick="closeRoundEnd(); goLobby();">חזרה ללובי</button>`
+      : `<p style="color:rgba(250,244,230,.5);font-size:13px;margin-top:12px;">בעל החדר יכול להתחיל משחק חדש</p>
+         <button class="btn-secondary" onclick="closeRoundEnd(); goLobby();">חזרה ללובי</button>`
+    }
+  `;
+  document.getElementById('round-end-modal').classList.add('show');
+  // A finished single-player match shouldn't come back as "continue your game?" on next visit.
+  if(!isOnline) clearSavedGame();
 }
 // View-only scoreboard, available at any time from the top bar (no next-round buttons here).
 function openScoreboard(){
@@ -3658,6 +3727,7 @@ function openScoreboard(){
 function closeScoreboard(){ document.getElementById('scoreboard-modal').classList.remove('show'); }
 function closeRoundEnd(){ document.getElementById('round-end-modal').classList.remove('show'); }
 function nextRound(){
+  if(isMatchOver()) return; // the match ended on this round; only "new game" or lobby from here
   S.roundNum++;
   S.starter = (S.starter+1)%4;
   startRound();
@@ -3971,6 +4041,8 @@ function showWaitingScreen(){
   showScreen('screen-waiting');
   document.getElementById('waiting-code').textContent = roomCode;
   document.getElementById('start-room-btn').style.display = isHost ? 'block' : 'none';
+  { const mw = document.getElementById('room-matchlen-wrap');
+    if(mw){ mw.style.display = isHost ? 'block' : 'none'; if(isHost) mw.innerHTML = matchLenFieldHTML('room-matchlen'); } }
 
   // Listen for player changes
   cleanupOnlineListeners();
@@ -4167,6 +4239,7 @@ function startOnlineHostGame(){
         S.isHuman[s] = false;
       }
     }
+    readMatchLenChoice('room-matchlen');
     cleanupOnlineListeners();
 
     // Listen for pending actions from remote players
@@ -4256,6 +4329,7 @@ function applyRemoteState(remote){
   S.currentTrick = remote.currentTrick || [];
   S.turnInTrick = remote.turnInTrick !== undefined ? remote.turnInTrick : 0;
   S.roundNum = remote.roundNum || 1;
+  S.matchLen = remote.matchLen || 0;
   S.dealNum = remote.dealNum !== undefined ? remote.dealNum : S.dealNum;
   // Same reasoning as resumeSavedGame()'s own comment: never let the local dealCounter fall
   // behind a dealNum received from the host, or a later locally-driven deal on this client
@@ -4281,10 +4355,10 @@ function applyRemoteState(remote){
   }
   if(S.roundType){
     const rp = document.getElementById('pill-round');
-    if(rp){ rp.textContent='סיבוב '+S.roundNum+' — '+(S.roundType==='UP'?'UP ⬆':'UNDER ⬇'); rp.className='pill round '+(S.roundType==='UP'?'up':'under'); }
+    if(rp){ rp.textContent=roundLabel()+' — '+(S.roundType==='UP'?'UP ⬆':'UNDER ⬇'); rp.className='pill round '+(S.roundType==='UP'?'up':'under'); }
   } else {
     const rp = document.getElementById('pill-round');
-    if(rp){ rp.textContent='סיבוב '+S.roundNum; rp.className='pill round'; }
+    if(rp){ rp.textContent=roundLabel(); rp.className='pill round'; }
   }
 }
 
@@ -4323,6 +4397,7 @@ function pushStateToFirebase(){
     currentTrick: S.currentTrick,
     turnInTrick: S.turnInTrick,
     roundNum: S.roundNum,
+    matchLen: S.matchLen || 0,
     dealNum: S.dealNum,
     totals: S.totals,
     starter: S.starter,
