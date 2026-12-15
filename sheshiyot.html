@@ -51,7 +51,7 @@
    much harder to miss even if the flight itself was. Two pulses (not pulseGlow's own default
    infinite loop) via animation-iteration-count below, then it simply stops — a highlight that
    never turned off would stop meaning "this is what just changed" and just become clutter. */
-.land-highlight{animation:pulseGlow .5s ease-in-out 2;}
+.land-highlight{animation:pulseGlow .5s ease-in-out 1;}
 @media (prefers-reduced-motion: reduce){
   .land-highlight{animation:none;}
 }
@@ -61,9 +61,11 @@
    - .target-ring: shown BEFORE a card moves, on the slot it is about to leave or enter.
    - .pile.bot-reveal: the card a bot just drew is shown big in the middle for a moment.
    - #bot-caption: one short line saying what the bot is doing, right under the piles. */
-.land-highlight.long{animation:pulseGlow .6s ease-in-out 3;outline:3px solid var(--gold-bright);outline-offset:2px;}
-.target-ring{outline:3px solid var(--gold-bright);outline-offset:2px;animation:pulseGlow .5s ease-in-out infinite;}
-.pile.bot-reveal{transform:scale(1.5)!important;z-index:6;box-shadow:0 0 0 3px var(--gold-bright),0 8px 22px rgba(0,0,0,.55);}
+.land-highlight.long{animation:pulseGlow .7s ease-in-out 1;}
+.target-ring{outline:2px solid var(--gold-bright);outline-offset:2px;animation:pulseGlow .5s ease-in-out 1;}
+.pile.bot-reveal{transform:scale(1.35)!important;z-index:6;box-shadow:0 0 0 3px var(--gold-bright),0 8px 22px rgba(0,0,0,.55);}
+.pile{transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease;}
+.ghost-flight{border-radius:7px;}
 #bot-caption{position:fixed;z-index:100001;pointer-events:none;left:0;right:0;text-align:center;opacity:0;transition:opacity .2s ease;}
 #bot-caption span{display:inline-block;background:rgba(0,0,0,.78);color:var(--gold-bright);border:1px solid rgba(240,216,150,.5);
   padding:7px 14px;border-radius:16px;font-size:14px;font-weight:700;max-width:92vw;}
@@ -807,7 +809,7 @@ button.pill.attn{background:linear-gradient(160deg,var(--gold-bright),var(--gold
    closed-back/previous-discard look to the newly-drawn card's face), so the moment of drawing
    still reads as physical motion rather than the art just instantly changing underneath the
    player's cursor. */
-.pile.drawn{animation:pileDrawPop .55s var(--spring);}
+.pile.drawn{animation:pileDrawPop .32s cubic-bezier(.2,.8,.2,1);}
 /* .pile.face-pop is the SAME pop keyframe, deliberately on its own class instead of reusing
    .pile.drawn — 'drawn' also carries real styling (white background, gold border, disabled
    cursor: see .pile.closed.drawn's own rule) that means "you're currently holding this as a
@@ -818,7 +820,7 @@ button.pill.attn{background:linear-gradient(160deg,var(--gold-bright),var(--gold
    ever present — which is also what fixes the closed pile's own case where a SECOND consecutive
    reveal (a different card while 'drawn' was already sitting there from the first one) used to
    silently not replay the pop at all, since adding an already-present class is a no-op. */
-.pile.face-pop{animation:pileDrawPop .55s var(--spring);}
+.pile.face-pop{animation:pileLand .22s ease-out;}
 @keyframes pileDrawPop{
   /* translateY REMOVED from this keyframe — this used to swing the card ±14-22px vertically
      (on top of a .7-1.16 scale range) to make the reveal genuinely noticeable after an earlier
@@ -833,10 +835,11 @@ button.pill.attn{background:linear-gradient(160deg,var(--gold-bright),var(--gold
      reintroduces the original invisible-reveal problem), it's to keep all the same
      attention-grabbing scale+rotate punch while dropping the one axis (vertical position) that
      reads as "this element relocated" instead of "this element popped". */
-  0%{transform:scale(.7) rotate(-3deg);}
-  55%{transform:scale(1.16) rotate(2deg);}
-  100%{transform:scale(1) rotate(0);}
+  0%{transform:scale(.88);}
+  60%{transform:scale(1.05);}
+  100%{transform:scale(1);}
 }
+@keyframes pileLand{0%{transform:scale(.94);}100%{transform:scale(1);}}
 @media (prefers-reduced-motion: reduce){
   .pile.drawn{animation:none;}
   .pile.face-pop{animation:none;}
@@ -1814,37 +1817,41 @@ function ringTarget(el, ms){
 function endBotReveal(){
   ['pile-closed','pile-open'].forEach(id=>{
     const el = document.getElementById(id);
-    if(el && el.classList.contains('bot-reveal')){
-      el.style.transition = 'none';
-      el.classList.remove('bot-reveal');
-      void el.offsetWidth;
-      el.style.transition = '';
-    }
+    if(el && el.classList.contains('bot-reveal')) el.classList.remove('bot-reveal');
   });
 }
 
 /* ============================= FLY ANIMATION ============================= */
-// A short-lived cloned "ghost" card that visually flies from one element's position to
-// another's, then fades out and removes itself. Purely cosmetic — the real state change
-// already happened (or is about to), this just makes the transition feel intentional.
-// Travel-Town-style card flight: the ghost doesn't just slide in a straight line from A to B —
-// it lifts along a gentle arc (a midpoint keyframe raised above the straight-line path) and
-// overshoots slightly past its landing size (scale 1.08) before settling, using the same
-// --spring bounce curve as every other "juicy" motion in this file. Built as a real CSS
-// @keyframes animation (not a single transition) specifically so the arc's midpoint can exist at
-// all — a plain start->end transition can only ever interpolate a straight line between two
-// transforms, it has no way to pass through a third point along the way.
-function flyGhostCard(card, fromRect, toRect, toEl, onComplete, opts){
-  if(!fromRect || !toRect){ if(onComplete) onComplete(); return; }
-  // The keyframes below are generated per-call and applied via an inline style.animation, which
-  // a CSS prefers-reduced-motion media query can't override without !important fighting inline
-  // styles — simplest correct fix is just not building the arc animation at all when the user
-  // has asked for reduced motion, and instead placing the ghost at its final resting
-  // position/size immediately (still a real, if instant, visual cue that the swap happened).
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const info = SUITS_INFO[card.suit];
-  const ghost = document.createElement('div');
-  ghost.className = 'pcell face ' + info.color + ' ghost-flight';
+// A short-lived "ghost" card that flies from one place to another along a smooth arc, then
+// hands over to the real card at its destination in the same frame (no fade, no double image).
+// Built with the Web Animations API from evenly sampled points on a curved path, with one easing
+// over the whole flight, so the motion is a single continuous glide: it lifts a little, tilts
+// slightly in the direction of travel, and settles exactly onto its target size.
+function _flightFrames(fromRect, toRect){
+  const fcx = fromRect.left + fromRect.width/2, fcy = fromRect.top + fromRect.height/2;
+  const tcx = toRect.left + toRect.width/2,   tcy = toRect.top + toRect.height/2;
+  const dx = tcx - fcx, dy = tcy - fcy;
+  const sx = fromRect.width ? toRect.width/fromRect.width : 1;
+  const sy = fromRect.height ? toRect.height/fromRect.height : 1;
+  const dist = Math.hypot(dx, dy);
+  const lift = Math.min(46, 8 + dist*0.14);
+  const rot = (dx>=0 ? 1 : -1) * Math.min(7, 1.5 + dist/60);
+  const frames = [];
+  const n = 12;
+  for(let i=0;i<=n;i++){
+    const t = i/n, arc = Math.sin(Math.PI*t);
+    const x = dx*t, y = dy*t - lift*4*t*(1-t);
+    const bump = 1 + 0.06*arc;
+    const kx = (1 + (sx-1)*t) * bump, ky = (1 + (sy-1)*t) * bump;
+    frames.push({
+      offset: t,
+      transform: `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(rot*arc).toFixed(2)}deg) scale(${kx.toFixed(3)},${ky.toFixed(3)})`,
+      boxShadow: `0 ${(2+12*arc).toFixed(1)}px ${(5+18*arc).toFixed(1)}px rgba(0,0,0,${(.3+.2*arc).toFixed(2)})`
+    });
+  }
+  return frames;
+}
+function _launchGhost(ghost, fromRect, toRect, duration, onLand){
   ghost.style.position = 'fixed';
   ghost.style.left = fromRect.left+'px';
   ghost.style.top = fromRect.top+'px';
@@ -1853,190 +1860,118 @@ function flyGhostCard(card, fromRect, toRect, toEl, onComplete, opts){
   ghost.style.margin = '0';
   ghost.style.zIndex = 99999;
   ghost.style.pointerEvents = 'none';
-  // will-change hints the browser to promote this to its own compositor layer BEFORE the
-  // transition starts, rather than deciding mid-animation — on iOS Safari specifically, a
-  // transform transition on a layer that gets promoted late/lazily is a known source of the
-  // very "silently skips the animation" failure this whole function exists to avoid.
+  ghost.style.transformOrigin = '50% 50%';
   ghost.style.willChange = 'transform';
-  // translate3d (with an explicit -webkit-transform mirror, not just the unprefixed property)
-  // instead of plain translate()/2D transform — this forces GPU compositing on WebKit rather
-  // than a main-thread layout-adjacent path, which is the other half of the same reliability
-  // concern will-change addresses above. Set to the identity transform up front (both
-  // properties) so there's a real "from" 3D transform on record before anything moves.
-  ghost.style.webkitTransform = 'translate3d(0,0,0)';
-  ghost.style.transform = 'translate3d(0,0,0)';
-  ghost.innerHTML = `<div class="r">${rankLabel(card.rank)}</div>${symHTML(card.suit)}`;
   document.body.appendChild(ghost);
-  const dx = toRect.left - fromRect.left;
-  const dy = toRect.top - fromRect.top;
-  const sw = fromRect.width ? (toRect.width / fromRect.width) : 1;
-  const sh = fromRect.height ? (toRect.height / fromRect.height) : 1;
-  ghost.style.transformOrigin = 'top right';
-  const cleanup = ()=>{ if(ghost.parentNode) ghost.parentNode.removeChild(ghost); };
-  // Fires the landing pulse (see .land-highlight's own CSS comment) on the ACTUAL destination
-  // element the instant the ghost visually arrives — a short-lived, easy-to-miss flight is only
-  // half the "where did it land" answer; a highlight that lingers a beat longer on the real slot
-  // afterward is what actually makes it unambiguous. toEl is optional (existing call sites that
-  // don't pass it keep working exactly as before, just without this extra cue).
-  const landHighlight = ()=>{
-    if(!toEl) return;
-    toEl.classList.remove('land-highlight','long');
-    void toEl.offsetWidth;
-    toEl.classList.add('land-highlight');
-    if(opts && opts.slow) toEl.classList.add('long');
-    setTimeout(()=>toEl.classList.remove('land-highlight','long'), (opts && opts.slow) ? 2000 : 1000);
-  };
-  const DURATION = (opts && opts.duration) || 350; // 350ms by default; bot turns pass a slower duration
-  let finished = false;
-  // finish() is the single place that fires the landing cue AND hands control back to the
-  // caller (onComplete) — called from whichever of {transitionend, timeout backstop, reduced-
-  // motion path} actually happens, but guarded so it only ever runs once. Critically, onComplete
-  // fires BEFORE the ghost's own fade-out/removal: a caller like botResolveTurn() below uses this
-  // to mutate the real card data and re-render only once the flight has genuinely finished, so
-  // onComplete needs to run first — the ghost fading out over the newly-rendered real card is the
-  // correct visual order, not the other way around.
+  let done = false;
   const finish = ()=>{
-    if(finished) return;
-    finished = true;
-    landHighlight();
-    if(onComplete) onComplete();
-    ghost.style.transition = 'opacity .2s ease';
-    ghost.style.opacity = '0';
-    setTimeout(cleanup, 240);
+    if(done) return;
+    done = true;
+    try{ if(onLand) onLand(); }catch(e){ console.error('card flight landing failed', e); }
+    // Removed on the next frame, after the real card has already been drawn underneath it.
+    requestAnimationFrame(()=>{ if(ghost.parentNode) ghost.parentNode.removeChild(ghost); });
   };
-  if(reduceMotion){
-    // Jump straight to the final resting transform so the swap is still visually communicated,
-    // just without any motion to reduce.
-    const t = `translate3d(${dx}px, ${dy}px, 0) scale(${sw},${sh})`;
-    ghost.style.webkitTransform = t;
-    ghost.style.transform = t;
-    setTimeout(finish, 60);
-    return;
-  }
-  // DOUBLE rAF plus a forced synchronous reflow (void ghost.offsetHeight) before touching
-  // transition/transform — belt and suspenders, but for good reason: this is the actual reason
-  // the whole flight was invisible on a real iPhone despite testing correctly in this sandbox's
-  // desktop Chromium. Setting `transition` and the target `transform` assumes the browser
-  // already painted the ghost's untransformed starting state on some EARLIER frame — true if
-  // enough happened before this call to force an intervening paint, but here the element was
-  // created, appended, and given its starting transform all in the same synchronous tick that
-  // would otherwise lead directly into a single rAF. iOS Safari specifically (not the Chromium
-  // used for automated testing here) can coalesce "append with no transform" and "add transition
-  // + new transform" into ONE style/paint pass when they're only one rAF apart, which skips the
-  // transition entirely and jumps straight to the final position — exactly "instant swap, no
-  // visible flight" even though the exact same code measurably animates in Chromium. The reflow
-  // plus double rAF together is the single most reliable way to guarantee the browser has
-  // actually committed the starting 3D transform first, on every engine.
-  void ghost.offsetHeight;
-  if(opts && opts.slow && ghost.animate){
-    // Slow, readable bot flight: the card first grows and rises (so the player can read it),
-    // then travels to its destination. Web Animations API with fill:forwards, finish via
-    // onfinish, plus a timer backstop in case the event is ever missed.
-    const lift = opts.lift || 36;
-    // Start from a normal card size even when the source is a tiny bot slot (otherwise the ghost
-    // is a squashed sliver), centred on the source; the final scale shrinks it into the target.
-    const bw = Math.max(fromRect.width, 46), bh = Math.max(fromRect.height, 64);
-    const fcx = fromRect.left + fromRect.width/2, fcy = fromRect.top + fromRect.height/2;
-    const tcx = toRect.left + toRect.width/2,   tcy = toRect.top + toRect.height/2;
-    ghost.style.left = (fcx - bw/2) + 'px'; ghost.style.top = (fcy - bh/2) + 'px';
-    ghost.style.width = bw + 'px'; ghost.style.height = bh + 'px';
-    ghost.style.transformOrigin = 'center center';
-    const ddx = tcx - fcx, ddy = tcy - fcy;
-    const ssw = toRect.width / bw, ssh = toRect.height / bh;
-    const bigS = Math.min(1.8, Math.max(1.0, 78 / bw));
-    const midS = Math.max(ssw * 1.5, bigS * 0.6);
-    const anim = ghost.animate([
-      { transform:'translate3d(0,0,0) scale(1,1)', offset:0 },
-      { transform:`translate3d(${ddx*0.2}px, ${ddy*0.2 - lift}px, 0) scale(${bigS})`, offset:0.3 },
-      { transform:`translate3d(${ddx*0.7}px, ${ddy*0.7 - lift*0.4}px, 0) scale(${midS})`, offset:0.75 },
-      { transform:`translate3d(${ddx}px, ${ddy}px, 0) scale(${ssw},${ssh})`, offset:1 }
-    ], { duration: DURATION, easing:'ease-in-out', fill:'forwards' });
-    anim.onfinish = finish;
-    setTimeout(finish, DURATION+300);
-    return;
-  }
-  requestAnimationFrame(()=>{
-    requestAnimationFrame(()=>{
-      ghost.style.transition = `transform ${DURATION}ms cubic-bezier(.3,.62,.4,1), opacity ${DURATION}ms ease`;
-      const t = `translate3d(${dx}px, ${dy}px, 0) scale(${sw},${sh})`;
-      ghost.style.webkitTransform = t;
-      ghost.style.transform = t;
-    });
-  });
-  // transitionend is the authoritative "the flight actually finished" signal — a timer alone
-  // can't distinguish "the transition genuinely ran for 450ms" from "it got silently skipped",
-  // which is exactly the failure mode this whole function exists to defend against. The
-  // setTimeout below is only a backstop in case the event is ever missed for an unrelated reason
-  // (e.g. the element getting detached mid-flight), not the primary signal.
-  ghost.addEventListener('transitionend', (e)=>{
-    if(e.propertyName && e.propertyName.indexOf('transform')===-1) return;
-    finish();
-  }, {once:true});
-  setTimeout(finish, DURATION+200);
-}
-// Same idea, but for a card whose identity shouldn't be shown — an opponent's incoming
-// draw, still face-down. Reuses the plain card-back look.
-function flyGhostBack(fromRect, toRect, toEl, onComplete){
-  if(!fromRect || !toRect){ if(onComplete) onComplete(); return; }
+  const frames = _flightFrames(fromRect, toRect);
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ghost = document.createElement('div');
-  ghost.className = 'pcell';
-  ghost.textContent = '';
-  ghost.style.position = 'fixed';
-  ghost.style.left = fromRect.left+'px';
-  ghost.style.top = fromRect.top+'px';
-  ghost.style.width = fromRect.width+'px';
-  ghost.style.height = fromRect.height+'px';
-  ghost.style.margin = '0';
-  ghost.style.zIndex = 99998;
-  ghost.style.pointerEvents = 'none';
-  ghost.style.willChange = 'transform';
-  ghost.style.webkitTransform = 'translate3d(0,0,0)';
-  ghost.style.transform = 'translate3d(0,0,0)';
-  document.body.appendChild(ghost);
-  const dx = toRect.left - fromRect.left;
-  const dy = toRect.top - fromRect.top;
-  const sw = fromRect.width ? (toRect.width / fromRect.width) : 1;
-  const sh = fromRect.height ? (toRect.height / fromRect.height) : 1;
-  const cleanup = ()=>{ if(ghost.parentNode) ghost.parentNode.removeChild(ghost); };
-  const DURATION = 350; // matched to flyGhostCard's own updated 350ms spec, so a face-down flight never looks faster or slower than a face-up one
-  let finished = false;
-  const finish = ()=>{
-    if(finished) return;
-    finished = true;
-    if(toEl){
-      toEl.classList.remove('land-highlight');
-      void toEl.offsetWidth;
-      toEl.classList.add('land-highlight');
-      setTimeout(()=>toEl.classList.remove('land-highlight'), 1000);
-    }
-    if(onComplete) onComplete();
-    ghost.style.transition = 'opacity .2s ease';
-    ghost.style.opacity = '0';
-    setTimeout(cleanup, 240);
-  };
-  if(reduceMotion){
-    const t = `translate3d(${dx}px, ${dy}px, 0) scale(${sw},${sh})`;
-    ghost.style.webkitTransform = t;
-    ghost.style.transform = t;
-    setTimeout(finish, 60);
+  if(reduceMotion || !ghost.animate){
+    ghost.style.transform = frames[frames.length-1].transform;
+    setTimeout(finish, reduceMotion ? 60 : Math.min(duration, 200));
     return;
   }
-  // Same double-rAF + forced reflow reliability pattern as flyGhostCard() — see its own comment.
-  void ghost.offsetHeight;
-  requestAnimationFrame(()=>{
-    requestAnimationFrame(()=>{
-      ghost.style.transition = `transform ${DURATION}ms cubic-bezier(.3,.62,.4,1), opacity ${DURATION}ms ease`;
-      const t = `translate3d(${dx}px, ${dy}px, 0) scale(${sw},${sh})`;
-      ghost.style.webkitTransform = t;
-      ghost.style.transform = t;
-    });
+  const anim = ghost.animate(frames, { duration, easing:'cubic-bezier(.42,0,.25,1)', fill:'forwards' });
+  anim.onfinish = finish;
+  setTimeout(finish, duration+250); // backstop in case onfinish is ever missed
+}
+// Show a card (or nothing) on a pile without the pop, or with a short soft pop on landing.
+function setPileFace(el, card, pop){
+  if(!el) return;
+  if(el.id==='pile-open' && !card){
+    el.dataset.faceSig = '';
+    el.innerHTML = '';
+    el.style.color = '';
+    el.classList.remove('face','red','black','face-pop');
+    el.classList.add('empty');
+    return;
+  }
+  revealPileFace(el, card);
+  if(!pop) el.classList.remove('face-pop');
+}
+function _landHighlight(toEl, long){
+  if(!toEl) return;
+  toEl.classList.remove('land-highlight','long');
+  void toEl.offsetWidth;
+  toEl.classList.add('land-highlight');
+  if(long) toEl.classList.add('long');
+  setTimeout(()=>toEl.classList.remove('land-highlight','long'), long ? 900 : 600);
+}
+// opts: duration (ms), long (stronger landing glow, for bot moves), hideTarget (keep the real
+// card at the destination hidden until the ghost lands), under (for a pile destination: the card
+// the pile should show while this card is still in the air; null = empty), landCard (for
+// flyGhostBack onto a pile: the face to show once it lands).
+function _prepTarget(toEl, opts){
+  if(!toEl) return;
+  if(opts.hideTarget) toEl.style.visibility = 'hidden';
+  if(opts.under!==undefined) setPileFace(toEl, opts.under, false);
+}
+function _landTarget(toEl, opts, card){
+  if(!toEl) return;
+  if(opts.hideTarget) toEl.style.visibility = '';
+  if(opts.under!==undefined && card) setPileFace(toEl, card, true);
+}
+function flyGhostCard(card, fromRect, toRect, toEl, onComplete, opts){
+  opts = opts || {};
+  if(!fromRect || !toRect){
+    _landTarget(toEl, opts, card);
+    if(onComplete) onComplete();
+    return;
+  }
+  const info = SUITS_INFO[card.suit];
+  const ghost = document.createElement('div');
+  ghost.className = 'pcell face ' + info.color + ' ghost-flight';
+  ghost.innerHTML = `<div class="r">${rankLabel(card.rank)}</div>${symHTML(card.suit)}`;
+  _prepTarget(toEl, opts);
+  _launchGhost(ghost, fromRect, toRect, opts.duration || 380, ()=>{
+    _landTarget(toEl, opts, card);
+    _landHighlight(toEl, opts.long);
+    if(onComplete) onComplete();
   });
-  ghost.addEventListener('transitionend', (e)=>{
-    if(e.propertyName && e.propertyName.indexOf('transform')===-1) return;
-    finish();
-  }, {once:true});
-  setTimeout(finish, DURATION+200);
+}
+// Same, for a card whose face shouldn't be shown in the air (a face-down draw).
+function flyGhostBack(fromRect, toRect, toEl, onComplete, opts){
+  opts = opts || {};
+  if(!fromRect || !toRect){
+    _landTarget(toEl, opts, opts.landCard);
+    if(onComplete) onComplete();
+    return;
+  }
+  const ghost = document.createElement('div');
+  ghost.className = 'pcell ghost-flight';
+  _prepTarget(toEl, opts);
+  _launchGhost(ghost, fromRect, toRect, opts.duration || 380, ()=>{
+    _landTarget(toEl, opts, opts.landCard);
+    _landHighlight(toEl, opts.long);
+    if(onComplete) onComplete();
+  });
+}
+// A swap as two clear beats: the new card glides into the slot, and as soon as it lands the old
+// card it replaced glides out onto the open pile. inCard null = the new card travels face-down.
+// underTop = what the open pile showed before the old card was thrown on it.
+function animateSwap(inCard, inFromRect, slotRect, slotEl, outCard, openEl, underTop, opts){
+  opts = opts || {};
+  const openRect = openEl ? openEl.getBoundingClientRect() : null;
+  if(slotEl) slotEl.style.visibility = 'hidden';
+  if(openEl) setPileFace(openEl, underTop, false);
+  const goOut = ()=>{
+    flyGhostCard(outCard, slotRect, openRect, openEl, opts.onDone || null,
+      {under: underTop, duration: opts.duration, long: opts.long});
+  };
+  const landed = ()=>setTimeout(goOut, opts.gap!=null ? opts.gap : 60);
+  const inOpts = {hideTarget:true, duration: opts.duration, long: opts.long};
+  if(inCard) flyGhostCard(inCard, inFromRect, slotRect, slotEl, landed, inOpts);
+  else flyGhostBack(inFromRect, slotRect, slotEl, landed, inOpts);
+}
+function discardTopBelow(){
+  return S.discardPile.length>=2 ? S.discardPile[S.discardPile.length-2] : null;
 }
 
 // Compares a player's hand/discard-pile BEFORE and AFTER a single action (a plain
@@ -2085,18 +2020,14 @@ function prepareTurnAnim(p, prevHand, prevDiscardTop){
         prevDiscardTop.card.rank===newHand[changedSlot].rank && prevDiscardTop.card.suit===newHand[changedSlot].suit &&
         !discardGrew;
       const freshSlotEl = freshGridEl ? freshGridEl.children[changedSlot] : null;
-      if(cameFromOpen){
-        flyGhostCard(newHand[changedSlot], openRect, toRect, freshSlotEl);
-      } else {
-        flyGhostBack(closedRect, toRect, freshSlotEl);
-      }
-      flyGhostCard(prevHand[changedSlot], toRect, openRect, freshOpenEl);
+      animateSwap(cameFromOpen ? newHand[changedSlot] : null, cameFromOpen ? openRect : closedRect,
+        toRect, freshSlotEl, prevHand[changedSlot], freshOpenEl, discardTopBelow());
     } else if(discardGrew && newDiscardTop){
       // No hand slot changed but the discard pile grew: the player drew and declined.
       // If it grew by exactly the previous open-pile top disappearing then reappearing,
       // it was a no-op open-pile peek (shouldn't normally happen); otherwise treat the
       // draw as having come from the closed pile and stayed hidden en route.
-      flyGhostBack(closedRect, openRect, freshOpenEl);
+      flyGhostBack(closedRect, openRect, freshOpenEl, null, {under: discardTopBelow(), landCard: newDiscardTop});
     }
   };
 }
@@ -2124,9 +2055,13 @@ function onTakeOpen(){
   if(isOnline && !isHost){ if(!isMyTurnLocal()) return; submitRemoteAction('takeOpen', {}); return; }
   if(!isMyTurnLocal()) return;
   if(S.discardPile.length===0) return;
+  const openElA = document.getElementById('pile-open');
+  const fromRectA = openElA ? openElA.getBoundingClientRect() : null;
   const card = S.discardPile.pop();
   pendingDraw = {source:'open', card};
   renderAll();
+  const closedElA = document.getElementById('pile-closed');
+  flyGhostCard(card, fromRectA, closedElA ? closedElA.getBoundingClientRect() : null, closedElA, null, {hideTarget:true, duration:320});
 }
 function discardDrawn(){
   if(!pendingDraw || pendingDraw.source!=='closed') return;
@@ -2137,19 +2072,20 @@ function discardDrawn(){
   const flownCard = pendingDraw.card;
   if(isOnline && !isHost){
     submitRemoteAction('discardDrawn', {});
+    const underC = S.discardPile[S.discardPile.length-1] || null;
     pendingDraw=null;
     renderAll();
     // pile-open itself is never destroyed/recreated by renderAll() (only its innerHTML/classes
     // are mutated in place — see renderAll()'s own piles section), so re-querying it fresh isn't
     // strictly required the way a hand-grid slot is (see the botResolveTurn()/useDrawnOnSlot()
     // comments on that), but doing it anyway costs nothing and keeps this consistent with them.
-    flyGhostCard(flownCard, fromRect, toRect, document.getElementById('pile-open'));
+    flyGhostCard(flownCard, fromRect, toRect, document.getElementById('pile-open'), null, {under: underC});
     return;
   }
   S.discardPile.push(pendingDraw.card);
   pendingDraw = null;
   finishTurnAction();
-  flyGhostCard(flownCard, fromRect, toRect, document.getElementById('pile-open'));
+  flyGhostCard(flownCard, fromRect, toRect, document.getElementById('pile-open'), null, {under: discardTopBelow()});
 }
 function useDrawnOnSlot(slotIdx){
   const myActual = seatFor(0);
@@ -2177,15 +2113,14 @@ function useDrawnOnSlot(slotIdx){
     // see botResolveTurn()'s identical comment for why this matters (a landing-highlight
     // classList call on a detached element silently no-ops instead of erroring).
     const freshSlotEl = document.getElementById('pg-0').children[slotIdx];
-    flyGhostCard(flownCard, fromRect, toRect, freshSlotEl);
+    animateSwap(flownCard, fromRect, toRect, freshSlotEl, replacedCard, document.getElementById('pile-open'),
+      S.discardPile[S.discardPile.length-1] || null);
+    return;
     // The replaced card's outgoing flight (slot -> discard pile) fires from the CLIENT side too,
     // using the pre-swap rect captured above and the discard pile's rect — applyHostAction() on
     // the host performs the actual S mutation and pushes the authoritative state back down, but
     // the animation itself is purely cosmetic and can safely run optimistically here rather than
     // waiting a round-trip, exactly like flownCard's own flight two lines up already does.
-    const freshOpenEl = document.getElementById('pile-open');
-    flyGhostCard(replacedCard, toRect, freshOpenEl ? freshOpenEl.getBoundingClientRect() : null, freshOpenEl);
-    return;
   }
   const old = S.hands[myActual][slotIdx];
   S.hands[myActual][slotIdx] = pendingDraw.card;
@@ -2198,12 +2133,10 @@ function useDrawnOnSlot(slotIdx){
   finishTurnAction();
   // Same re-query-after-renderAll() reasoning as the online branch above.
   const freshSlotEl2 = document.getElementById('pg-0').children[slotIdx];
-  flyGhostCard(flownCard, fromRect, toRect, freshSlotEl2);
+  animateSwap(flownCard, fromRect, toRect, freshSlotEl2, replacedCard, document.getElementById('pile-open'), discardTopBelow());
   // Outgoing flight for the card just bumped out of the slot, landing on the open (discard)
   // pile — fired after finishTurnAction()'s renderAll() so openEl's rect reflects the CURRENT
   // (pre-this-card) pile position, matching the incoming flight's own timing convention above.
-  const freshOpenEl2 = document.getElementById('pile-open');
-  flyGhostCard(replacedCard, toRect, freshOpenEl2 ? freshOpenEl2.getBoundingClientRect() : null, freshOpenEl2);
 }
 function declareFinished(){
   const myActual = seatFor(0);
@@ -2300,7 +2233,7 @@ function maybeBotTurn(){
   _botTurnKey = key; _botTurnAt = Date.now();
   // ~400ms — the "handoff" pause before a bot even starts thinking, down from 700ms per the
   // "turn transition delay ~400ms max" pacing ask.
-  setTimeout(()=>botTakeTurn(S.turn), 400);
+  setTimeout(()=>botTakeTurn(S.turn), Math.round(300*animF()));
 }
 // Card shown face-up in a pile slot while a bot's turn is "thinking" — set during phase 1
 // of botTakeTurn, read by renderAll()/pile rendering, cleared once phase 2 resolves it.
@@ -2437,7 +2370,7 @@ function botTakeTurn(p){
     // 800ms "thinking" delay — matches the exact spec given for this pacing: long enough to
     // register that a card was just revealed, short enough to keep the bot's decision reading as
     // deliberate rather than stalled.
-    setTimeout(()=>botResolveTurn(p, {drawn, worst:w, rankCounts}), Math.round(1100*animF()));
+    setTimeout(()=>botResolveTurn(p, {drawn, worst:w, rankCounts}), Math.round(800*animF()));
   } catch(err){
     console.error('botTakeTurn (phase 1) failed for player '+p, err);
     showToast('שגיאה בתור של '+(S.names[p]||('בוט '+p))+': '+err.message, 4500);
@@ -2516,69 +2449,71 @@ function botResolveTurn(p, ctx){
       // gives the swap its own visual weight; stacking a long pause on TOP of that on every
       // single turn was what actually made the whole game feel stalled, on top of (separately)
       // the reveal-dwell time below.
-      setTimeout(hideBotCaption, Math.round(350*animF()));
-      setTimeout(advanceTurn, Math.round(500*animF()));
+      setTimeout(hideBotCaption, Math.round(220*animF()));
+      setTimeout(advanceTurn, Math.round(280*animF()));
     };
 
     const f = animF();
-    const flyOpts = ()=>({slow:true, duration:Math.round(700*f), lift:40, big:1.6});
-    const pre = Math.round(400*f); // pause with the target highlighted, before the card moves
+    const DUR = Math.round(460*f);   // one flight
+    const pre = Math.round(260*f);   // target glows briefly before the card moves
     const nm = S.names[p]||'בוט';
-    // The flights are slow now, so a new game / round end can happen mid-turn: bail out quietly then.
+    // A new game / round end can happen mid-turn: bail out quietly then.
     const S0 = S;
     const stale = ()=>{ if(S!==S0 || S.phase!=='playing'){ endBotReveal(); hideBotCaption(); botRevealedDraw=null; return true; } return false; };
+    // Lift the drawn card off its pile: from here on the ghost is the card, and the pile under it
+    // goes back to showing what is really there now (a back for the closed pile, the next card for
+    // the open one), so the same card is never on screen twice.
+    const liftDrawn = ()=>{
+      const srcEl = document.getElementById(useOpen ? 'pile-open' : 'pile-closed');
+      const r = srcEl ? srcEl.getBoundingClientRect() : sourceRect;
+      endBotReveal();
+      botRevealedDraw = null;
+      const cEl = document.getElementById('pile-closed');
+      if(cEl && !useOpen){ setPileFace(cEl, null, false); cEl.classList.remove('drawn'); }
+      if(useOpen) setPileFace(document.getElementById('pile-open'), S.discardPile[S.discardPile.length-1]||null, false);
+      return r;
+    };
+    const freshSlot = ()=>{ const g = document.getElementById('pg-'+disp); return g && g.children[w.idx] ? g.children[w.idx] : null; };
 
     if(improves){
-      const old = hand[w.idx]; // pre-swap value — S.hands[p] itself is untouched until its own beat below
-      // BEAT 1 — depart: the card currently sitting in the target slot flies out to the discard
-      // pile FIRST, on its own, before anything else moves or changes. The discard-pile mutation
-      // (S.discardPile.push) happens the instant this flight's own motion genuinely completes —
-      // not before (nothing to show yet) and not deferred all the way to the end either (this
-      // beat is already visually finished, so the board should already reflect it) — then a
-      // direct, targeted update of just the open pile's own face (not a full renderAll(), which
-      // would also touch the still-mid-swap hand slot before beat 2 has even started) shows the
-      // departed card actually sitting on the discard pile before beat 2 begins.
-      // Say which of its own cards is leaving and highlight that slot first, THEN fly it.
-      showBotCaption(nm+' · מוציא מהיד: '+cardText(old));
-      ringTarget(slotEl, pre+150);
+      const old = hand[w.idx]; // S.hands[p] itself is untouched until the new card lands
+      // Beat 1: the drawn card glides into the slot. Beat 2: as soon as it lands, the card it
+      // replaced glides out of that slot onto the open pile.
+      showBotCaption(nm+' · מחליף '+cardText(old)+' ב-'+cardText(drawn));
+      ringTarget(slotEl, pre+120);
       setTimeout(()=>{
         if(stale()) return;
-        flyGhostCard(old, slotRect, openRectNow, openEl, ()=>{
+        const src = liftDrawn();
+        flyGhostCard(drawn, src, slotRect, freshSlot(), ()=>{
           if(stale()) return;
-          S.discardPile.push(old);
-          rankCounts[old.rank]=(rankCounts[old.rank]||1)-1;
-          const openElNow = document.getElementById('pile-open');
-          if(openElNow) revealPileFace(openElNow, old);
-          // BEAT 2 — arrive: the drawn card (still shown big on its pile) now goes into the empty
-          // slot. Highlight the slot first, then fly. hand[w.idx] is written only when this flight
-          // finishes, in finalize().
-          showBotCaption(nm+' · מניח במקומו: '+cardText(drawn));
-          ringTarget(slotEl, pre+150);
+          hand[w.idx] = drawn;
+          rankCounts[drawn.rank]=(rankCounts[drawn.rank]||0)+1;
+          renderAll();
+          const openNow = document.getElementById('pile-open');
+          const openR = openNow ? openNow.getBoundingClientRect() : openRectNow;
           setTimeout(()=>{
             if(stale()) return;
-            const srcEl = useOpen ? document.getElementById('pile-open') : document.getElementById('pile-closed');
-            const src2 = srcEl ? srcEl.getBoundingClientRect() : sourceRect;
-            endBotReveal();
-            flyGhostCard(drawn, src2, slotRect, slotEl, ()=>{
+            flyGhostCard(old, slotRect, openR, openNow, ()=>{
               if(stale()) return;
-              hand[w.idx] = drawn;
-              rankCounts[drawn.rank]=(rankCounts[drawn.rank]||0)+1;
+              S.discardPile.push(old);
+              rankCounts[old.rank]=(rankCounts[old.rank]||1)-1;
               finalize();
-            }, flyOpts());
-          }, pre);
-        }, flyOpts());
+            }, {duration:DUR, long:true, under: S.discardPile[S.discardPile.length-1]||null});
+          }, Math.round(90*f));
+        }, {duration:DUR, long:true});
       }, pre);
     } else {
       showBotCaption(nm+' · זורק לערימה: '+cardText(drawn));
-      ringTarget(document.getElementById('pile-open'), pre+150);
+      ringTarget(document.getElementById('pile-open'), pre+120);
       setTimeout(()=>{
         if(stale()) return;
-        flyGhostCard(drawn, sourceRect, openRectNow, openEl, ()=>{
+        const src = liftDrawn();
+        const openNow = document.getElementById('pile-open');
+        flyGhostCard(drawn, src, openNow ? openNow.getBoundingClientRect() : openRectNow, openNow, ()=>{
           if(stale()) return;
           S.discardPile.push(drawn);
           finalize();
-        }, flyOpts());
-        endBotReveal();
+        }, {duration:DUR, long:true, under: S.discardPile[S.discardPile.length-1]||null});
       }, pre);
     }
   } catch(err){
@@ -4042,9 +3977,7 @@ function applyHostAction(act){
       const freshGridEl = document.getElementById('pg-'+disp);
       const freshSlotEl = freshGridEl ? freshGridEl.children[slot] : null;
       const freshOpenEl = document.getElementById('pile-open');
-      if(incomingFromOpen) flyGhostCard(incomingCard, sourceRect, slotRect, freshSlotEl);
-      else flyGhostBack(sourceRect, slotRect, freshSlotEl);
-      flyGhostCard(old, slotRect, openRect, freshOpenEl);
+      animateSwap(incomingFromOpen ? incomingCard : null, sourceRect, slotRect, freshSlotEl, old, freshOpenEl, discardTopBelow());
     };
   } else if(act.type==='discardDrawn'){
     if(!S.pendingDraw || S.pendingDraw.owner!==p || S.pendingDraw.source!=='closed') return;
@@ -4058,7 +3991,8 @@ function applyHostAction(act){
     // pile-open is mutated in place, never recreated (unlike a hand-grid slot — see the
     // useSlot branch's own comment), so re-querying here is just for consistency, not strictly
     // required for correctness the way it is there.
-    _pendingAnim = ()=>flyGhostBack(fromRect, toRect, document.getElementById('pile-open'));
+    const thrown = S.discardPile[S.discardPile.length-1];
+    _pendingAnim = ()=>flyGhostBack(fromRect, toRect, document.getElementById('pile-open'), null, {under: discardTopBelow(), landCard: thrown});
   } else if(act.type==='graduate'){
     if(S.graduated[p]) return;
     S.graduated[p] = true;
