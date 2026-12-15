@@ -1566,6 +1566,7 @@ function newRound(){
 // countdown, scoring, and rendering all skip inactive seats (see findNextActiveSeat(),
 // activeSeats(), endRound(), renderAll()).
 function buildRoundState(names, isHuman, matchHistory, roundNum, starter, active){
+  _turnSerial = (_turnSerial||0)+1;
   resultsShownThisRound = false;
   peekedCards = [false,false,false];
   closeMagnifyOverlay();
@@ -2269,6 +2270,7 @@ function finishTurnAction(){
   }
 }
 function advanceTurn(){
+  _turnSerial++;
   if(S.finishCaller!==-1 && S.turn!==S.finishCaller){
     // Only count down when a player OTHER than the declarer just finished their turn —
     // the advance that moves play off the declarer's own turn doesn't consume one of the
@@ -2286,14 +2288,14 @@ function advanceTurn(){
   renderAll();
   maybeBotTurn();
 }
-let _botTurnKey='', _botTurnAt=0;
+var _botTurnKey='', _botTurnAt=0, _turnSerial=0;
 function maybeBotTurn(){
   if(isOnline && !isHost) return;
   if(S.phase!=='playing') return;
   if(!isBotSeat(S.turn)) return;
   // One bot turn per seat-turn: several triggers (advanceTurn, a tab coming back, a seat going
   // away online) can ask for the same turn; only the first one schedules it.
-  const key = [S.roundNum, S.turn, S.discardPile.length, S.drawPile.length].join('|');
+  const key = [S.roundNum, S.turn, _turnSerial].join('|');
   if(_botTurnKey===key && Date.now()-_botTurnAt<5000) return;
   _botTurnKey = key; _botTurnAt = Date.now();
   // ~400ms — the "handoff" pause before a bot even starts thinking, down from 700ms per the
