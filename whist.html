@@ -789,6 +789,10 @@ body.is-online .rematch-tb-room{display:inline;}
   .tb-btns .tb-btn .tb-ic{display:inline;}
   .tb-btns .tb-btn .tb-lbl{display:none;}
 }
+/* Online on a narrow phone the brand side also carries the trump and room-code badges:
+   drop the small fan icon there and let that side shrink, so the four buttons always fit. */
+#topbar .brand{min-width:0;}
+@media(max-width:420px){ body.is-online #topbar .brand svg{display:none;} }
 </style>
 </head>
 <body>
