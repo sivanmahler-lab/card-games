@@ -1325,7 +1325,6 @@ body.is-online .rematch-tb-room{display:inline;}
 <div class="screen" id="screen-game">
   <div class="game-header">
     <div class="pill status" id="pill-status">מכינים משחק...</div>
-    <button class="pill" id="speed-btn" onclick="cycleAnimSpeed()" style="padding:6px 10px;" aria-label="מהירות האנימציה">⏱ רגיל</button>
   </div>
   <div id="final-round-banner"></div>
   <!-- One-shot, hard-to-miss announcement the moment ANY player (human or bot) declares
@@ -1763,27 +1762,10 @@ function finishCallerName(){
 }
 
 /* ============================= BOT-TURN PACING ============================= */
-// Animation speed the player can pick with the ⏱ button next to the status line. Only affects the
-// bots' turns (the reveal pause, the pre-move highlight, the flight itself, the pause after).
-// 'normal' is the new default (clearly slower than the old fixed ~0.35s flights), 'fast' is close
-// to the old pacing, 'slow' gives even more time. Stored per device; falls back silently.
-const SPEED_MODES = { fast:{f:0.45,label:'מהיר'}, normal:{f:1,label:'רגיל'}, slow:{f:1.7,label:'איטי'} };
-let animMode = 'normal';
-try{ const m = localStorage.getItem('sheshiyot_anim_speed'); if(m && SPEED_MODES[m]) animMode = m; }catch(e){}
-function animF(){ return SPEED_MODES[animMode].f; }
-function updateSpeedBtn(){
-  const b = document.getElementById('speed-btn');
-  if(b) b.textContent = '⏱ ' + SPEED_MODES[animMode].label;
-}
-function cycleAnimSpeed(){
-  const order = ['normal','slow','fast'];
-  animMode = order[(order.indexOf(animMode)+1) % order.length];
-  try{ localStorage.setItem('sheshiyot_anim_speed', animMode); }catch(e){}
-  updateSpeedBtn();
-  showToast('מהירות האנימציה: ' + SPEED_MODES[animMode].label, 1400);
-}
-document.addEventListener('DOMContentLoaded', updateSpeedBtn);
-updateSpeedBtn();
+// Bot pacing is fixed at the normal speed (the speed button was removed on request).
+// Clear the old per-device choice so nobody is left on a slow or fast setting.
+try{ localStorage.removeItem('sheshiyot_anim_speed'); }catch(e){}
+function animF(){ return 1; }
 // One short line right under the piles that says what the bot is doing ("ארתור · זורק: J♣").
 let _botCapTimer = null;
 function showBotCaption(text, ms){
