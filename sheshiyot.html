@@ -271,7 +271,7 @@ button{font-family:'Heebo',sans-serif;}
 .mode-grid .mode-card:nth-child(3){animation-delay:.25s;}
 .mode-card .ic{font-size:30px;margin-bottom:10px;color:var(--gold-bright);display:flex;align-items:center;justify-content:center;height:46px;}
 .mode-card h3{font-size:18px;color:var(--cream);margin-bottom:6px;font-family:'Rubik',sans-serif;}
-.mode-card p{font-size:12.5px;color:rgba(250,244,230,.6);line-height:1.5;margin:0;}
+.mode-card p{font-size:12.5px;color:rgba(250,244,230,.8);line-height:1.5;margin:0;}
 .mode-card.online-card{border-color:var(--teal);}
 .mode-card.online-card .ic{color:var(--teal);}
 
@@ -312,7 +312,7 @@ button{font-family:'Heebo',sans-serif;}
 @media(max-width:420px){.online-actions-row{flex-direction:column;}}
 
 .field{margin-top:14px;text-align:right;}
-.field label{display:block;font-size:12.5px;color:rgba(250,244,230,.6);margin-bottom:6px;}
+.field label{display:block;font-size:12.5px;color:rgba(250,244,230,.8);margin-bottom:6px;}
 .field input{
   width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(212,175,90,.35);
   background:rgba(0,0,0,.3);color:var(--cream);font-size:15px;text-align:center;
@@ -329,14 +329,14 @@ button{font-family:'Heebo',sans-serif;}
 .join-row .btn-primary.deep-link-primary{width:100%;padding:13px 16px;font-size:16px;box-shadow:0 6px 18px rgba(212,175,90,.35);}
 .online-box,.setup-box,.waiting-box{max-width:480px;width:100%;padding:20px;text-align:center;border-radius:16px;}
 .online-box h2,.waiting-box h2{margin-bottom:2px;}
-.sub{color:rgba(250,244,230,.55);font-size:13px;margin:0 0 10px;}
+.sub{color:rgba(250,244,230,.8);font-size:13px;margin:0 0 10px;}
 .firebase-status{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border:1px solid rgba(212,175,90,.2);
   border-radius:10px;padding:8px 12px;font-size:12.5px;margin-bottom:6px;}
 .dot{width:9px;height:9px;border-radius:50%;background:#888;}
 .dot.ok{background:#4caf50;box-shadow:0 0 6px #4caf50;}
 .dot.err{background:#e05555;}
 .room-code-display{font-size:34px;font-weight:800;letter-spacing:8px;color:var(--gold-bright);margin:14px 0 4px;cursor:pointer;font-family:'Rubik',sans-serif;border-radius:14px;animation:codePulse 2.6s ease-in-out infinite;}
-.room-code-hint{font-size:11.5px;color:rgba(250,244,230,.45);margin-bottom:14px;}
+.room-code-hint{font-size:11.5px;color:rgba(250,244,230,.8);margin-bottom:14px;}
 .whatsapp-share-btn{
   display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;
   border-radius:10px;margin-bottom:14px;border:none;cursor:pointer;
@@ -873,7 +873,7 @@ button.pill.attn{background:linear-gradient(160deg,var(--gold-bright),var(--gold
   transition:opacity .15s ease;
   /* Floats just above the piles instead of taking space in the column: on shorter phone screens the
      reserved banner height pushed the piles down BEHIND the player's own hand ("where is the pile?"). */
-  position:absolute;bottom:100%;left:0;right:0;margin:0 auto 10px;width:max-content;
+  position:absolute;bottom:100%;left:-100px;right:-100px;margin:0 auto 10px;width:max-content;
 }
 #my-turn-banner.show{
   visibility:visible;
@@ -1140,7 +1140,78 @@ body.is-online .rematch-tb-room{display:inline;}
   box-shadow:inset 0 0 0 2px rgba(240,216,150,.18), 0 3px 8px rgba(0,0,0,.35);
 }
 .pcell.empty{background:none;border:none;box-shadow:none;}
+
+/* ---------- Phone layout (Dec 2026) ----------
+   The two action buttons and the instruction line sit in a bar UNDER the table instead of beside
+   the hand, where they were cut off by the screen edges. The bar keeps its height for the whole
+   round, so the table never jumps between turns. */
+#bottom-bar{display:block;}
+#screen-online-setup, #screen-waiting{padding:16px;}
+#action-dock{width:100%;max-width:520px;flex-shrink:0;display:none;flex-direction:column;gap:8px;padding:8px 2px calc(4px + env(safe-area-inset-bottom));}
+#action-dock.show{display:flex;}
+#action-dock .action-bar-hint{display:flex;width:100%;min-height:44px;font-size:14px;font-weight:600;line-height:1.35;padding:5px 12px;border-radius:12px;
+  flex-direction:column;background:rgba(0,0,0,.5);color:var(--cream);}
+#action-dock .action-bar-hint.mine{border-color:var(--gold-bright);color:var(--gold-bright);}
+#action-side-left{flex-direction:row;gap:10px;}
+#btn-endturn, #btn-finish{display:flex;flex-direction:row;gap:6px;flex:1 1 0;width:auto;height:46px;border-radius:14px;font-size:15.5px;font-weight:800;white-space:nowrap;}
+#btn-endturn.off, #btn-finish.off{opacity:.55;filter:saturate(.4);box-shadow:none;}
+.pill.status{white-space:normal;text-align:center;max-width:calc(100vw - 24px);line-height:1.35;}
+#final-round-banner{max-width:calc(100vw - 24px);font-size:14px;}
+.p-name{max-width:100%;}
+.center-pot{top:calc(50% + (var(--opp-h,150px) - var(--hand-h,260px))/2 + 14px) !important;}
+.pcell.locked{opacity:.5;filter:saturate(.5);}
+.pile.closed.bot-reveal{color:transparent;}
+.p-name.magnify-target{flex-direction:column;align-items:center;gap:1px;line-height:15px;padding:3px 8px;border-radius:12px;}
+.p-name.magnify-target .pn-text{display:block;white-space:nowrap;text-overflow:ellipsis;max-width:100%;font-size:12px;unicode-bidi:plaintext;}
+.p-name .pn-score{white-space:nowrap;font-size:12px;color:var(--gold-bright);}
+.p-name.declared-finish .pn-score{color:#fff;}
+@media(max-width:699px){
+  :root{--opp-h:96px;--hand-h:212px;}
+  /* Opponents' cards get their real small size instead of being shrunk visually, so each of the
+     three seats takes exactly a third of the table and nothing sticks out. */
+  .pgrid.small, #felt.round-ended .pgrid.small{transform:none;gap:3px;}
+  .pgrid.small .pcell{width:21px;height:30px;border-radius:4px;}
+  .pgrid-wrap.pos-1, .pgrid-wrap.pos-2, .pgrid-wrap.pos-3{max-width:32%;top:6px;}
+  .pgrid-wrap.pos-1{left:4px;} .pgrid-wrap.pos-3{right:4px;}
+  .p-name{padding:3px 9px;}
+  #felt{min-height:402px;}
+  #felt.round-ended .pgrid.small .pcell{width:min(calc((100vw - 74px)/9), 44px);height:min(calc((100vw - 74px)/6.4), 62px);border-radius:6px;font-size:14px;}
+  #felt.round-ended .pgrid.small .pcell .r{font-size:12px;top:1px;right:2px;}
+  #felt.round-ended .center-pot{visibility:hidden;}
+  .round-end-bar{padding:9px 12px;gap:7px;}
+}
+@media(max-width:360px){ :root{--hand-h:196px;} #felt{min-height:386px;} }
+@media(max-width:699px) and (max-height:700px){
+  :root{--hand-h:184px;} #felt{min-height:372px;}
+  #pw-0 .pcell{width:50px;height:70px;}
+  .game-header{padding:4px 0;}
+}
+@media(max-width:699px) and (max-height:600px){
+  :root{--opp-h:92px;--hand-h:158px;} #felt{min-height:316px;}
+  .center-pot{top:calc(50% + (var(--opp-h) - var(--hand-h))/2) !important;}
+  #my-turn-banner{display:none;} /* no room: the line under the table says the same */
+  #pw-0 .pcell{width:42px;height:58px;}
+  .pile{width:40px;height:56px;}
+  #btn-endturn, #btn-finish{height:42px;}
+}
+/* Laptop screens: wide but not tall. */
+@media(min-width:700px) and (max-height:900px){
+  :root{--opp-h:146px;--hand-h:222px;}
+  .pgrid.small, #felt.round-ended .pgrid.small{transform:none;}
+  .pgrid.small .pcell, #felt.round-ended .pgrid.small .pcell{width:40px;height:56px;}
+  #pw-0 .pcell{width:62px;height:87px;}
+  .pile{width:50px;height:70px;}
+  #felt.round-ended .center-pot{visibility:hidden;}
+}
+/* Round end: cards of a cancelled pair / triple share a coloured frame and a "0" tag. */
+.pcell.pair{outline:2.5px solid var(--pc);outline-offset:-1px;}
+.pcell.pair::after{content:'0';position:absolute;left:1px;bottom:1px;min-width:14px;height:14px;border-radius:7px;background:var(--pc);color:#fff;font:800 10px/14px 'Rubik',sans-serif;text-align:center;}
+.pcell.pair-0{--pc:#137a6a;} .pcell.pair-1{--pc:#7a3fa8;} .pcell.pair-2{--pc:#b3560e;}
+.pair-legend{font-size:13px;font-weight:600;color:var(--cream);}
+.pair-legend b{display:inline-block;min-width:16px;border-radius:8px;background:#137a6a;color:#fff;font-size:11px;text-align:center;}
 </style>
+<link rel="stylesheet" href="js/ui/common.css">
+<script src="js/ui/common.js"></script>
 </head>
 <body>
 <!-- Splash / loading screen: shown immediately (no flash of unstyled content while fonts/
@@ -1156,7 +1227,7 @@ body.is-online .rematch-tb-room{display:inline;}
   <h1 class="splash-title">שישיות</h1>
   <div class="splash-sub">שישה קלפים, כמה שפחות נקודות</div>
   <div class="splash-bar-track"><div class="splash-bar-fill" id="splash-bar-fill"></div></div>
-  <div class="splash-status" id="splash-status">מערבב את החפיסה...</div>
+  <div class="splash-status" id="splash-status">מערבבים את החפיסה...</div>
 </div>
 
 <div class="topbar">
@@ -1203,7 +1274,7 @@ body.is-online .rematch-tb-room{display:inline;}
     <div class="hero-title">שישיות</div>
     <div class="hero-sub">שישה קלפים, כמה שפחות נקודות — משחק הקלפים הישראלי</div>
     <div class="mode-grid">
-      <div class="mode-card luxury-card" onclick="chooseMode('computer')">
+      <div class="mode-card luxury-card" role="button" tabindex="0" onclick="chooseMode('computer')">
         <div class="ic">
           <!-- vs computer: a player card facing off against three bot silhouettes -->
           <svg viewBox="0 0 90 60" aria-hidden="true" style="width:52px;height:auto;">
@@ -1228,9 +1299,9 @@ body.is-online .rematch-tb-room{display:inline;}
           </svg>
         </div>
         <h3>מול המחשב</h3>
-        <p>את/ה מול שלושה בוטים. מתחילים מיד.</p>
+        <p>משחק מול בוט אחד, שניים או שלושה.</p>
       </div>
-      <div class="mode-card online-card luxury-card" onclick="chooseMode('online')">
+      <div class="mode-card online-card luxury-card" role="button" tabindex="0" onclick="chooseMode('online')">
         <div class="ic">
           <!-- online with friends: four connected player dots around a signal pulse -->
           <svg viewBox="0 0 70 60" aria-hidden="true" style="width:44px;height:auto;">
@@ -1246,7 +1317,7 @@ body.is-online .rematch-tb-room{display:inline;}
           </svg>
         </div>
         <h3>אונליין עם חברים</h3>
-        <p>כל שחקן על המכשיר שלו, בזמן אמת. אפשר לשחק גם עם 2 או 3 חברים בלבד — בלי בוטים.</p>
+        <p>כל אחד מהמכשיר שלו, בזמן אמת. אפשר לשחק גם עם 2 או 3 חברים בלבד — בלי בוטים.</p>
       </div>
     </div>
     <button class="btn-secondary" onclick="goHub()">חזרה לבחירת משחק</button>
@@ -1254,6 +1325,9 @@ body.is-online .rematch-tb-room{display:inline;}
 </div>
 
 <!-- ONLINE SETUP -->
+<div class="screen" id="screen-setup" style="justify-content:center;padding:20px;">
+  <div class="setup-box luxury-card" id="setup-box"></div>
+</div>
 <div class="screen" id="screen-online-setup">
   <div class="online-box luxury-card">
     <h2 style="display:flex;align-items:center;justify-content:center;gap:10px;">
@@ -1270,7 +1344,7 @@ body.is-online .rematch-tb-room{display:inline;}
       </svg>
       משחק אונליין
     </h2>
-    <p class="sub">כל שחקן על המכשיר שלו — מחוברים בזמן אמת</p>
+    <p class="sub">כל אחד מהמכשיר שלו, מחוברים בזמן אמת</p>
 
     <!-- Technical Firebase connection status is intentionally hidden from players — it's
          internal plumbing, not something a friend joining a game needs to see or think about.
@@ -1281,26 +1355,27 @@ body.is-online .rematch-tb-room{display:inline;}
       <span id="fb-status-text">Firebase לא מוגדר</span>
     </div>
 
-    <div class="field"><label>השם שלך</label><input id="online-name" maxlength="12" placeholder="הכנס שם..." autocomplete="off" name="sheshiyot-online-name-nofill" oninput="saveMyName(this.value.trim())"></div>
+    <div class="field"><label for="online-name">השם שלכם</label><input id="online-name" maxlength="12" placeholder="כתבו שם..." autocomplete="off" name="sheshiyot-online-name-nofill" oninput="saveMyName(this.value.trim())"></div>
 
     <div class="online-actions-row" id="online-actions-row">
-      <button class="btn-primary" id="create-room-btn" onclick="createRoom()" disabled>צור חדר חדש</button>
-      <button class="btn-primary" id="show-join-btn" onclick="toggleJoinRow()">הצטרף לחדר קיים</button>
+      <button class="btn-primary" id="create-room-btn" onclick="createRoom()">פתיחת חדר חדש</button>
+      <button class="btn-primary" id="show-join-btn" onclick="toggleJoinRow()">הצטרפות לחדר קיים</button>
     </div>
 
     <div class="field" id="join-row-wrap" style="display:none;">
       <div class="join-row">
-        <input id="join-code" placeholder="קוד חדר (6 תווים)" maxlength="6" oninput="this.value=this.value.toUpperCase()">
-        <button class="btn-primary" id="join-room-btn" onclick="joinRoom()">הצטרף</button>
+        <input id="join-code" aria-label="קוד חדר" autocomplete="off" dir="ltr" style="text-align:center;" placeholder="קוד חדר (6 תווים)" maxlength="6" oninput="this.value=this.value.toUpperCase()">
+        <button class="btn-primary" id="join-room-btn" onclick="joinRoom()">הצטרפות</button>
       </div>
     </div>
+    <div class="online-msg" id="online-msg" role="status" aria-live="polite"></div>
     <!-- Shown only via a WhatsApp deep-link (?room=CODE) — see applyRoomDeepLink() — as a
          low-emphasis fallback for "I actually wanted to host, not join" instead of a full
          second prominent button competing with the join action the link was clearly meant
          to trigger. -->
-    <button class="btn-secondary" id="create-room-link" onclick="createRoom()" disabled style="display:none;">רוצה לפתוח חדר חדש במקום?</button>
+    <button class="btn-secondary" id="create-room-link" onclick="createRoom()" style="display:none;">פתיחת חדר חדש במקום</button>
 
-    <button class="btn-secondary" onclick="goLobby()">חזרה ללובי</button>
+    <button class="btn-secondary" onclick="goLobby()">חזרה לבחירת סוג משחק</button>
   </div>
 </div>
 
@@ -1308,16 +1383,16 @@ body.is-online .rematch-tb-room{display:inline;}
 <div class="screen" id="screen-waiting">
   <div class="waiting-box luxury-card">
     <h2>🎴 ממתינים לשחקנים</h2>
-    <p style="color:rgba(250,244,230,.55);font-size:13px;margin:4px 0 0;">שלחו את קוד החדר לחברים:</p>
-    <div class="room-code-display" id="waiting-code" onclick="copyRoomCode()" title="לחץ להעתקה">------</div>
-    <div class="room-code-hint">לחץ להעתקה • כל שחקן מזין את הקוד ומצטרף</div>
+    <p style="color:rgba(250,244,230,.8);font-size:13px;margin:4px 0 0;">שלחו את קוד החדר לחברים:</p>
+    <div class="room-code-display" id="waiting-code" onclick="copyRoomCode()" title="העתקת הקוד" role="button" tabindex="0" dir="ltr">------</div>
+    <div class="room-code-hint">הקישו להעתקה • כל אחד מקליד את הקוד ומצטרף</div>
     <button class="whatsapp-share-btn" onclick="shareRoomWhatsapp()">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.43 1.32 4.94L2.05 22l5.28-1.38a9.87 9.87 0 0 0 4.71 1.2h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm5.85 14.05c-.25.7-1.44 1.35-1.98 1.42-.5.07-1.15.1-1.85-.12-.43-.13-.98-.31-1.68-.61-2.96-1.28-4.89-4.26-5.04-4.46-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.68.51.25.6.85 2.07.93 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.48.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.68-.15.28.1 1.77.84 2.08 .99.3.15.5.23.58.35.08.13.08.75-.17 1.45z"/></svg>
       שיתוף בוואטסאפ
     </button>
     <div class="players-list" id="waiting-players"></div>
-    <button class="btn-primary" id="start-room-btn" onclick="hostStartGame()" style="display:none;">התחל משחק</button>
-    <button class="btn-secondary" onclick="goLobby()">ביטול</button>
+    <button class="btn-primary" id="start-room-btn" onclick="hostStartGame()" style="display:none;">מתחילים לשחק</button>
+    <button class="btn-secondary" onclick="leaveRoom()">יציאה מהחדר</button>
   </div>
 </div>
 
@@ -1336,8 +1411,8 @@ body.is-online .rematch-tb-room{display:inline;}
        actually stays up as the ongoing reminder. -->
   <div id="finish-announce-overlay"></div>
   <div id="peek-overlay">
-    <div class="peek-hint">לחצו על שלושת הקלפים התחתונים שלכם כדי להציץ בהם — אפשר כמה פעמים שרוצים, קלף קלף או כולם יחד</div>
-    <button class="btn-primary" id="peek-go-btn" onclick="startFromPeek()">התחל</button>
+    <div class="peek-hint">הקישו על שלושת הקלפים התחתונים שלכם כדי להציץ. אפשר כמה פעמים שרוצים.</div>
+    <button class="btn-primary" id="peek-go-btn" onclick="startFromPeek()">מתחילים</button>
   </div>
   <div id="table-wrap">
     <div id="felt">
@@ -1350,14 +1425,14 @@ body.is-online .rematch-tb-room{display:inline;}
              Complements (doesn't replace) the pulsing gold border on the player's own hand
              (.pgrid-wrap.pos-0.my-turn below) so the cue is visible whether you're looking at
              the center of the table or already down at your own cards. -->
-        <div id="my-turn-banner">🎯 תורך לשחק!</div>
+        <div id="my-turn-banner">🎯 התור שלכם!</div>
         <div style="display:flex;gap:18px;align-items:flex-start;">
           <div class="pile closed" id="pile-closed" onclick="onDrawClosed()"></div>
           <div class="pile open empty" id="pile-open" onclick="onTakeOpen()"></div>
         </div>
       </div>
       <div id="reveal-results-overlay">
-        <button class="btn-primary" onclick="showRoundEndModal()">הצג תוצאות</button>
+        <button class="btn-primary" onclick="showRoundEndModal()">הצגת התוצאות</button>
       </div>
       <!-- Tap-to-magnify overlay (round end only) — see openMagnifyOverlay()/closeMagnifyOverlay()
            in the JS. A single dedicated element, centered over the felt/piles, whose content and
@@ -1366,7 +1441,7 @@ body.is-online .rematch-tb-room{display:inline;}
            on the table. Clicking the dimmed background itself (not the card) closes it. -->
       <div id="magnify-overlay" onclick="if(event.target===this) closeMagnifyOverlay();">
         <div class="magnify-card">
-          <button class="magnify-card-close" onclick="closeMagnifyOverlay()">✕</button>
+          <button class="magnify-card-close" aria-label="סגירה" onclick="closeMagnifyOverlay()">✕</button>
           <div class="magnify-card-name" id="magnify-card-name"></div>
           <div class="magnify-card-grid" id="magnify-card-grid"></div>
           <div class="magnify-card-score" id="magnify-card-score"></div>
@@ -1381,20 +1456,15 @@ body.is-online .rematch-tb-room{display:inline;}
            own CSS for why this replaced three independently-positioned pieces kept in sync only
            by matching calc() formulas. -->
       <div id="bottom-bar">
-        <div id="action-side-left">
-          <button id="btn-endturn" class="hot" onclick="endMyTurn()" title="התור שלך הסתיים, מעביר את התור לשחקן הבא">העבר<br>תור<br>◀</button>
-          <button id="btn-finish" onclick="declareFinished()" title="הכרזה שסיימת לחשוף/להשלים את היד. לכל שאר השחקנים יישאר תור אחד אחרון והמשחק יסתיים!">הכרז<br>סיום!<br>🔔</button>
-        </div>
         <div class="pgrid-wrap pos-0" id="pw-0"><div class="p-name" id="pn-0"></div><div class="pgrid-inner"><div class="pgrid" id="pg-0"></div></div></div>
-        <!-- Persistent micro-copy — mobile has no hover state, so the title="" tooltips on the
-             buttons themselves are invisible there. This explanatory line is always on screen (not
-             hover- or tap-dependent) and swaps text based on which button is actually enabled right
-             now, so a player who's never touched this game before still knows what pressing either
-             one does. Sits at the same height as the hand/buttons, on the RIGHT — the visual
-             counterweight to the button column — never above anything. See renderAll() for the
-             swap logic. -->
-        <div class="action-bar-hint" id="action-bar-hint"></div>
       </div>
+    </div>
+  </div>
+  <div id="action-dock">
+    <div class="action-bar-hint" id="action-bar-hint" role="status"></div>
+    <div id="action-side-left">
+      <button id="btn-endturn" class="hot" onclick="endMyTurn()">העברת התור ◀</button>
+      <button id="btn-finish" onclick="declareFinished()">🔔 הכרזת סיום</button>
     </div>
   </div>
   <!-- ROUND-END SUMMARY BAR — replaces the old auto-opening full-screen results modal. Cards are
@@ -1406,8 +1476,9 @@ body.is-online .rematch-tb-room{display:inline;}
        showRoundEndModal(), now purely on-demand) for anyone who wants the deeper view. -->
   <div class="round-end-bar" id="round-end-bar" style="display:none;">
     <div class="reb-line" id="round-end-summary"></div>
+    <div class="pair-legend" id="pair-legend">מסגרת צבעונית עם <b>0</b>: קלפים זהים שבוטלו</div>
     <div class="reb-actions">
-      <button class="btn-primary reb-next" onclick="onClickNextRound()">סבב נוסף ◀</button>
+      <button class="btn-primary reb-next" onclick="onClickNextRound()">הסבב הבא ◀</button>
       <button class="tb-btn reb-full-table" onclick="showRoundEndModal()">📊 טבלת ניקוד מלאה</button>
     </div>
   </div>
@@ -1420,8 +1491,8 @@ body.is-online .rematch-tb-room{display:inline;}
     <h2 style="font-size:19px;">🔄 בקשה להתחלת משחק חדש</h2>
     <p id="reset-vote-msg" style="margin:10px 0 20px;"></p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-      <button class="btn-primary" id="reset-vote-yes" style="max-width:160px;">מאשר/ת</button>
-      <button class="tb-btn close-btn" id="reset-vote-no" style="padding:11px 22px;">מסרב/ת</button>
+      <button class="btn-primary" id="reset-vote-yes" style="max-width:160px;">מסכימים</button>
+      <button class="tb-btn close-btn" id="reset-vote-no" style="padding:11px 22px;">לא עכשיו</button>
     </div>
   </div>
 </div>
@@ -1430,13 +1501,15 @@ body.is-online .rematch-tb-room{display:inline;}
 <div class="modal-bg" id="instr-modal">
   <div class="modal">
     <h2>הוראות משחק שישיות</h2>
-    <p><b>מטרה:</b> לסיים עם כמה שפחות נקודות. אס=1, 2–10=לפי המספר, נסיך/מלכה=10, מלך=0. זוג/שלישייה/רביעייה זהים אצל אותו שחקן שווים ביחד 0.</p>
-    <p><b>התחלה:</b> כל שחקן מקבל 6 קלפים הפוכים (2 שורות של 3). מציצים פעם אחת בשורה התחתונה בלבד וזוכרים אותה.</p>
-    <p><b>תור:</b> שולפים קלף מהקופה הסגורה (אפשר לבחור שלא להשתמש בו — לזרוק לקופה הפתוחה) או לוקחים את הקלף העליון בקופה הפתוחה (חובה להשתמש בו). אם משתמשים — מחליפים עם קלף באחת מהשורות הפעילות שלכם (בהתחלה: השורה התחתונה בלבד).</p>
-    <p><b>מעבר שורה:</b> ברגע שמחליפים קלף בשורה העליונה (שלא ראיתם מעולם), עוברים לשחק איתה מכאן והלאה — ואי אפשר לחזור לשורה התחתונה.</p>
+    <p><b>מטרה:</b> לסיים עם כמה שפחות נקודות. אס שווה 1, קלפים <bdi dir="ltr">2–10</bdi> לפי המספר, נסיך או מלכה שווים 10, מלך שווה 0.</p>
+    <p><b>קלפים זהים מתבטלים:</b> שניים או יותר מאותו ערך (למשל שתי מלכות) שווים ביחד 0. הם יכולים להיות בכל מקום ביד, גם בשורות ובעמודות שונות. בסוף הסבב הם מסומנים במסגרת צבעונית ובסימן 0.</p>
+    <p><b>התחלה:</b> כולם מקבלים 6 קלפים הפוכים (2 שורות של 3). לפני שמתחילים מציצים בשורה התחתונה בלבד, וזוכרים אותה.</p>
+    <p><b>תור:</b> מושכים קלף מהקופה הסגורה, או לוקחים את הקלף העליון מהערימה הפתוחה. מחליפים אותו באחד הקלפים שלכם. קלף מהקופה אפשר גם לזרוק בלי להחליף: מקישים על הערימה הפתוחה. קלף מהערימה הפתוחה חייבים להחליף.</p>
+    <p><b>מה רואים אצל אחרים:</b> קלף שנמשך מהקופה נשאר סודי. קלף שנלקח מהערימה הפתוחה, וכל קלף שנזרק, גלויים לכולם.</p>
+    <p><b>מעבר שורה:</b> ברגע שמחליפים קלף בשורה העליונה (שלא ראיתם מעולם), ממשיכים לשחק רק איתה. השורה התחתונה ננעלת ואי אפשר לחזור אליה.</p>
     <p><b>סיום:</b> כשחושבים שיש לכם הכי מעט נקודות, מכריזים "סיימתי!" (רק בתורכם, אחרי שביצעתם פעולה). לכל שאר השחקנים יש תור אחרון אחד, ואז סופרים נקודות.</p>
-    <p><b>ניקוד סופי:</b> מי שהכריז ויש לו 0 נקודות מקבל בונוס של 10-. מי שהכריז ואין לו 0, ולמישהו אחר יש פחות נקודות ממנו — המכריז מקבל קנס של 10+ על מספר הנקודות שלו.</p>
-    <button class="tb-btn close-btn" onclick="document.getElementById('instr-modal').classList.remove('show')">סגור</button>
+    <p><b>ניקוד סופי:</b> מי שהכריז ויש לו 0 נקודות מקבל בונוס של <bdi dir="ltr">-10</bdi>. מי שהכריז בלי להגיע ל־0, ולמישהו אחר יש פחות נקודות, מקבל קנס של <bdi dir="ltr">+10</bdi>.</p>
+    <button class="tb-btn close-btn" onclick="closeInstructions()">סגירה</button>
   </div>
 </div>
 
@@ -1447,12 +1520,23 @@ body.is-online .rematch-tb-room{display:inline;}
      same tiny view. See showRoundEndModal() further down this file. -->
 <div class="modal-bg" id="results-panel">
   <div class="modal results-modal">
-    <button class="rp-close" onclick="document.getElementById('results-panel').classList.remove('show')">✕</button>
+    <button class="rp-close" aria-label="סגירה" onclick="document.getElementById('results-panel').classList.remove('show')">✕</button>
     <div id="round-end-content"></div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- A game against the computer that was left in the middle -->
+<div class="modal-bg" id="resume-modal">
+  <div class="modal" style="max-width:400px;text-align:center;">
+    <h2 style="font-size:20px;">נמצא משחק קודם שלא הסתיים</h2>
+    <p id="resume-modal-sub" style="margin:8px 0 20px;"></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-primary" id="resume-yes-btn" style="width:auto;margin:0;padding:10px 20px;">ממשיכים לשחק</button>
+      <button class="tb-btn close-btn" id="resume-no-btn" style="margin:0;padding:10px 20px;">משחק חדש</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 /* ============================= DECK / SCORING ============================= */
@@ -1559,8 +1643,10 @@ function layoutSlotFor(disp){
 
 function newRound(){
   // Fresh match: brand-new names/seats and an empty score history.
-  buildRoundState(['את/ה', BOT_NAMES[0], BOT_NAMES[1], BOT_NAMES[2]], [true,false,false,false], [], 1, 0);
+  buildRoundState([ME_NAME, BOT_NAMES[0], BOT_NAMES[1], BOT_NAMES[2]], [true,false,false,false], [], 1, 0);
 }
+const ME_NAME = 'אני';
+let botLevel = 'normal'; // 'easy' | 'normal', picked on the setup screen
 // `active` marks which of the 4 seats are actually in this match — for vs-computer and
 // local pass-and-play every seat is always active (4 hands dealt, bots fill the rest).
 // Online games with fewer than 4 real players leave the unfilled seats out of `active`
@@ -1569,6 +1655,8 @@ function newRound(){
 // activeSeats(), endRound(), renderAll()).
 function buildRoundState(names, isHuman, matchHistory, roundNum, starter, active){
   _turnSerial = (_turnSerial||0)+1;
+  _botBusy = false;
+  botRevealedDraw = null; pendingDraw = null;
   resultsShownThisRound = false;
   peekedCards = [false,false,false];
   closeMagnifyOverlay();
@@ -1603,6 +1691,7 @@ function buildRoundState(names, isHuman, matchHistory, roundNum, starter, active
     turnActed:false,
     matchHistory: matchHistory.slice(),
     roundNum: roundNum,
+    level: botLevel,
   };
   for(let p=0;p<4;p++){
     S.hands[p] = deck.splice(0,6);
@@ -1684,7 +1773,11 @@ function ensureDrawPile(){
 async function chooseMode(m){
   mode = m;
   if(m==='computer'){
-    startLocalGame(1);
+    document.getElementById('setup-box').innerHTML = `<h2>משחק מול המחשב</h2>
+      ${UI.setupFields({name:getSavedNameSync(), bots:true})}
+      <button class="btn-primary" onclick="startComputerGame()">מתחילים לשחק</button>
+      <button class="btn-secondary" onclick="goLobby()">חזרה לבחירת סוג משחק</button>`;
+    showScreen('screen-setup');
   } else if(m==='online'){
     // Returned so callers that need to act after the online-setup screen is ready — e.g.
     // applyRoomDeepLink() prefilling the join code — can await/`.then()` this instead of
@@ -1692,13 +1785,58 @@ async function chooseMode(m){
     return initOnlineSetup();
   }
 }
-function startLocalGame(numHumans){
-  isOnline=false; isHost=false; myOnlineSeat=0;
-  newRound();
-  for(let p=0;p<numHumans;p++) S.isHuman[p]=true;
-  for(let p=numHumans;p<4;p++){ S.isHuman[p]=false; S.peeked[p]=true; }
+function startComputerGame(){
+  const setup = UI.readSetup();
+  if(setup.name) saveMyName(setup.name);
+  botLevel = setup.level;
+  isOnline=false; isHost=false; myOnlineSeat=0; mode='computer';
+  const active = [0,1,2,3].map(p=>p<=setup.bots);
+  buildRoundState([setup.name||ME_NAME, BOT_NAMES[0], BOT_NAMES[1], BOT_NAMES[2]], [true,false,false,false], [], 1, 0, active);
   showScreen('screen-game');
   renderAll();
+}
+
+/* ============================= AUTO-SAVE / RESUME (against the computer only) ============================= */
+// Saved after every render. Not saved while a bot is in the middle of a move (_botBusy): the card it
+// drew is in the air then, in no pile and no hand, so that moment is not a complete game. The last
+// save is the start of that bot's turn, and resuming simply plays the turn again.
+const SAVED_GAME_KEY = 'sheshiyot_saved_game_v1';
+var _botBusy = false;
+function saveGame(){
+  if(!S || isOnline || mode!=='computer' || _botBusy || botRevealedDraw) return;
+  try{ localStorage.setItem(SAVED_GAME_KEY, JSON.stringify({savedAt:Date.now(), state:S, pendingDraw, peekedCards})); }catch(e){}
+}
+function loadSavedGame(){
+  try{
+    const g = JSON.parse(localStorage.getItem(SAVED_GAME_KEY)||'null');
+    return (g && g.state && Array.isArray(g.state.hands) && g.state.phase) ? g : null;
+  }catch(e){ return null; }
+}
+function clearSavedGame(){ try{ localStorage.removeItem(SAVED_GAME_KEY); }catch(e){} }
+function resumeSavedGame(g){
+  isOnline=false; isHost=false; myOnlineSeat=0; mode='computer';
+  S = g.state;
+  botLevel = S.level||'normal';
+  pendingDraw = g.pendingDraw||null;
+  peekedCards = g.peekedCards||[false,false,false];
+  botRevealedDraw = null; _botBusy = false; _turnSerial++;
+  showScreen('screen-game');
+  renderAll();
+  if(S.phase!=='playing') return;
+  // A move that was already made but whose turn had not passed on yet.
+  if(S.turnActed && (!S.isHuman[S.turn] || S.finishCaller===S.turn)) setTimeout(advanceTurn, 400);
+  else maybeBotTurn();
+}
+function showResumeGamePrompt(){
+  try{ if(/^[A-Z0-9]{6}$/.test((new URLSearchParams(location.search).get('room')||'').trim().toUpperCase())) return; }catch(e){}
+  if(S) return; // a game was already started meanwhile
+  const g = loadSavedGame();
+  if(!g) return;
+  const bg = document.getElementById('resume-modal');
+  document.getElementById('resume-modal-sub').textContent = `סבב ${g.state.roundNum||1} באמצע. נשמר לאחרונה: ${UI.ltr(new Date(g.savedAt).toLocaleString('he-IL'))}`;
+  bg.classList.add('show');
+  document.getElementById('resume-yes-btn').onclick = ()=>{ bg.classList.remove('show'); resumeSavedGame(g); };
+  document.getElementById('resume-no-btn').onclick = ()=>{ bg.classList.remove('show'); clearSavedGame(); };
 }
 
 /* ============================= PEEK PHASE ============================= */
@@ -1722,7 +1860,7 @@ function startFromPeek(){
   // peeked (see renderAll()'s peek-overlay block), but this guard covers a stale click that
   // slips through the gap between a state change and the next render.
   if(!peekedCards.some(Boolean)){
-    showToast('יש להציץ קודם בשני הקלפים שלך!');
+    showToast('קודם הציצו לפחות בקלף אחד');
     return;
   }
   // Whatever is still face-up flips back down right here, for good — once "התחל" is
@@ -1769,6 +1907,7 @@ function animF(){ return 1; }
 // One short line right under the piles that says what the bot is doing ("ארתור · זורק: J♣").
 let _botCapTimer = null;
 function showBotCaption(text, ms){
+  if(document.querySelector('.finish-announce-card')) return; // one message at a time
   let el = document.getElementById('bot-caption');
   if(!el){
     el = document.createElement('div'); el.id = 'bot-caption';
@@ -1778,7 +1917,9 @@ function showBotCaption(text, ms){
   el.firstChild.textContent = text;
   const pc = document.getElementById('pile-closed');
   const r = pc ? pc.getBoundingClientRect() : null;
-  el.style.top = (r ? Math.round(r.bottom + 22) : 360) + 'px';
+  // Between the piles and the player's own cards, never over them.
+  const own = document.getElementById('pw-0').getBoundingClientRect();
+  el.style.top = Math.round(Math.min((r ? r.bottom : 360) + 14, own.top - 36)) + 'px';
   void el.offsetWidth;
   el.classList.add('show');
   clearTimeout(_botCapTimer);
@@ -2019,7 +2160,18 @@ function isMyTurnLocal(){
   const myActual = seatFor(0);
   return S.phase==='playing' && S.turn===myActual && S.isHuman[myActual] && !pendingDraw && !S.turnActed;
 }
+// Why a tap on the table does nothing right now ('' = it is allowed).
+function whyNotNow(){
+  const me = seatFor(0);
+  if(!S) return '';
+  if(S.phase==='peek') return S.peeked[me] ? 'מחכים שכולם יסיימו להציץ' : 'קודם מציצים בקלפים ולוחצים "מתחילים"';
+  if(S.phase!=='playing') return 'הסבב הסתיים';
+  if(S.turn!==me) return 'עכשיו התור של '+UI.iso(S.names[S.turn]);
+  if(S.turnActed) return 'כבר שיחקתם בתור הזה. העבירו את התור';
+  return '';
+}
 function onDrawClosed(){
+  const why = whyNotNow(); if(why){ showToast(why); return; }
   if(isOnline && !isHost){ if(!isMyTurnLocal()) return; submitRemoteAction('drawClosed', {}); return; }
   if(!isMyTurnLocal()) return;
   ensureDrawPile();
@@ -2031,9 +2183,11 @@ function onTakeOpen(){
   if(pendingDraw){
     // A card is already pending: this click means "discard it to the open pile"
     // rather than "take the open pile" — only legal for a closed-pile draw.
+    if(pendingDraw.source!=='closed'){ showToast('קלף מהערימה הפתוחה חייבים להחליף באחד הקלפים שלכם'); return; }
     discardDrawn();
     return;
   }
+  const why = whyNotNow(); if(why){ showToast(why); return; }
   if(isOnline && !isHost){ if(!isMyTurnLocal()) return; submitRemoteAction('takeOpen', {}); return; }
   if(!isMyTurnLocal()) return;
   if(S.discardPile.length===0) return;
@@ -2072,7 +2226,7 @@ function discardDrawn(){
 function useDrawnOnSlot(slotIdx){
   const myActual = seatFor(0);
   if(!pendingDraw) return;
-  if(S.graduated[myActual] && slotIdx>2){ showToast('כבר עברת לשחק עם השורה העליונה'); return; }
+  if(S.graduated[myActual] && slotIdx>2){ showToast('השורה התחתונה נעולה אחרי מעבר לעליונה', 3000); return; }
   const isTopSlot = slotIdx<=2;
   const closedEl = document.getElementById('pile-closed');
   const openEl = document.getElementById('pile-open');
@@ -2110,7 +2264,7 @@ function useDrawnOnSlot(slotIdx){
   pendingDraw = null;
   if(isTopSlot && !S.graduated[myActual]){
     S.graduated[myActual] = true;
-    showToast('עברת לשחק עם השורה העליונה — אי אפשר לחזור לשורה התחתונה');
+    showToast('עברתם לשורה העליונה. השורה התחתונה ננעלה', 3000);
   }
   finishTurnAction();
   // Same re-query-after-renderAll() reasoning as the online branch above.
@@ -2120,24 +2274,28 @@ function useDrawnOnSlot(slotIdx){
   // pile — fired after finishTurnAction()'s renderAll() so openEl's rect reflects the CURRENT
   // (pre-this-card) pile position, matching the incoming flight's own timing convention above.
 }
+// What still has to happen before the turn can end ('' = nothing).
+function whyCantEndTurn(){
+  if(pendingDraw) return pendingDraw.source==='closed' ? 'קודם החליפו את הקלף שמשכתם, או זרקו אותו לערימה הפתוחה' : 'קודם החליפו את הקלף שלקחתם באחד הקלפים שלכם';
+  if(S.phase==='playing' && S.turn===seatFor(0)) return S.turnActed ? '' : 'קודם משכו קלף';
+  return whyNotNow();
+}
 function declareFinished(){
   const myActual = seatFor(0);
-  if(isOnline && !isHost){ submitRemoteAction('declareFinished', {}); return; }
-  if(S.turn!==myActual || !S.turnActed || S.finishCaller!==-1) return;
-  // The button's title="..." attribute covers desktop mouse hover; mobile has no hover state
-  // at all, so a tap needs its own explanation too — a toast with the exact same text right
-  // as the action fires, so a player who taps this significant/hard-to-take-back button
-  // still sees what it means to have just done, not just what it would have meant beforehand.
-  showToast('הכרזה שסיימת לחשוף/להשלים את היד. לכל שאר השחקנים יישאר תור אחד אחרון והמשחק יסתיים!', 3200);
+  const why = whyCantEndTurn() || (hasFinishCaller() ? 'כבר הכריזו סיום בסבב הזה. העבירו את התור' : '');
+  if(why){ showToast(why); return; }
+  if(isOnline && !isHost){ submitRemoteAction('declareFinished', {}); showToast('ההכרזה נשלחה'); return; }
+  // One announcement only: the large card from announceFinishCalled(). The banner above the table
+  // stays for the rest of the round.
   doDeclareFinished(myActual);
   renderAll();
   setTimeout(advanceTurn, 400);
 }
 function endMyTurn(){
-  const myActual = seatFor(0);
+  const why = whyCantEndTurn();
+  if(why){ showToast(why); return; }
+  if(hasFinishCaller() && S.finishCaller===seatFor(0)) return; // the declaration already passes the turn on
   if(isOnline && !isHost){ submitRemoteAction('advanceTurn', {}); return; }
-  if(S.turn!==myActual || !S.turnActed) return;
-  showToast('התור שלך הסתיים, מעביר את התור לשחקן הבא', 1800);
   advanceTurn();
 }
 function doDeclareFinished(p){
@@ -2163,9 +2321,13 @@ function announceFinishCalled(p){
   const name = (S.names && S.names[p]) ? S.names[p] : 'שחקן';
   const card = document.createElement('div');
   card.className = 'finish-announce-card';
-  card.innerHTML = `<span class="fa-bell">🔔</span><span class="fa-text">${escapeHTML(name)} הכריז/ה סיימתי!<br>לכולם נשאר תור אחרון!</span>`;
+  const who = p===seatFor(0) ? 'הכרזתם סיום!' : escapeHTML(UI.iso(name))+': "סיימתי!"';
+  card.innerHTML = `<span class="fa-bell">🔔</span><span class="fa-text">${who}<br>לכל השאר נשאר תור אחד</span>`;
+  document.getElementById('toast').classList.remove('show');
+  hideBotCaption();
   overlay.innerHTML = '';
   overlay.appendChild(card);
+  card.onclick = ()=>card.remove();
   // The CSS animation (finishAnnouncePop) fades itself out and holds at opacity:0 at the end, but
   // the element is still there taking up space in #finish-announce-overlay (position:fixed, so no
   // layout impact, but it stays pointer-events:none and would silently block nothing — still,
@@ -2185,6 +2347,7 @@ function finishTurnAction(){
   }
 }
 function advanceTurn(){
+  if(!S || S.phase!=='playing') return; // a late timer from a game that was left or restarted
   _turnSerial++;
   if(S.finishCaller!==-1 && S.turn!==S.finishCaller){
     // Only count down when a player OTHER than the declarer just finished their turn —
@@ -2288,7 +2451,7 @@ function botTurnsThisRound(){
 function botDeclareThreshold(p){
   if(typeof window!=='undefined' && typeof window.__botT==='number') return window.__botT;
   const n = botTurnsThisRound();
-  return n>=24 ? 6 : 4;
+  return S.level==='easy' ? 1 : (n>=24 ? 6 : 4);
 }
 function botTakeTurn(p){
   // S.phase!=='playing' is the missing guard that let an in-flight bot turn keep running after
@@ -2324,6 +2487,8 @@ function botTakeTurn(p){
       const gainTop = botBestPlacement(p, top).gain;
       if(gainTop>0 && gainTop>=botExpectedClosedGain(p)) useOpen = true;
     }
+    if(S.level==='easy' && Math.random()<0.5) useOpen = false; // easy level: often misses a good open card
+    _botBusy = true;
     let drawn;
     if(useOpen && top){
       drawn = S.discardPile.pop();
@@ -2334,6 +2499,7 @@ function botTakeTurn(p){
     if(!drawn){
       // Defensive fallback: both piles were somehow empty (shouldn't happen, but this
       // guarantees the bot's turn always produces a legal outcome instead of crashing).
+      _botBusy = false;
       S.turnActed = true;
       renderAll();
       if(isOnline && isHost) pushStateToFirebase();
@@ -2347,7 +2513,7 @@ function botTakeTurn(p){
     try{
       const revEl = document.getElementById(useOpen && top ? 'pile-open' : 'pile-closed');
       if(revEl) revEl.classList.add('bot-reveal');
-      showBotCaption((S.names[p]||'בוט')+' · '+(useOpen && top ? 'לקח מהערימה הפתוחה: ' : 'שלף מהקופה: ')+cardText(drawn));
+      showBotCaption(UI.iso(S.names[p]||'בוט')+' · '+(useOpen && top ? 'לקיחה מהערימה הפתוחה: '+cardText(drawn) : 'משיכה מהקופה'));
     }catch(e){}
     // 800ms "thinking" delay — matches the exact spec given for this pacing: long enough to
     // register that a card was just revealed, short enough to keep the bot's decision reading as
@@ -2355,8 +2521,8 @@ function botTakeTurn(p){
     setTimeout(()=>botResolveTurn(p, {drawn, worst:w, rankCounts}), Math.round(800*animF()));
   } catch(err){
     console.error('botTakeTurn (phase 1) failed for player '+p, err);
-    showToast('שגיאה בתור של '+(S.names[p]||('בוט '+p))+': '+err.message, 4500);
-    S.turnActed = true;
+    showToast('הבוט נתקע לרגע. ממשיכים לתור הבא');
+    S.turnActed = true; _botBusy = false;
     botRevealedDraw = null;
     try{ renderAll(); } catch(e2){ console.error('renderAll after bot error also failed', e2); }
     if(isOnline && isHost) pushStateToFirebase();
@@ -2389,7 +2555,8 @@ function botResolveTurn(p, ctx){
     const pl = botBestPlacement(p, drawn);
     const w = {idx: pl.idx, val: pl.idx>=0 ? cardValue(hand[pl.idx].rank) : 0};
     const graduating = pl.graduating;
-    const improves = pl.idx>=0 && pl.gain>0;
+    // Easy level: sometimes throws a card from the closed pile that would have helped.
+    const improves = pl.idx>=0 && pl.gain>0 && !(S.level==='easy' && !useOpen && Math.random()<0.35);
     botTurnsThisRound(); __botTurnCounter.n++;
     const slotEl = gridEl && gridEl.children[w.idx] ? gridEl.children[w.idx] : null;
     const slotRect = slotEl ? slotEl.getBoundingClientRect() : null;
@@ -2407,7 +2574,7 @@ function botResolveTurn(p, ctx){
     // does one, then the other, not both at once. Sequencing them is what actually makes a swap
     // legible as "this card left, THEN this card arrived" instead of just a faster flash.
     const finalize = ()=>{
-      botRevealedDraw = null;
+      botRevealedDraw = null; _botBusy = false;
       S.turnActed = true;
       // Graduation is a SWAP-LOCATION rule, not a hand-quality heuristic: per the game's own
       // rule (see useDrawnOnSlot()'s identical isTopSlot && !S.graduated[myActual] gate for the
@@ -2438,7 +2605,7 @@ function botResolveTurn(p, ctx){
     const f = animF();
     const DUR = Math.round(460*f);   // one flight
     const pre = Math.round(260*f);   // target glows briefly before the card moves
-    const nm = S.names[p]||'בוט';
+    const nm = UI.iso(S.names[p]||'בוט');
     // A new game / round end can happen mid-turn: bail out quietly then.
     const S0 = S;
     const stale = ()=>{ if(S!==S0 || S.phase!=='playing'){ endBotReveal(); hideBotCaption(); botRevealedDraw=null; return true; } return false; };
@@ -2461,12 +2628,14 @@ function botResolveTurn(p, ctx){
       const old = hand[w.idx]; // S.hands[p] itself is untouched until the new card lands
       // Beat 1: the drawn card glides into the slot. Beat 2: as soon as it lands, the card it
       // replaced glides out of that slot onto the open pile.
-      showBotCaption(nm+' · מחליף '+cardText(old)+' ב-'+cardText(drawn));
+      // A card from the closed pile stays secret; only what goes to the open pile is said.
+      showBotCaption(nm+' · החלפה. לערימה: '+cardText(old));
       ringTarget(slotEl, pre+120);
       setTimeout(()=>{
         if(stale()) return;
         const src = liftDrawn();
-        flyGhostCard(drawn, src, slotRect, freshSlot(), ()=>{
+        const flyIn = (done, o)=> useOpen ? flyGhostCard(drawn, src, slotRect, freshSlot(), done, o) : flyGhostBack(src, slotRect, freshSlot(), done, o);
+        flyIn(()=>{
           if(stale()) return;
           hand[w.idx] = drawn;
           rankCounts[drawn.rank]=(rankCounts[drawn.rank]||0)+1;
@@ -2485,7 +2654,7 @@ function botResolveTurn(p, ctx){
         }, {duration:DUR, long:true});
       }, pre);
     } else {
-      showBotCaption(nm+' · זורק לערימה: '+cardText(drawn));
+      showBotCaption(nm+' · זריקה לערימה: '+cardText(drawn));
       ringTarget(document.getElementById('pile-open'), pre+120);
       setTimeout(()=>{
         if(stale()) return;
@@ -2503,8 +2672,8 @@ function botResolveTurn(p, ctx){
     // player something went wrong (with enough detail to report back), and still let
     // the turn move on below.
     console.error('botTakeTurn (phase 2) failed for player '+p, err);
-    showToast('שגיאה בתור של '+(S.names[p]||('בוט '+p))+': '+err.message, 4500);
-    S.turnActed = true;
+    showToast('הבוט נתקע לרגע. ממשיכים לתור הבא');
+    S.turnActed = true; _botBusy = false;
     botRevealedDraw = null;
     endBotReveal(); hideBotCaption();
     try{ renderAll(); } catch(e2){ console.error('renderAll after bot error also failed', e2); }
@@ -2528,6 +2697,15 @@ function computeRawScore(hand){
 // (see toggleMagnifiedSeat()) — same matched-rank-groups-are-worth-0 rule, but expressed as a
 // short list of terms a player can actually check their hand against, e.g. "2+2 = 0, K = 0,
 // 7 + 9 = 16" rather than just handing them the final number with no way to verify it.
+// Which cards of a hand cancel each other (two or more of the same rank, anywhere in the hand).
+// Returns a CSS class per card, '' for a card that counts. Same grouping as computeRawScore().
+function pairClasses(hand){
+  const by = {};
+  (hand||[]).forEach(c=>{ by[c.rank] = (by[c.rank]||0)+1; });
+  const groups = Object.keys(by).filter(r=>by[r]>=2);
+  return (hand||[]).map(c=>{ const g = groups.indexOf(String(c.rank)); return g<0 ? '' : 'pair pair-'+g; });
+}
+function handHTML(hand){ const pc = pairClasses(hand); return (hand||[]).map((c,i)=>cardHTML(c, pc[i])).join(''); }
 function computeScoreBreakdown(hand){
   const groups = {};
   hand.forEach(c=>{ (groups[c.rank]=groups[c.rank]||[]).push(c); });
@@ -2535,9 +2713,9 @@ function computeScoreBreakdown(hand){
   Object.values(groups).forEach(g=>{
     const labels = g.map(c=>rankLabel(c.rank)).join('+');
     if(g.length>=2){
-      terms.push(`${labels} = 0`);
+      terms.push(UI.ltr(`${labels} = 0`));
     } else {
-      terms.push(`${labels} = ${cardValue(g[0].rank)}`);
+      terms.push(UI.ltr(`${labels} = ${cardValue(g[0].rank)}`));
     }
   });
   return terms.join('   •   ');
@@ -2611,7 +2789,7 @@ function openMagnifyOverlay(actual){
   const gridEl = document.getElementById('magnify-card-grid');
   const scoreEl = document.getElementById('magnify-card-score');
   if(nameEl) nameEl.textContent = S.names[actual] || '';
-  if(gridEl) gridEl.innerHTML = (S.hands[actual]||[]).map(c=>cardHTML(c)).join('');
+  if(gridEl) gridEl.innerHTML = handHTML(S.hands[actual]);
   // Breakdown (computeScoreBreakdown — same matched-pair-or-better-groups-are-worth-0 grouping as
   // the actual scoring, just spelled out per-group so a player can check it against their own
   // hand) plus the final total actually applied to this round, from the same S.matchHistory
@@ -2633,10 +2811,10 @@ function openMagnifyOverlay(actual){
     if(final !== raw){
       const diff = final - raw;
       adjustmentNote = diff < 0
-        ? `<div class="magnify-card-adjustment">הכרזת "סיימתי" בהצלחה: ${raw} − 10 = ${final}</div>`
-        : `<div class="magnify-card-adjustment">עבר/ה את מי שהכריז "סיימתי" בלי להגיע ל-0: ${raw} + 10 = ${final}</div>`;
+        ? `<div class="magnify-card-adjustment">בונוס על הכרזה עם 0 נקודות: ${UI.ltr(`${raw} - 10 = ${final}`)}</div>`
+        : `<div class="magnify-card-adjustment">קנס: הוכרז סיום, ולמישהו אחר היו פחות נקודות: ${UI.ltr(`${raw} + 10 = ${final}`)}</div>`;
     }
-    scoreEl.innerHTML = `<div class="magnify-card-breakdown">${escapeHTML(breakdown)}</div>${adjustmentNote}<div class="magnify-card-total">סה"כ: ${final} נק'</div>`;
+    scoreEl.innerHTML = `<div class="magnify-card-breakdown">${escapeHTML(breakdown)}</div>${adjustmentNote}<div class="magnify-card-total">סה"כ: ${UI.ltr(final)} נק'</div>`;
   }
   overlay.classList.add('show');
 }
@@ -2652,11 +2830,11 @@ function renderRpCarousel(activeSeats){
   rpCarouselSeat = idx;
 
   const tabs = activeSeats.map(seat=>
-    `<button class="rp-carousel-tab ${seat===idx?'active':''}" onclick="rpCarouselSeat=${seat};renderRpCarouselOnly();">${S.names[seat]}</button>`
+    `<button class="rp-carousel-tab ${seat===idx?'active':''}" onclick="rpCarouselSeat=${seat};renderRpCarouselOnly();">${UI.esc(UI.iso(S.names[seat]))}</button>`
   ).join('');
 
   const hand = lastRound && lastRound.hands ? lastRound.hands[idx] : (S.hands ? S.hands[idx] : []);
-  const cardsHTML = (hand||[]).map(c=>cardHTML(c)).join('');
+  const cardsHTML = handHTML(hand);
   const roundScore = lastRound ? lastRound.final[idx] : 0;
 
   const pos = activeSeats.indexOf(idx);
@@ -2667,10 +2845,10 @@ function renderRpCarousel(activeSeats){
     <div class="rp-carousel-tabs">${tabs}</div>
     <div class="rp-carousel-body">
       <div class="rp-carousel-cards">${cardsHTML}</div>
-      <div class="rp-carousel-score">${S.names[idx]} — ${roundScore} נק' בסבב זה</div>
+      <div class="rp-carousel-score">${UI.esc(UI.iso(S.names[idx]))}: ${UI.ltr(roundScore)} נק' בסבב הזה</div>
       <div class="rp-carousel-nav">
-        <button onclick="rpCarouselSeat=${prevSeat};renderRpCarouselOnly();">›</button>
-        <button onclick="rpCarouselSeat=${nextSeat};renderRpCarouselOnly();">‹</button>
+        <button aria-label="השחקן הקודם" onclick="rpCarouselSeat=${prevSeat};renderRpCarouselOnly();">›</button>
+        <button aria-label="השחקן הבא" onclick="rpCarouselSeat=${nextSeat};renderRpCarouselOnly();">‹</button>
       </div>
     </div>
   `;
@@ -2699,20 +2877,20 @@ function showRoundEndModal(viewOnly){
   const standingsHTML = ranked.map((seat,i)=>`
     <div class="rp-standing-row ${i===0?'first':''}">
       <div class="rp-standing-rank">${place[i]||(i+1)}</div>
-      <div class="rp-standing-name">${S.names[seat]}</div>
-      <div class="rp-standing-score">${totals[seat]}</div>
+      <div class="rp-standing-name">${UI.esc(S.names[seat])}</div>
+      <div class="rp-standing-score" dir="ltr">${totals[seat]}</div>
     </div>
   `).join('');
 
-  let headerCells = activeSeats.map(i=>`<th>${S.names[i]}</th>`).join('');
+  let headerCells = activeSeats.map(i=>`<th>${UI.esc(S.names[i])}</th>`).join('');
   let rows = history.map((r,idx)=>{
     const roundLabel = 'סבב '+(idx+1);
     const roundMin = Math.min(...activeSeats.map(i=>r.final[i]));
     const cells = activeSeats.map(i=>{
       const v = r.final[i];
       return v===roundMin
-        ? `<td><span style="display:inline-block;border:2px solid var(--gold-bright);border-radius:50%;width:26px;height:26px;line-height:22px;">${v}</span></td>`
-        : `<td>${v}</td>`;
+        ? `<td><span style="display:inline-block;border:2px solid var(--gold-bright);border-radius:13px;min-width:26px;padding:0 3px;height:26px;line-height:22px;" dir="ltr">${v}</span></td>`
+        : `<td dir="ltr">${v}</td>`;
     }).join('');
     return `<tr><td>${roundLabel}</td>${cells}</tr>`;
   }).join('');
@@ -2731,11 +2909,11 @@ function showRoundEndModal(viewOnly){
     <div class="rp-carousel">
       <div id="rp-carousel-content"></div>
     </div>
-    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
+    <div class="sticky-actions" style="display:flex;gap:8px;">
       ${viewOnly
         ? `<button class="btn-primary" onclick="document.getElementById('results-panel').classList.remove('show')">סגירה</button>`
-        : `<button class="btn-primary" onclick="onClickNextRound()">סבב נוסף ◀</button>
-      <button class="btn-secondary" onclick="document.getElementById('results-panel').classList.remove('show'); goHub();">סיום וחזרה ללובי</button>`}
+        : `<button class="btn-primary" onclick="onClickNextRound()">הסבב הבא ◀</button>
+      <button class="btn-secondary" onclick="if(!isOnline) clearSavedGame(); goHub();">חזרה ללובי</button>`}
     </div>
   `;
   rpCarouselSeat = ranked[0];
@@ -2821,14 +2999,14 @@ function renderAll(){
       // This player already confirmed — name whoever's still deciding, so waiting doesn't
       // feel like the game stalled with no explanation.
       const waitingOn = [0,1,2,3].filter(p=>(!S.active || S.active[p]) && !S.peeked[p]).map(p=>S.names[p]);
-      pill.textContent = roundPrefix + 'ממתינים שכל השחקנים יסיימו להציץ... (' + waitingOn.join(', ') + ')';
+      pill.textContent = roundPrefix + 'מחכים שיסיימו להציץ (' + waitingOn.map(UI.iso).join(', ') + ')';
     } else {
-      pill.textContent = roundPrefix + 'שלב הצצה — כל שחקן מציץ בשלושת הקלפים התחתונים שלו';
+      pill.textContent = roundPrefix + 'הציצו בשלושת הקלפים התחתונים';
     }
   } else if(S.phase==='playing'){
     const turnName = S.names[S.turn];
     // (the red banner below already says who declared "finished" — keeping it out of this pill keeps the row short)
-    pill.textContent = roundPrefix + (hasFinishCaller() ? 'סבב אחרון — ' : '') + 'תור: ' + (S.turn===myActual?'שלך':turnName);
+    pill.textContent = roundPrefix + (hasFinishCaller() ? 'סבב אחרון — ' : '') + 'תור: ' + (S.turn===myActual?'שלכם':UI.iso(turnName));
   } else if(S.phase==='ended'){
     pill.textContent = roundPrefix + 'הסתיים';
   }
@@ -2838,12 +3016,12 @@ function renderAll(){
   // correct no matter when a player looks, unlike a transient toast that can be missed.
   const banner = document.getElementById('final-round-banner');
   if(S.phase==='playing' && hasFinishCaller()){
-    const callerName = finishCallerName();
+    const callerName = UI.iso(finishCallerName());
     const callerIsMe = S.finishCaller===myActual;
     const turnIsMine = S.turn===myActual;
     banner.textContent = callerIsMe
-      ? '📣 הכרזת "סיימתי" — לכולם עוד תור אחד'
-      : (turnIsMine ? `📣 ${callerName}: "סיימתי" — זה התור האחרון שלך!` : `📣 ${callerName}: "סיימתי" — לכולם עוד תור אחד`);
+      ? '📣 הכרזתם סיום. לכל השאר עוד תור אחד'
+      : (turnIsMine ? `📣 ${callerName}: "סיימתי". זה התור האחרון שלכם!` : `📣 ${callerName}: "סיימתי". לכל השאר עוד תור אחד`);
     banner.classList.add('show');
   } else {
     banner.classList.remove('show');
@@ -2885,8 +3063,8 @@ function renderAll(){
     // scores are actually revealed, showing that same text on a name badge (in place of a score)
     // was a leftover from `declared` being reused for both jobs — this is where it splits.
     let label = roundEnded
-      ? S.names[actual] + (lastRoundScores ? ` • ${lastRoundScores[actual]} נק'` : '')
-      : (declared ? '📣 ' : '') + S.names[actual] + (declared ? ' — סיימתי!' : '');
+      ? S.names[actual]
+      : (declared ? '📣 ' : '') + S.names[actual];
     if(roundEnded){
       // Tap-to-magnify (round end only): the name badge itself is the tap target, plus a small
       // 🔍 hint so it's obvious at a glance — without hover, mobile has no other way to discover
@@ -2894,7 +3072,7 @@ function renderAll(){
       // implied a fresh element isn't being reused across renders in a way that would double up
       // listeners — but this file's own convention throughout is plain .onclick=, kept consistent
       // here too.
-      nameEl.innerHTML = `<span class="pn-text">${escapeHTML(label)}</span><span class="magnify-hint${magnifyHintPulsed?'':' hint-pulse'}">🔍</span>`;
+      nameEl.innerHTML = `<span class="pn-text">${escapeHTML(label)}</span><span class="pn-score">${lastRoundScores ? UI.ltr(lastRoundScores[actual])+" נק'" : ''}<span class="magnify-hint${magnifyHintPulsed?'':' hint-pulse'}">🔍</span></span>`;
       nameEl.classList.add('magnify-target');
       nameEl.onclick = ()=>toggleMagnifiedSeat(actual);
     } else {
@@ -2933,10 +3111,9 @@ function renderAll(){
     document.getElementById('pile-open').classList.remove('turn-hint');
     closedEl.onclick = null;
   } else if(botRevealedDraw && botRevealedDraw.source==='closed'){
-    // A bot is "thinking" mid-turn with a card drawn from the closed pile — reveal it
-    // face-up so everyone watching can see what it took, same as the player's own draw.
-    revealPileFace(closedEl, botRevealedDraw.card);
-    closedEl.classList.add('drawn','disabled');
+    // Face down: what a bot drew from the closed pile is its secret.
+    revealPileFace(closedEl, null);
+    closedEl.classList.remove('drawn'); closedEl.classList.add('disabled');
     closedEl.classList.remove('turn-hint');
     document.getElementById('pile-open').classList.remove('turn-hint');
     closedEl.onclick = null;
@@ -3019,7 +3196,8 @@ function renderAll(){
     history.forEach(r=>{ activeSeats.forEach(i=>totals[i]+=r.final[i]); });
     const leader = activeSeats.slice().sort((a,b)=>totals[a]-totals[b])[0];
     const summaryEl = document.getElementById('round-end-summary');
-    summaryEl.textContent = `🏆 סבב ${S.roundNum||1} הסתיים — ${S.names[leader]} מוביל/ה עם ${totals[leader]} נק'`;
+    summaryEl.textContent = `🏆 סבב ${S.roundNum||1} הסתיים. בהובלה: ${UI.iso(S.names[leader])}, ${UI.ltr(totals[leader])} נק'`;
+    document.getElementById('pair-legend').style.display = activeSeats.some(p=>pairClasses(S.hands[p]).some(Boolean)) ? '' : 'none';
   } else {
     reb.style.display = 'none';
   }
@@ -3030,29 +3208,33 @@ function renderAll(){
   const endBtn = document.getElementById('btn-endturn');
   const hintEl = document.getElementById('action-bar-hint');
   const myTurnNow = S.phase==='playing' && S.turn===myActual && S.isHuman[myActual];
-  finBtn.classList.toggle('show', myTurnNow);
-  endBtn.classList.toggle('show', myTurnNow);
-  hintEl.classList.toggle('show', myTurnNow);
-  document.getElementById('my-turn-banner')?.classList.toggle('show', myTurnNow);
+  document.getElementById('action-dock').classList.toggle('show', S.phase==='playing');
   document.getElementById('pw-0')?.classList.toggle('my-turn', myTurnNow);
-  if(myTurnNow){
-    const finDisabled = !S.turnActed || hasFinishCaller() || !!pendingDraw;
-    const endDisabled = !S.turnActed || !!pendingDraw;
-    finBtn.disabled = finDisabled;
-    endBtn.disabled = endDisabled;
-    // Persistent micro-copy (see the action-bar-hint comment in the HTML) — always visible,
-    // not dependent on hover/tap, and reflects whichever action is actually available right
-    // now: before a move is made neither button does anything yet, so the hint explains what
-    // unlocks them; once turnActed is true, it explains what each of the two live buttons
-    // will actually do if pressed.
-    if(!S.turnActed || pendingDraw){
-      hintEl.textContent = 'משוך קלף מהחפיסה או מהערימה הפתוחה, ואז בחר/י קלף להחלפה כדי לפתוח את הכפתורים.';
+  finBtn.classList.toggle('off', !myTurnNow || !S.turnActed || hasFinishCaller() || !!pendingDraw);
+  endBtn.classList.toggle('off', !myTurnNow || !S.turnActed || !!pendingDraw);
+  hintEl.classList.toggle('mine', myTurnNow);
+  // One instruction per step of the turn: draw, place or throw, pass the turn.
+  const bannerEl = document.getElementById('my-turn-banner');
+  bannerEl.classList.toggle('show', myTurnNow && !S.turnActed);
+  document.getElementById('pile-open').classList.toggle('turn-hint', isMyTurnLocal() || (myTurnNow && !!pendingDraw && pendingDraw.source==='closed'));
+  if(S.phase==='playing'){
+    if(!myTurnNow) hintEl.textContent = 'עכשיו התור של '+UI.iso(S.names[S.turn]);
+    else if(pendingDraw){
+      bannerEl.textContent = '👇 מה עושים עם הקלף?';
+      hintEl.textContent = pendingDraw.source==='closed'
+        ? 'הקישו על קלף שלכם כדי להחליף, או על הערימה הפתוחה כדי לזרוק את הקלף שמשכתם'
+        : 'הקישו על קלף שלכם כדי להחליף. קלף מהערימה הפתוחה חייבים להחליף';
+    } else if(!S.turnActed){
+      bannerEl.textContent = '🎯 התור שלכם!';
+      hintEl.textContent = 'משכו קלף מהקופה הסגורה, או קחו את הקלף מהערימה הפתוחה';
     } else {
-      hintEl.textContent = '◀ העבר תור: סיום המהלך שלך והעברת התור לשחקן הבא   •   🔔 הכרז סיום: פותח סבב אחרון לכולם ומסיים את המשחק!';
+      hintEl.textContent = hasFinishCaller() ? 'זה היה התור האחרון שלכם. העבירו את התור'
+        : 'העבירו את התור. חושבים שיש לכם הכי מעט נקודות? הכריזו סיום';
     }
   }
 
   if(isOnline && isHost) pushStateToFirebase();
+  saveGame();
 }
 
 function renderPlayerGrid(disp, actual){
@@ -3088,6 +3270,7 @@ function renderPlayerGrid(disp, actual){
   // clicking it — see peekedCards), and everyone's full hand once the round ends (so the
   // score breakdown can actually be checked against what people were holding).
   const revealAll = S.phase==='ended';
+  const pairCls = revealAll ? pairClasses(S.hands[actual]) : [];
   const inOwnPeekWindow = isSelf && S.phase==='peek' && !S.peeked[actual];
   // Reordering your own hand (either row, independent of the other) is purely a private
   // memory aid with no effect on game state, so it's allowed any time it's not mid-decision
@@ -3098,7 +3281,7 @@ function renderPlayerGrid(disp, actual){
     const showFace = revealAll || (inOwnPeekWindow && bottomRow.includes(i) && peekedCards[i-3]);
     let html;
     if(showFace){
-      html = cardHTML(card);
+      html = cardHTML(card, pairCls[i]);
     } else {
       html = `<div class="pcell"></div>`;
     }
@@ -3126,12 +3309,17 @@ function renderPlayerGrid(disp, actual){
       cellEl.classList.add(glowRow.includes(i) ? 'selectable' : 'clickable');
       cellEl.onclick = ()=>useDrawnOnSlot(i);
     } else if(canReorderOwnHand && S.phase!=='ended'){
-      attachReorderDrag(cellEl, i);
+      // A drag reorders; a plain tap says what can be done now, so no tap is ever silent.
+      attachReorderDrag(cellEl, i, ()=>{
+        if(S.phase==='playing' && !activeRow.includes(i)){ showToast('השורה התחתונה נעולה אחרי מעבר לעליונה', 3000); return; }
+        showToast(whyNotNow() || 'קודם משכו קלף, ואז בחרו איזה קלף להחליף');
+      });
     }
     // While a drawn card is waiting to be placed, cells outside the active row can't take it —
     // dim them so it's visually obvious where the drawn card actually can (and can't) go.
-    if(isSelf && S.phase==='playing' && S.turn===myActual && pendingDraw && !activeRow.includes(i) && showFace){
-      cellEl.classList.add('not-actionable');
+    if(isSelf && S.phase==='playing' && !activeRow.includes(i)){
+      cellEl.classList.add('locked');
+      if(pendingDraw) cellEl.onclick = ()=>showToast('השורה התחתונה נעולה אחרי מעבר לעליונה', 3000);
     }
     el.appendChild(cellEl);
   }
@@ -3197,6 +3385,7 @@ function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   updateTopbarMode();
+  UI.resetScroll();
 }
 // Top bar mode: the "new game" button shows only while a table is on screen, and says
 // "באותו חדר" only in an online room (see the "Top bar, phone fit" CSS block).
@@ -3206,16 +3395,21 @@ function updateTopbarMode(){
   document.body.classList.toggle('is-online', !!(typeof isOnline!=='undefined' && isOnline));
 }
 function goLobby(){
+  if(isOnline && roomRef) roomRef.child('players/'+myOnlineSeat+'/present').set(false).catch(()=>{});
   if(window.HostHandoff) HostHandoff.stop();
   cleanupOnlineListeners();
   isOnline=false; isHost=false; myOnlineSeat=0; roomCode=''; roomRef=null;
   showScreen('screen-lobby');
   document.getElementById('results-panel').classList.remove('show');
   document.getElementById('instr-modal').classList.remove('show');
+  document.getElementById('toast').classList.remove('show');
+  hideBotCaption(); endBotReveal();
+  S = null; pendingDraw = null; botRevealedDraw = null; _botBusy = false;
+  updateTopbarMode();
 }
 function goHub(){
   cleanupOnlineListeners();
-  window.location.href = 'https://sivanmahler-lab.github.io/card-games/';
+  window.location.href = './index.html';
 }
 // "Start a new game" needs mutual consent only when at least 2 real people are actually
 // sharing the table online — a solo vs-computer game, or an online room where this is the only
@@ -3279,7 +3473,7 @@ function proposeNewGame(){
     proposerName: S.names[myActual],
     votes,
     ts: Date.now()
-  }).catch(e=>showToast('שגיאה בשליחת הבקשה: '+e.message));
+  }).catch(e=>showToast(UI.netError(e), 4000));
 }
 function listenForResetVote(){
   if(!roomRef) return;
@@ -3329,7 +3523,7 @@ function showResetVoteModal(vote, voteRef){
   const modal = document.getElementById('reset-vote-modal');
   const msgEl = document.getElementById('reset-vote-msg');
   if(!modal || !msgEl) return;
-  msgEl.textContent = `${vote.proposerName} מבקש/ת להתחיל משחק חדש. האם לאשר?`;
+  msgEl.textContent = `${UI.iso(vote.proposerName)} בעד להתחיל משחק חדש. מסכימים?`;
   modal.classList.add('show');
   document.getElementById('reset-vote-yes').onclick = ()=>{
     modal.classList.remove('show');
@@ -3354,7 +3548,13 @@ function showConfirmBox(title, sub, onYes){
   bg.querySelector('#confirm-yes').onclick = ()=>{ document.body.removeChild(bg); onYes(); };
   bg.querySelector('#confirm-no').onclick = ()=>{ document.body.removeChild(bg); };
 }
-function openInstructions(){ document.getElementById('instr-modal').classList.add('show'); }
+let _afterInstructions = null;
+function openInstructions(then){ _afterInstructions = then || null; document.getElementById('instr-modal').classList.add('show'); }
+function closeInstructions(){
+  document.getElementById('instr-modal').classList.remove('show');
+  const then = _afterInstructions; _afterInstructions = null;
+  if(then) then();
+}
 function showToast(msg, ms){
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -3395,19 +3595,11 @@ function updateFirebaseStatus(ok){
   if(!dot || !text) return;
   dot.className = 'dot ' + (ok ? 'ok' : 'err');
   text.textContent = ok ? 'Firebase מחובר ✓' : 'Firebase לא מוגדר';
-  document.getElementById('create-room-btn').disabled = !ok;
-  // Mirrors create-room-btn's enabled state onto the demoted "create room instead" link shown
-  // during a deep-link join (see applyRoomDeepLink()) — kept in sync here rather than only at
-  // the moment the deep-link handler runs, since Firebase can finish connecting afterwards.
-  const createLink = document.getElementById('create-room-link');
-  if(createLink) createLink.disabled = !ok;
 }
 // Restores the player's own saved name every time this screen opens (saved on every
 // keystroke — see the 'input' listener on #online-name). whist.html's equivalent field has
 // the same behavior — see that file's comment on the shared-device tradeoff this implies.
-function getSavedNameSync(){
-  try{ return localStorage.getItem('sheshiyot_player_name') || ''; } catch(e){ return ''; }
-}
+function getSavedNameSync(){ return UI.savedName('sheshiyot_player_name'); }
 function saveMyName(name){
   try{ localStorage.setItem('sheshiyot_player_name', name); } catch(e){}
 }
@@ -3419,6 +3611,7 @@ async function initOnlineSetup(){
   if(joinWrap) joinWrap.style.display = 'none';
   const joinCodeInput = document.getElementById('join-code');
   if(joinCodeInput) joinCodeInput.value = '';
+  UI.onlineMsg('');
   await initFirebaseAndUpdateStatus();
 }
 function toggleJoinRow(){
@@ -3499,8 +3692,8 @@ function findRejoinSeat(code, players, myName){
 async function rejoinSeat(code, seat, myName, data){
   const ref = fbDB.ref('sheshiyot_rooms/'+code);
   roomCode = code; myOnlineSeat = seat; isHost = (seat===HostHandoff.readHostSeat(data.meta)); isOnline = true; roomRef = ref;
-  await ref.child('players/'+seat+'/present').set(true);
-  await ref.child('meta/lastActive').set(Date.now());
+  await UI.net(ref.child('players/'+seat+'/present').set(true));
+  await UI.net(ref.child('meta/lastActive').set(Date.now()));
   ref.child('players/'+seat+'/present').onDisconnect().set(false);
   if(isHost) ref.child('meta/lastActive').onDisconnect().set(Date.now());
   saveOnlineSession(myName);
@@ -3510,7 +3703,7 @@ async function rejoinSeat(code, seat, myName, data){
   if(data.meta.status==='waiting' || !gs || !gs.phase || gs.phase==='idle'){ showWaitingScreen(myName); return; }
   if(isHost) resumeOnlineHostGame(gs, data.players||{});
   else startOnlineClientGame(gs, data.players||{});
-  showToast('חזרת למשחק 👋', 1800);
+  showToast('חזרתם למשחק 👋', 1800);
 }
 function showOnlineRejoinModal(sess, onYes, onNo){
   let bg = document.getElementById('online-rejoin-modal');
@@ -3518,7 +3711,7 @@ function showOnlineRejoinModal(sess, onYes, onNo){
     bg = document.createElement('div');
     bg.className = 'modal-bg'; bg.id = 'online-rejoin-modal';
     bg.innerHTML = '<div class="modal" style="max-width:400px;text-align:center;">'
-      + '<h2 style="font-size:20px;">יש לך משחק אונליין באמצע</h2>'
+      + '<h2 style="font-size:20px;">יש לכם משחק אונליין פתוח</h2>'
       + '<p id="online-rejoin-sub" style="margin:8px 0 20px;line-height:1.6;"></p>'
       + '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
       + '<button type="button" id="online-rejoin-yes" style="font-family:inherit;cursor:pointer;border-radius:10px;padding:10px 20px;font-weight:800;font-size:15px;border:none;color:#241a05;background:linear-gradient(160deg,#f0d896,#d4af5a);">חזרה למשחק</button>'
@@ -3526,7 +3719,7 @@ function showOnlineRejoinModal(sess, onYes, onNo){
       + '</div></div>';
     document.body.appendChild(bg);
   }
-  bg.querySelector('#online-rejoin-sub').textContent = 'בחדר '+sess.code+', בשם '+sess.name+'. לחזור למקום שלך בשולחן?';
+  bg.querySelector('#online-rejoin-sub').textContent = 'בחדר '+UI.ltr(sess.code)+', בשם '+UI.iso(sess.name)+'. לחזור למקום שלכם בשולחן?';
   bg.querySelector('#online-rejoin-yes').onclick = ()=>{ bg.classList.remove('show'); onYes(); };
   bg.querySelector('#online-rejoin-no').onclick = ()=>{ bg.classList.remove('show'); if(onNo) onNo(); };
   bg.classList.add('show');
@@ -3542,20 +3735,21 @@ async function offerOnlineRejoin(fallback){
   if(!sess || deepLink){ done(); return; }
   try{
     if(!(await onlineDbReady())){ done(); return; }
-    const data = (await fbDB.ref('sheshiyot_rooms/'+sess.code).once('value')).val();
+    const data = (await UI.net(fbDB.ref('sheshiyot_rooms/'+sess.code).once('value'), 6000)).val();
     const p = data && data.players && data.players[sess.seat];
-    if(!data || !data.meta || data.meta.status!=='playing' || isRoomStale(data) || !p || !sameName(p.name, sess.name)){
+    if(!data || !data.meta || !['playing','waiting'].includes(data.meta.status) || isRoomStale(data) || !p || !sameName(p.name, sess.name)){
       clearOnlineSession(); done(); return;
     }
     showOnlineRejoinModal(sess, async ()=>{
       try{
-        const fresh = (await fbDB.ref('sheshiyot_rooms/'+sess.code).once('value')).val();
-        if(!fresh || !fresh.meta || fresh.meta.status!=='playing' || isRoomStale(fresh)){
+        showToast('מתחברים חזרה...');
+        const fresh = (await UI.net(fbDB.ref('sheshiyot_rooms/'+sess.code).once('value'))).val();
+        if(!fresh || !fresh.meta || !['playing','waiting'].includes(fresh.meta.status) || isRoomStale(fresh)){
           clearOnlineSession(); showToast('המשחק הזה כבר לא פעיל'); return;
         }
         saveMyName(sess.name);
         await rejoinSeat(sess.code, sess.seat, sess.name, fresh);
-      }catch(e){ console.error('rejoin failed', e); showToast('לא הצלחנו לחזור למשחק, נסו שוב'); }
+      }catch(e){ console.error('rejoin failed', e); showToast(UI.netError(e), 4000); goLobby(); }
     }, done);
   }catch(e){ console.error('online rejoin check failed', e); done(); }
 }
@@ -3568,6 +3762,7 @@ async function onlineDbReady(){
 // listen for the other players' moves again and carry on from the current turn.
 function resumeOnlineHostGame(remoteState){
   applyRemoteState(remoteState);
+  if(S.pendingDraw && S.pendingDraw.owner===myOnlineSeat) S.pendingDraw = null; // now held in pendingDraw
   isOnline = true; isHost = true;
   showScreen('screen-game');
   renderAll();
@@ -3576,77 +3771,112 @@ function resumeOnlineHostGame(remoteState){
   pushStateToFirebase();
 }
 
-async function createRoom(){
-  const myName = document.getElementById('online-name').value.trim();
-  if(!myName){ showToast('נא להזין את השם שלך'); document.getElementById('online-name').focus(); return; }
-  if(!fbReady){ showToast('אין חיבור אונליין כרגע, נסו שוב בעוד רגע'); return; }
-  roomCode = genRoomCode();
-  isOnline = true; isHost = true; myOnlineSeat = 0;
-  const ref = fbDB.ref('sheshiyot_rooms/'+roomCode);
-  await ref.set({
-    meta:{status:'waiting', host:myName, created:true, createdAt:Date.now(), lastActive:Date.now()},
-    players:{ 0:{name:myName, joined:true, present:true} }
-  });
-  // Presence, NOT instant deletion: a mobile socket drops routinely and briefly for reasons that
-  // have nothing to do with the host actually leaving — most commonly, backgrounding the tab to
-  // hand off to WhatsApp's native share sheet (see shareRoomWhatsapp()). An
-  // onDisconnect().remove() on the whole room used to fire the moment that happened, wiping the
-  // room out from under everyone still in it ("חדר לא נמצא" for every other player) even though
-  // the host comes right back a few seconds later. Instead: mark this seat's presence flag false
-  // on disconnect (cheap, instant, harmless) and let the 30-minute ROOM_STALE_MS ghost-room sweep
-  // (see isRoomStale()) be the only thing that actually deletes an abandoned room — a real
-  // 30+ minute absence is treated as gone, a 5-second WhatsApp hop is not.
-  ref.child('players/0/present').onDisconnect().set(false);
-  ref.child('meta/lastActive').onDisconnect().set(Date.now());
-  roomRef = ref;
-  startHostHandoff();
-  saveOnlineSession(myName);
-  showWaitingScreen(myName);
-
-  sendAdminAlert(`🎴 שישיות - ${myName} יצר/ה חדר חדש`);
+// ---------- Opening and joining a room ----------
+// Every tap answers on screen: a loading line, then the room or a Hebrew error (see UI.onlineMsg).
+let _onlineBusy = false;
+async function connectOnline(){
+  if(!fbReady) await initFirebaseAndUpdateStatus();
+  return !!(fbReady && fbDB);
 }
-async function joinRoom(){
-  const myName = document.getElementById('online-name').value.trim();
-  if(!myName){ showToast('נא להזין את השם שלך'); document.getElementById('online-name').focus(); return; }
-  const code = document.getElementById('join-code').value.trim().toUpperCase();
-  if(!code){ showToast('נא להזין קוד חדר'); return; }
-  if(!fbReady){ showToast('אין חיבור אונליין כרגע, נסו שוב בעוד רגע'); return; }
-  const ref = fbDB.ref('sheshiyot_rooms/'+code);
-  const snap = await ref.once('value');
-  if(!snap.exists()){ showToast('חדר לא נמצא'); return; }
-  const data = snap.val();
-  if(!data.meta){ showToast('חדר לא נמצא'); return; }
-  // Ghost-room guard: a room with no lastActive heartbeat in the last 30 minutes is treated as
-  // abandoned rather than joinable, even if its onDisconnect cleanup never fired (e.g. the
-  // host's browser crashed instead of closing cleanly).
-  if(isRoomStale(data)){ showToast('החדר הזה לא פעיל יותר'); ref.remove().catch(()=>{}); return; }
-  // Coming back: a seat already held under this name goes back to this player (see rejoinSeat).
-  saveMyName(myName);
-  const rejoin = findRejoinSeat(code, data.players||{}, myName);
-  if(rejoin>=0){ await rejoinSeat(code, rejoin, myName, data); return; }
-  if(data.meta.status==='playing'){
-    showToast(rejoin===-2 ? 'שחקן בשם הזה כבר מחובר למשחק' : 'המשחק כבר התחיל. כדי לחזור אליו, היכנסו עם אותו שם ששיחקתם בו', 4000);
-    return;
-  }
-  const players = data.players || {};
-  let seat = -1;
-  for(let s=1;s<4;s++){ if(!players[s]){ seat=s; break; } }
-  if(seat===-1){ showToast('החדר מלא'); return; }
-  await ref.child('players/'+seat).set({name:myName, joined:true, present:true});
-  await ref.child('meta/lastActive').set(Date.now());
-  // Presence flag only, not removal — a client's socket dropping briefly (e.g. backgrounding
-  // the tab to share the room link via WhatsApp, or any routine mobile network hiccup) should
-  // not delete this player's seat and knock them out of the game. See the matching comment on
-  // the host's onDisconnect in createRoom() above for the full rationale.
+async function onlineAction(label, fn){
+  if(_onlineBusy) return;
+  _onlineBusy = true;
+  UI.busy(true); UI.onlineMsg(label, 'loading');
+  try{
+    if(!(await UI.net(connectOnline()))) throw new Error('no-sdk');
+    await fn();
+  }catch(e){
+    console.error('online action failed', e);
+    if(window.HostHandoff) HostHandoff.stop();
+    cleanupOnlineListeners();
+    isOnline=false; isHost=false; myOnlineSeat=0; roomCode=''; roomRef=null;
+    showScreen('screen-online-setup');
+    UI.onlineMsg(UI.netError(e), 'error');
+  }finally{ _onlineBusy = false; UI.busy(false); }
+}
+function onlineFail(msg){ UI.onlineMsg(msg, 'error'); }
+function readOnlineName(){
+  const el = document.getElementById('online-name');
+  const name = el.value.trim();
+  if(!name){ onlineFail('כתבו קודם את השם שלכם'); el.focus(); }
+  else saveMyName(name);
+  return name;
+}
+let _syncErrAt = 0;
+function onlineSyncError(e, what){
+  console.error('online sync failed: '+what, e);
+  if(Date.now()-_syncErrAt < 8000) return;
+  _syncErrAt = Date.now();
+  showToast(UI.netError(e), 4000);
+}
+// A dropped connection only marks the seat as away; it never deletes the player or the room
+// (phones drop the connection on every hop to WhatsApp). Rooms idle for 30 minutes are treated as
+// abandoned, see isRoomStale().
+function enterRoom(ref, code, seat, host, myName){
+  roomCode = code; myOnlineSeat = seat; isHost = host; isOnline = true; roomRef = ref;
   ref.child('players/'+seat+'/present').onDisconnect().set(false);
-  roomCode = code;
-  isOnline = true; isHost = false; myOnlineSeat = seat;
-  roomRef = ref;
+  if(host) ref.child('meta/lastActive').onDisconnect().set(Date.now());
   startHostHandoff();
   saveOnlineSession(myName);
+  UI.onlineMsg('');
   showWaitingScreen(myName);
-
-  sendAdminAlert(`👥 שישיות - ${myName} הצטרף/ה לחדר`);
+}
+function createRoom(){
+  const myName = readOnlineName();
+  if(!myName) return;
+  return onlineAction('פותחים חדר...', async ()=>{
+    let code, taken = true;
+    while(taken){
+      code = genRoomCode();
+      taken = (await UI.net(fbDB.ref('sheshiyot_rooms/'+code).once('value'))).exists();
+    }
+    const ref = fbDB.ref('sheshiyot_rooms/'+code);
+    await UI.net(ref.set({
+      meta:{status:'waiting', host:0, created:Date.now(), createdAt:Date.now(), lastActive:Date.now()},
+      players:{ 0:{name:myName, joined:true, present:true} }
+    }));
+    enterRoom(ref, code, 0, true, myName);
+    sendAdminAlert(`🎴 שישיות - חדר חדש נפתח: ${myName}`);
+  });
+}
+function joinRoom(){
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{6}$/.test(code)){ onlineFail('קוד חדר הוא 6 אותיות באנגלית או ספרות'); return; }
+  const myName = readOnlineName();
+  if(!myName) return;
+  return onlineAction('מצטרפים לחדר...', async ()=>{
+    const ref = fbDB.ref('sheshiyot_rooms/'+code);
+    const data = (await UI.net(ref.once('value'))).val();
+    if(!data || !data.meta){ onlineFail('לא מצאנו חדר עם הקוד '+UI.ltr(code)+'. בדקו את הקוד ונסו שוב.'); return; }
+    if(data.meta.status==='closed'){ onlineFail('החדר הזה נסגר. אפשר לפתוח חדר חדש.'); return; }
+    if(isRoomStale(data)){ onlineFail('החדר הזה כבר לא פעיל. אפשר לפתוח חדר חדש.'); ref.remove().catch(()=>{}); return; }
+    // Coming back: a seat already held under this name goes back to this player (see rejoinSeat).
+    const rejoin = findRejoinSeat(code, data.players||{}, myName);
+    if(rejoin>=0){ await rejoinSeat(code, rejoin, myName, data); UI.onlineMsg(''); return; }
+    if(rejoin===-2){ onlineFail('השם הזה כבר מחובר לחדר. בחרו שם אחר, ואם זה המקום שלכם נסו שוב בעוד כמה שניות.'); return; }
+    if(data.meta.status!=='waiting'){ onlineFail('המשחק בחדר הזה כבר התחיל. לחזרה למקום שלכם, היכנסו באותו שם ששיחקתם בו.'); return; }
+    // A transaction per seat, so two people joining at the same moment never get the same one.
+    for(let seat=1; seat<4; seat++){
+      const res = await UI.net(ref.child('players/'+seat).transaction(cur=> (cur && cur.joined) ? undefined : {name:myName, joined:true, present:true}));
+      if(!res.committed) continue;
+      ref.child('meta/lastActive').set(Date.now()).catch(()=>{});
+      enterRoom(ref, code, seat, false, myName);
+      sendAdminAlert(`👥 שישיות - הצטרפות לחדר: ${myName}`);
+      return;
+    }
+    onlineFail('החדר מלא: כבר יש בו 4 שחקנים.');
+  });
+}
+function leaveRoom(){
+  clearOnlineSession();
+  const ref = roomRef, seat = myOnlineSeat;
+  if(ref){
+    ref.child('players/'+seat+'/present').onDisconnect().cancel();
+    if(isHost) ref.child('meta/status').set('closed').catch(()=>{});
+    else{ if(window.HostHandoff) HostHandoff.stop(); ref.child('players/'+seat).remove().catch(()=>{}); }
+  }
+  roomRef = null; // so goLobby() does not write "away" on a seat that was just removed
+  goLobby();
 }
 function copyRoomCode(){
   if(!roomCode) return;
@@ -3689,19 +3919,21 @@ async function shareRoomWhatsapp(){
   const link = location.origin + location.pathname + '?room=' + encodeURIComponent(roomCode);
   if(navigator.share){
     try{
-      await navigator.share({ title:'בוא נשחק!', text:'הצטרף למשחק שישיות שלי:', url:link });
+      await navigator.share({ title:'בואו נשחק!', text:'הצטרפו למשחק שישיות שלי:', url:link });
     } catch(e){
       if(e && e.name!=='AbortError'){
         copyToClipboard(link);
-        showToast('הקישור הועתק! הדבק אותו בוואטסאפ');
+        showToast('הקישור הועתק. אפשר להדביק אותו בוואטסאפ');
       }
     }
     return;
   }
   copyToClipboard(link);
-  showToast('הקישור הועתק! הדבק אותו בוואטסאפ');
+  showToast('הקישור הועתק. אפשר להדביק אותו בוואטסאפ');
 }
+
 function showWaitingScreen(myName){
+  cleanupOnlineListeners();
   showScreen('screen-waiting');
   document.getElementById('waiting-code').textContent = roomCode;
   document.getElementById('start-room-btn').style.display = isHost ? 'block' : 'none';
@@ -3712,10 +3944,12 @@ function showWaitingScreen(myName){
     const wrap = document.getElementById('waiting-players');
     let html = '';
     for(let s=0;s<4;s++){
-      const p = players[s];
-      html += `<div class="pl-row"><span>מושב ${s+1}</span><span>${p?p.name:'—'}</span></div>`;
+      const p = players[s] && players[s].joined ? players[s] : null;
+      html += `<div class="pl-row"><span>מושב ${s+1}</span><span>${p ? UI.esc(UI.iso(p.name))+(s===myOnlineSeat?' (אני)':'') : 'פנוי'}</span></div>`;
     }
     wrap.innerHTML = html;
+    const count = Object.values(players).filter(p=>p&&p.joined).length;
+    if(isHost) document.getElementById('start-room-btn').textContent = count<2 ? 'מחכים לעוד שחקן אחד לפחות' : `מתחילים לשחק (${count} שחקנים)`;
   });
   _playersListenerOff = ()=>playersRef.off('value', playersHandler);
 
@@ -3729,7 +3963,7 @@ function showWaitingScreen(myName){
         showToast('המשחק מתחיל...', 1200);
         roomRef.child('players').once('value').then(pSnap=>{
           try{ startOnlineClientGame(remote, pSnap.val() || {}); }
-          catch(e){ console.error('startOnlineClientGame failed', e); showToast('שגיאה בהתחלת המשחק: '+e.message, 5000); clientGameStarted=false; }
+          catch(e){ console.error('startOnlineClientGame failed', e); showToast(UI.netError(e), 4000); clientGameStarted=false; }
         }).catch(e=>{ console.error('players fetch failed', e); clientGameStarted=false; });
       } catch(e){ console.error('tryStart failed', e); }
     };
@@ -3741,6 +3975,7 @@ function showWaitingScreen(myName){
     const statusRef = roomRef.child('meta/status');
     const statusHandler = statusRef.on('value', snap=>{
       if(clientGameStarted) return;
+      if(snap.val()==='closed'){ clearOnlineSession(); roomRef=null; goLobby(); showToast('החדר נסגר. אפשר לפתוח חדר חדש', 3500); return; }
       if(snap.val()!=='playing') return;
       roomRef.child('gameState').once('value').then(gsSnap=>{ tryStart(gsSnap.val()); });
     }, err=>{ console.error('meta/status listener error', err); });
@@ -3761,8 +3996,18 @@ function showWaitingScreen(myName){
   }
 }
 async function hostStartGame(){
-  const snap = await roomRef.child('players').once('value');
+  const btn = document.getElementById('start-room-btn');
+  if(btn.disabled) return;
+  btn.disabled = true;
+  try{ await hostStartGameNow(); }
+  catch(e){ console.error('start failed', e); showToast(UI.netError(e), 4000); showScreen('screen-waiting'); }
+  finally{ btn.disabled = false; }
+}
+async function hostStartGameNow(){
+  const snap = await UI.net(roomRef.child('players').once('value'));
   const players = snap.val() || {};
+  if(Object.values(players).filter(p=>p&&p.joined).length<2){ showToast('צריך לפחות שני שחקנים. שלחו את הקוד לחברים', 3000); return; }
+  cleanupOnlineListeners();
 
   newRound();
   isOnline=true; isHost=true;
@@ -3773,7 +4018,7 @@ async function hostStartGame(){
   // the game — turn order, "finished" countdown, scoring, rendering — skips those seats).
   S.active = [true,false,false,false];
   for(let s=0;s<4;s++){
-    if(players[s]){
+    if(players[s] && players[s].joined){
       S.names[s] = players[s].name;
       S.isHuman[s] = true;
       S.active[s] = true;
@@ -3788,7 +4033,7 @@ async function hostStartGame(){
       S.peeked[s] = true;
     }
   }
-  await roomRef.child('meta/status').set('playing');
+  await UI.net(roomRef.child('meta/status').set('playing'));
   showScreen('screen-game');
   renderAll();
   pushStateToFirebase();
@@ -3797,6 +4042,7 @@ async function hostStartGame(){
 }
 function startOnlineClientGame(remoteState, players){
   isOnline=true;
+  cleanupOnlineListeners(); // the waiting-room listeners are done
   applyRemoteState(remoteState);
   showScreen('screen-game');
   renderAll();
@@ -3837,6 +4083,8 @@ function applyRemoteState(remote){
   // finished" banner off of stale/missing data. See buildRoundState()'s finishCaller comment
   // for the full story.
   if(S.finishCaller===undefined || S.finishCaller===null) S.finishCaller = -1;
+  // Firebase drops empty lists, so an empty discard pile (the whole peek phase) arrives missing.
+  S.discardPile = S.discardPile||[]; S.drawPile = S.drawPile||[]; S.matchHistory = S.matchHistory||[]; S.pendingDraw = S.pendingDraw||null;
   const myActual = seatFor(0);
   if(S.pendingDraw && S.pendingDraw.owner===myActual){
     pendingDraw = {source:S.pendingDraw.source, card:S.pendingDraw.card};
@@ -3849,7 +4097,9 @@ function pushStateToFirebase(){
   if(window.HostHandoff && !HostHandoff.canHostAct()) return;
   const clean = JSON.parse(JSON.stringify(S));
   clean.__hostSeat = myOnlineSeat;
-  roomRef.child('gameState').set(clean).catch(e=>console.error('pushState failed', e));
+  // The host's own drawn card lives outside S: without it, a refresh in mid-turn would lose the card.
+  if(pendingDraw && !clean.pendingDraw) clean.pendingDraw = {source:pendingDraw.source, card:pendingDraw.card, owner:myOnlineSeat};
+  roomRef.child('gameState').set(clean).catch(e=>onlineSyncError(e, 'push'));
   // Activity heartbeat: every state push also stamps meta/lastActive, so a room that's mid-game
   // but between explicit player actions is never mistaken for a stale/ghost room by the
   // 30-minute isRoomStale() check in joinRoom().
@@ -3866,7 +4116,7 @@ function pushStateToFirebase(){
 function submitRemoteAction(type, payload){
   if(!roomRef) return;
   const myActual = seatFor(0);
-  roomRef.child('actions').push({type, payload, from:myActual, ts:Date.now()}).catch(e=>console.error('submitRemoteAction failed', e));
+  roomRef.child('actions').push({type, payload, from:myActual, ts:Date.now()}).catch(e=>onlineSyncError(e, 'action'));
 }
 function listenForPendingActions(){
   if(!roomRef) return;
@@ -4069,16 +4319,19 @@ function cleanupOnlineListeners(){
 // whist.html this sequence has no real "connecting" step — the stages instead cover shuffling in
 // and laying the table out. The setup work (applyRoomDeepLink) still runs in parallel
 // underneath — it's just no longer what gates the splash's own timing.
+// Opened from the lobby's "rules" link: go straight to the rules, no loading screen.
+function openedForRules(){ try{ return new URLSearchParams(location.search).get('rules')==='1'; }catch(e){ return false; } }
 const SplashScreen = {
   totalMs: 2000,
   stages: [
-    { at: 0,    text: 'מערבב את החפיסה...' },
-    { at: 1000, text: 'מכין את השולחן...' },
+    { at: 0,    text: 'מערבבים את החפיסה...' },
+    { at: 1000, text: 'מכינים את השולחן...' },
   ],
   _done: false,
   _startedAt: null,
   start(){
     if(this._startedAt!==null) return;
+    if(openedForRules()){ this._done = true; this._startedAt = 0; document.getElementById('splash-screen').remove(); openInstructions(()=>offerOnlineRejoin(showResumeGamePrompt)); return; }
     this._startedAt = performance.now();
     const fill = document.getElementById('splash-bar-fill');
     const status = document.getElementById('splash-status');
@@ -4096,9 +4349,9 @@ const SplashScreen = {
     const status = document.getElementById('splash-status');
     if(status) status.textContent = 'מוכן!';
     const el = document.getElementById('splash-screen');
-    if(!el){ offerOnlineRejoin(); return; }
+    if(!el){ offerOnlineRejoin(showResumeGamePrompt); return; }
     el.classList.add('fade-out');
-    setTimeout(()=>{ el.remove(); offerOnlineRejoin(); }, 550);
+    setTimeout(()=>{ el.remove(); offerOnlineRejoin(showResumeGamePrompt); }, 550);
   }
 };
 SplashScreen.start();
@@ -4137,7 +4390,7 @@ function applyRoomDeepLink(){
     if(joinBtn) joinBtn.classList.add('deep-link-primary');
     const joinRowEl = document.querySelector('#join-row-wrap .join-row');
     if(joinRowEl) joinRowEl.classList.add('deep-link-mode');
-    if(createLink){ createLink.style.display = 'block'; createLink.disabled = document.getElementById('create-room-btn').disabled; }
+    if(createLink){ createLink.style.display = 'block'; }
     // Hand focus straight to the name field — the room code is already filled in, so typing
     // their name is the one remaining thing standing between the friend and pressing "הצטרף".
     const nameInput = document.getElementById('online-name');
@@ -4187,15 +4440,6 @@ new MutationObserver(refreshTopbarStacking).observe(document.body, {
 refreshTopbarStacking();
 
 window.addEventListener('load', applyRoomDeepLink);
-// The lobby's "חוקים" (rules) button links here as sheshiyot.html?rules=1 so a player can read
-// the rules before ever entering a game mode — openInstructions() itself doesn't depend on any
-// game state, so it's safe to fire straight from a query param on load like this.
-window.addEventListener('load', ()=>{
-  try{
-    if(new URLSearchParams(location.search).get('rules')==='1') openInstructions();
-  } catch(e){}
-});
-
 // PWA: register the service worker so the app shell can be installed / opened
 // offline. Safe to skip silently if unsupported (older browsers, non-https, etc).
 if('serviceWorker' in navigator){

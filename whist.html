@@ -269,7 +269,7 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
 .mode-card:hover{border-color:var(--gold-bright);transform:translateY(-5px);box-shadow:0 8px 14px rgba(0,0,0,.2), 0 20px 38px rgba(0,0,0,.4);}
 .mode-card .ic{font-size:30px;margin-bottom:10px;color:var(--gold-bright);display:flex;align-items:center;justify-content:center;height:46px;}
 .mode-card h3{font-size:18px;color:var(--cream);margin-bottom:6px;}
-.mode-card p{font-size:12.5px;color:rgba(250,244,230,.6);line-height:1.5;margin:0;}
+.mode-card p{font-size:12.5px;color:rgba(250,244,230,.8);line-height:1.5;margin:0;}
 .mode-card.online-card{border-color:var(--teal);}
 .mode-card.online-card .ic{color:var(--teal);}
 .game-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:18px;}
@@ -284,14 +284,14 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
 .game-card:hover{border-color:var(--gold-bright);transform:translateY(-5px);box-shadow:0 8px 14px rgba(0,0,0,.2), 0 20px 38px rgba(0,0,0,.4);}
 .game-card .ic{font-size:34px;margin-bottom:10px;}
 .game-card h3{font-size:18px;color:var(--cream);margin-bottom:6px;}
-.game-card p{font-size:12.5px;color:rgba(250,244,230,.6);line-height:1.5;margin:0;}
+.game-card p{font-size:12.5px;color:rgba(250,244,230,.8);line-height:1.5;margin:0;}
 .game-card.disabled{cursor:default;opacity:.55;}
 .game-card.disabled:hover{border-color:rgba(212,175,90,0.35);transform:none;box-shadow:none;}
 .game-card .soon{display:inline-block;margin-top:8px;font-size:11px;color:var(--teal);border:1px solid var(--teal);border-radius:20px;padding:2px 10px;}
 .online-actions-row{display:flex;gap:8px;margin-top:8px;}
 .online-actions-row .btn-primary{margin-top:0;flex:1 1 0;width:auto;padding-inline:6px;white-space:normal;line-height:1.25;}
 @media(max-width:360px){.online-actions-row .btn-primary{font-size:14px;padding:11px 4px;}}
-.note-strip{font-size:12px;color:rgba(250,244,230,.5);border-top:1px dashed rgba(212,175,90,.3);padding-top:14px;margin-top:8px;line-height:1.6;}
+.note-strip{font-size:12px;color:rgba(250,244,230,.8);border-top:1px dashed rgba(212,175,90,.3);padding-top:14px;margin-top:8px;line-height:1.6;}
 
 /* ---------- SETUP ---------- */
 #screen-setup{justify-content:center;padding:24px;}
@@ -334,8 +334,8 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
 #screen-online-setup{justify-content:center;padding:24px;}
 .online-box{background:rgba(0,0,0,.25);border:1px solid rgba(63,154,139,.4);border-radius:16px;padding:28px;max-width:500px;width:92%;animation:cardIn .35s ease;}
 .online-box h2{color:var(--teal);margin-bottom:6px;text-align:center;font-size:24px;}
-.online-box .sub{color:rgba(250,244,230,.55);font-size:13px;text-align:center;margin-bottom:22px;}
-.or-divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:rgba(250,244,230,.4);font-size:13px;}
+.online-box .sub{color:rgba(250,244,230,.8);font-size:13px;text-align:center;margin-bottom:22px;}
+.or-divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:rgba(250,244,230,.8);font-size:13px;}
 .or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:rgba(212,175,90,.2);}
 .join-row{display:flex;gap:8px;flex-wrap:wrap;}
 .join-row input{flex:1 1 140px;min-width:0;padding:10px 12px;border-radius:8px;border:1px solid rgba(212,175,90,.4);background:rgba(255,255,255,.06);color:var(--cream);font-size:16px;font-weight:700;letter-spacing:3px;text-transform:uppercase;}
@@ -348,7 +348,7 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
 .join-row.deep-link-mode{flex-direction:column;}
 .join-row .btn-primary.deep-link-primary{width:100%;padding:13px 16px;font-size:16px;box-shadow:0 6px 18px rgba(212,175,90,.35);}
 #join-row-wrap{margin-top:14px;}
-.firebase-hint{margin-top:18px;padding:12px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid rgba(212,175,90,.2);font-size:12px;color:rgba(250,244,230,.5);line-height:1.7;}
+.firebase-hint{margin-top:18px;padding:12px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid rgba(212,175,90,.2);font-size:12px;color:rgba(250,244,230,.8);line-height:1.7;}
 .firebase-hint a{color:var(--teal);cursor:pointer;text-decoration:underline;}
 .firebase-status{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:16px;padding:8px 12px;border-radius:8px;background:rgba(0,0,0,.25);}
 .firebase-status .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
@@ -367,7 +367,7 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
   animation:codePulse 2.6s ease-in-out infinite;
 }
 .room-code-display:hover{border-color:var(--gold-bright);}
-.room-code-hint{font-size:12px;color:rgba(250,244,230,.4);margin-top:-10px;margin-bottom:16px;}
+.room-code-hint{font-size:12px;color:rgba(250,244,230,.8);margin-top:-10px;margin-bottom:16px;}
 .whatsapp-share-btn{
   display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;
   border-radius:10px;margin-top:2px;margin-bottom:14px;border:none;cursor:pointer;
@@ -380,7 +380,7 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
 .players-list li{padding:8px 12px;border-radius:8px;margin-bottom:6px;font-size:14px;background:rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;}
 .players-list li .seat-dot{width:8px;height:8px;border-radius:50%;background:rgba(250,244,230,.2);flex-shrink:0;}
 .players-list li.joined .seat-dot{background:#5be27a;}
-.waiting-status{font-size:13px;color:rgba(250,244,230,.55);margin-bottom:16px;min-height:20px;}
+.waiting-status{font-size:13px;color:rgba(250,244,230,.8);margin-bottom:16px;min-height:20px;}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(212,175,90,.3);border-top-color:var(--gold-bright);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-inline-end:6px;}
 @keyframes spin{to{transform:rotate(360deg);}}
 
@@ -713,7 +713,7 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
 .gate-bg.show{display:flex;}
 .gate-bg .gs{font-size:44px;letter-spacing:10px;color:var(--gold-bright);animation:glowPulse 2.6s ease-in-out infinite;}
 .gate-bg h2{font-size:26px;color:var(--cream);}
-.gate-bg p{color:rgba(250,244,230,.6);font-size:13px;max-width:320px;}
+.gate-bg p{color:rgba(250,244,230,.8);font-size:13px;max-width:320px;}
 
 /* Nearly opaque (not the old 35%) — this card sits on top of .modal-bg's own 72%-opaque
    backdrop, but the combination still let the bright felt/badges directly behind it show
@@ -729,11 +729,11 @@ button{font-family:'Heebo',sans-serif;cursor:pointer;}
 .rr-scroll-wrap{margin-top:8px;}
 .rr-round-block{background:rgba(255,255,255,.04);border:1px solid rgba(212,175,90,.22);border-radius:10px;padding:10px 12px;margin-bottom:10px;}
 .rr-round-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:var(--gold-bright);font-size:13.5px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(212,175,90,.22);}
-.rr-round-meta{font-size:11.5px;font-weight:400;color:rgba(250,244,230,.6);}
+.rr-round-meta{font-size:11.5px;font-weight:400;color:rgba(250,244,230,.8);}
 .rr-player-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13.5px;}
 .rr-player-row + .rr-player-row{border-top:1px solid rgba(255,255,255,.06);}
 .rr-player-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
-.rr-player-bid{flex:0 0 auto;font-family:'Rubik',sans-serif;font-size:11.5px;color:rgba(250,244,230,.55);}
+.rr-player-bid{flex:0 0 auto;font-family:'Rubik',sans-serif;font-size:11.5px;color:rgba(250,244,230,.8);}
 .rr-made{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--gold-bright);border-radius:50%;width:26px;height:26px;flex:0 0 26px;font-family:'Rubik',sans-serif;font-size:12px;font-weight:700;color:var(--gold-bright);}
 .rr-missed{flex:0 0 auto;min-width:26px;text-align:center;font-family:'Rubik',sans-serif;font-weight:700;color:var(--danger);}
 .rr-voided{opacity:.55;text-decoration:line-through;}
@@ -798,11 +798,36 @@ body.is-online .rematch-tb-room{display:inline;}
 .field select option{background:#173527;color:#faf4e6;}
 .match-winner{font-size:22px;font-weight:800;color:#faf4e6;margin:6px 0 12px;}
 .overall-title{font-size:14px;font-weight:700;color:rgba(250,244,230,.75);margin:6px 0 4px;}
-.overall-hint{color:rgba(250,244,230,.5);font-size:12px;margin-top:10px;}
+.overall-hint{color:rgba(250,244,230,.8);font-size:12px;margin-top:10px;}
 .rr-totals-row.me-winner .rr-totals-score,.rr-totals-row.me-winner .rr-player-name{color:var(--gold-bright);font-weight:800;}
 .match-history{margin:4px 0 8px;text-align:start;}
 .match-history summary{cursor:pointer;color:rgba(250,244,230,.75);font-size:14px;padding:6px 0;}
+
+/* ---------- Phone table (Dec 2026): smaller opponents, nothing overlaps ---------- */
+@media(max-width:760px){
+  .seat.top{top:6px;}
+  .seat.top .fan{height:58px;width:min(70vw,280px);}
+  .seat.top .card.back, .fan.side .card.back{width:36px;height:50px;border-radius:7px;}
+  .fan.side{width:36px;height:126px;}
+  .side-badge{min-width:0;}
+}
+/* The picked card lifts and sits above its neighbours; so does its tap area (see addCardHit). */
+.card.status-selected{translate:0 -14px;}
+/* "Your turn" line right above the hand, during the tricks. */
+.card-confirm-hint{background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border:none;font-size:14.5px;font-weight:800;padding:7px 16px;
+  box-shadow:0 4px 14px rgba(0,0,0,.4),0 0 16px rgba(240,216,150,.45);}
+.card-confirm-hint.picked{background:#0a1410;color:var(--gold-bright);border:1px solid var(--gold-bright);}
+.opt-btn.chosen{background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#1a1204 !important;border-color:#fff7d8;box-shadow:0 0 0 2px #fff7d8;}
+.opt-btn.chosen.redsuit{color:#7a0f14 !important;}
+.suit-choice button{font-size:14px;min-height:44px;}
+.suit-choice button small{font-size:12px;opacity:1;font-weight:600;}
+.bid-badge{color:#8fe0d0;}
+.rr-missed, .rr-void-note{color:#ff9c90;}
+.online-box h2, .waiting-box h2{color:#7fd3c4;}
+.tb-room{color:#8fe0d0;}
 </style>
+<link rel="stylesheet" href="js/ui/common.css">
+<script src="js/ui/common.js"></script>
 </head>
 <body>
 <!-- Splash / loading screen: shown immediately (no flash of unstyled content while fonts/
@@ -810,7 +835,7 @@ body.is-online .rematch-tb-room{display:inline;}
      SplashScreen driver script near the end of this file for the progress-stage logic. -->
 <div id="splash-screen">
   <div class="splash-emblem">
-    <svg viewBox="0 0 200 100" aria-hidden="true"><g transform="rotate(-54.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#8a1f2b" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
+    <svg viewBox="12 52 176 78" aria-hidden="true"><g transform="rotate(-54.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#8a1f2b" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
 <g transform="rotate(-27.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#6e1720" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
 <g transform="rotate(0.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#8a1f2b" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
 <g transform="rotate(27.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#6e1720" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
@@ -819,12 +844,12 @@ body.is-online .rematch-tb-room{display:inline;}
   <h1 class="splash-title">וויסט</h1>
   <div class="splash-sub">משחק הקלפים</div>
   <div class="splash-bar-track"><div class="splash-bar-fill" id="splash-bar-fill"></div></div>
-  <div class="splash-status" id="splash-status">מערבב את החפיסה...</div>
+  <div class="splash-status" id="splash-status">מערבבים את החפיסה...</div>
 </div>
 <div id="app">
 
   <div id="topbar">
-    <div class="brand"><svg viewBox="0 0 200 100" aria-hidden="true" style="width:34px;height:auto;"><g transform="rotate(-54.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#8a1f2b" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
+    <div class="brand"><svg viewBox="12 52 176 78" aria-hidden="true" style="width:34px;height:auto;"><g transform="rotate(-54.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#8a1f2b" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
 <g transform="rotate(-45.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#6e1720" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
 <g transform="rotate(-36.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#8a1f2b" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
 <g transform="rotate(-27.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#6e1720" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
@@ -848,7 +873,7 @@ body.is-online .rematch-tb-room{display:inline;}
   <!-- LOBBY (whist menu) -->
   <div class="screen active" id="screen-lobby">
     <div class="lobby-card">
-      <svg class="hero-svg" viewBox="0 0 200 100" aria-hidden="true" style="width:clamp(120px,30vw,200px);height:auto;margin-bottom:10px;">
+      <svg class="hero-svg" viewBox="12 52 176 78" aria-hidden="true" style="width:clamp(120px,30vw,200px);height:auto;margin-bottom:10px;">
         <g transform="rotate(-54.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#8a1f2b" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
 <g transform="rotate(-45.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#6e1720" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
 <g transform="rotate(-36.00 100 150)"><rect x="90.0" y="58" width="20" height="36" rx="3" fill="#8a1f2b" stroke="#f0d896" stroke-width="0.75"/><circle cx="100" cy="76.0" r="3.2" fill="#f0d896" opacity="0.85"/></g>
@@ -866,7 +891,7 @@ body.is-online .rematch-tb-room{display:inline;}
       <div class="hero-title">וויסט</div>
       <div class="hero-sub">חוזים, שליטים ולקיחות — משחק הקלפים הקלאסי</div>
       <div class="mode-grid">
-        <div class="mode-card" onclick="chooseMode('computer')">
+        <div class="mode-card" role="button" tabindex="0" onclick="chooseMode('computer')">
           <div class="ic">
             <svg viewBox="0 0 90 60" aria-hidden="true" style="width:52px;height:auto;">
               <rect x="4" y="16" width="26" height="36" rx="4" fill="#faf4e6" stroke="#211a10" stroke-width="1.5"/>
@@ -889,9 +914,9 @@ body.is-online .rematch-tb-room{display:inline;}
             </svg>
           </div>
           <h3>מול המחשב</h3>
-          <p>את/ה מול שלושה בוטים. מתחילים מיד.</p>
+          <p>משחק מול שלושה בוטים.</p>
         </div>
-        <div class="mode-card online-card" onclick="chooseMode('online')">
+        <div class="mode-card online-card" role="button" tabindex="0" onclick="chooseMode('online')">
           <div class="ic">
             <svg viewBox="0 0 70 60" aria-hidden="true" style="width:44px;height:auto;">
               <g stroke="#d4af5a" stroke-width="1.4" fill="none" opacity="0.75">
@@ -906,7 +931,7 @@ body.is-online .rematch-tb-room{display:inline;}
             </svg>
           </div>
           <h3>אונליין עם חברים</h3>
-          <p>כל שחקן על המכשיר שלו, בזמן אמת. אפשר להתחיל גם עם פחות מ-4 — המקומות הפנויים יתמלאו בבוטים.</p>
+          <p>כל אחד מהמכשיר שלו, בזמן אמת. אפשר להתחיל גם עם פחות מ-4 — המקומות הפנויים יתמלאו בבוטים.</p>
         </div>
       </div>
       <button class="btn-secondary" onclick="goHub()" style="margin-top:18px;">כל המשחקים</button>
@@ -935,7 +960,7 @@ body.is-online .rematch-tb-room{display:inline;}
         </svg>
         משחק אונליין
       </h2>
-      <p class="sub">כל שחקן על המכשיר שלו — מחוברים בזמן אמת</p>
+      <p class="sub">כל אחד מהמכשיר שלו, מחוברים בזמן אמת</p>
 
       <!-- Technical Firebase connection status is intentionally hidden from players — it's
            internal plumbing, not something a friend joining a game needs to see or think
@@ -948,26 +973,27 @@ body.is-online .rematch-tb-room{display:inline;}
         <button class="tb-btn" style="margin-inline-start:auto;padding:4px 10px;font-size:11px;" onclick="openFirebaseModal()">הגדרות</button>
       </div>
 
-      <div class="field"><label>השם שלך</label><input id="online-name" maxlength="12" placeholder="הכנס שם..." autocomplete="off" name="whist-online-name-nofill" oninput="saveMyName(this.value.trim())"></div>
+      <div class="field"><label for="online-name">השם שלכם</label><input id="online-name" maxlength="12" placeholder="כתבו שם..." autocomplete="off" name="whist-online-name-nofill" oninput="saveMyName(this.value.trim())"></div>
 
       <div class="online-actions-row" id="online-actions-row">
-        <button class="btn-primary" id="create-room-btn" onclick="createRoom()" disabled>צור חדר חדש</button>
-        <button class="btn-primary" id="show-join-btn" onclick="toggleJoinRow()">הצטרף לחדר קיים</button>
+        <button class="btn-primary" id="create-room-btn" onclick="createRoom()">פתיחת חדר חדש</button>
+        <button class="btn-primary" id="show-join-btn" onclick="toggleJoinRow()">הצטרפות לחדר קיים</button>
       </div>
 
       <div class="field" id="join-row-wrap" style="display:none;">
         <div class="join-row">
-          <input id="join-code" placeholder="קוד חדר (6 תווים)" maxlength="6" oninput="this.value=this.value.toUpperCase()">
-          <button class="btn-primary" id="join-room-btn" onclick="joinRoom()">הצטרף</button>
+          <input id="join-code" aria-label="קוד חדר" autocomplete="off" dir="ltr" style="text-align:center;" placeholder="קוד חדר (6 תווים)" maxlength="6" oninput="this.value=this.value.toUpperCase()">
+          <button class="btn-primary" id="join-room-btn" onclick="joinRoom()">הצטרפות</button>
         </div>
       </div>
-      <!-- Shown only via a WhatsApp deep-link (?room=CODE) — see applyRoomDeepLink() — as a
+      <div class="online-msg" id="online-msg" role="status" aria-live="polite"></div>
+    <!-- Shown only via a WhatsApp deep-link (?room=CODE) — see applyRoomDeepLink() — as a
            low-emphasis fallback for "I actually wanted to host, not join" instead of a full
            second prominent button competing with the join action the link was clearly meant
            to trigger. -->
-      <button class="btn-secondary" id="create-room-link" onclick="createRoom()" disabled style="display:none;">רוצה לפתוח חדר חדש במקום?</button>
+      <button class="btn-secondary" id="create-room-link" onclick="createRoom()" style="display:none;">פתיחת חדר חדש במקום</button>
 
-      <button class="btn-secondary" onclick="goLobby()">חזרה ללובי</button>
+      <button class="btn-secondary" onclick="goLobby()">חזרה לבחירת סוג משחק</button>
     </div>
   </div>
 
@@ -975,9 +1001,9 @@ body.is-online .rematch-tb-room{display:inline;}
   <div class="screen" id="screen-waiting">
     <div class="waiting-box">
       <h2>🃏 ממתינים לשחקנים</h2>
-      <p style="color:rgba(250,244,230,.55);font-size:13px;margin:4px 0 0;">שלחו את קוד החדר לחברים:</p>
-      <div class="room-code-display" id="waiting-code" onclick="copyRoomCode()" title="לחץ להעתקה">------</div>
-      <div class="room-code-hint">לחץ להעתקה • כל שחקן מזין את הקוד ומצטרף</div>
+      <p style="color:rgba(250,244,230,.8);font-size:13px;margin:4px 0 0;">שלחו את קוד החדר לחברים:</p>
+      <div class="room-code-display" id="waiting-code" onclick="copyRoomCode()" title="העתקת הקוד" role="button" tabindex="0" dir="ltr">------</div>
+      <div class="room-code-hint">הקישו להעתקה • כל אחד מקליד את הקוד ומצטרף</div>
       <button class="whatsapp-share-btn" onclick="shareRoomWhatsapp()">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.43 1.32 4.94L2.05 22l5.28-1.38a9.87 9.87 0 0 0 4.71 1.2h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm5.85 14.05c-.25.7-1.44 1.35-1.98 1.42-.5.07-1.15.1-1.85-.12-.43-.13-.98-.31-1.68-.61-2.96-1.28-4.89-4.26-5.04-4.46-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.68.51.25.6.85 2.07.93 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.48.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.68-.15.28.1 1.77.84 2.08 .99.3.15.5.23.58.35.08.13.08.75-.17 1.45z"/></svg>
         שיתוף בוואטסאפ
@@ -985,11 +1011,11 @@ body.is-online .rematch-tb-room{display:inline;}
 
       <ul class="players-list" id="waiting-players"></ul>
 
-      <div class="waiting-status" id="waiting-status"><span class="spinner"></span>ממתין לשחקנים...</div>
+      <div class="waiting-status" id="waiting-status"><span class="spinner"></span>מחכים לשחקנים...</div>
 
       <div id="room-matchlen-wrap" style="display:none;margin-top:10px;text-align:start;"></div>
-      <button class="btn-primary" id="start-room-btn" onclick="startOnlineHostGame()" disabled style="display:none;">התחל משחק</button>
-      <button class="btn-secondary" onclick="leaveRoom()">עזוב חדר</button>
+      <button class="btn-primary" id="start-room-btn" onclick="startOnlineHostGame()" disabled style="display:none;">מתחילים לשחק</button>
+      <button class="btn-secondary" onclick="leaveRoom()">יציאה מהחדר</button>
     </div>
   </div>
 
@@ -1005,7 +1031,7 @@ body.is-online .rematch-tb-room{display:inline;}
         <div class="seat bottom" id="seat-0">
           <div class="name-badge" id="badge-0"><span class="turn-dot"></span><span class="nm"></span><div class="badge-stats"><span class="bid-badge" id="bid-0"></span><span class="tricks-badge" id="tricks-0"></span></div></div>
           <div class="fan" id="fan-0"></div>
-          <div class="card-confirm-hint" id="card-confirm-hint">הקש שוב כדי לזרוק</div>
+          <div class="card-confirm-hint" id="card-confirm-hint" role="status"></div>
         </div>
         <div class="side-badge left-badge" id="seat-1">
           <div class="name-badge" id="badge-1"><span class="turn-dot"></span><span class="nm"></span><div class="badge-stats"><span class="bid-badge" id="bid-1"></span><span class="tricks-badge" id="tricks-1"></span></div></div>
@@ -1042,9 +1068,9 @@ body.is-online .rematch-tb-room{display:inline;}
   <div class="modal-bg" id="resume-modal">
     <div class="modal" style="max-width:400px;text-align:center;">
       <h2 style="font-size:20px;">נמצא משחק קודם שלא הסתיים</h2>
-      <p id="resume-modal-sub" style="margin:8px 0 20px;">האם תרצה להמשיך במקום שבו הפסקת?</p>
+      <p id="resume-modal-sub" style="margin:8px 0 20px;">להמשיך מאותו מקום?</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <button class="tb-btn" id="resume-yes-btn" style="background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border:none;font-weight:800;padding:10px 20px;">המשך משחק</button>
+        <button class="tb-btn" id="resume-yes-btn" style="background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border:none;font-weight:800;padding:10px 20px;">ממשיכים לשחק</button>
         <button class="tb-btn close-btn" id="resume-no-btn" style="padding:10px 20px;">משחק חדש</button>
       </div>
     </div>
@@ -1058,8 +1084,8 @@ body.is-online .rematch-tb-room{display:inline;}
       <h2 style="font-size:19px;">🔄 בקשה להתחלת משחק חדש</h2>
       <p id="reset-vote-msg" style="margin:10px 0 20px;"></p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <button class="tb-btn" id="reset-vote-yes" style="background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border:none;font-weight:800;padding:10px 20px;">מאשר/ת</button>
-        <button class="tb-btn close-btn" id="reset-vote-no" style="padding:10px 20px;">מסרב/ת</button>
+        <button class="tb-btn" id="reset-vote-yes" style="background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border:none;font-weight:800;padding:10px 20px;">מסכימים</button>
+        <button class="tb-btn close-btn" id="reset-vote-no" style="padding:10px 20px;">לא עכשיו</button>
       </div>
     </div>
   </div>
@@ -1077,18 +1103,18 @@ body.is-online .rematch-tb-room{display:inline;}
   <div class="modal-bg" id="firebase-modal">
     <div class="modal" style="max-width:520px;">
       <h2>🔧 הגדרות Firebase</h2>
-      <p style="font-size:13px;color:rgba(250,244,230,.6);margin-bottom:14px;">
-        הדבק את אובייקט הקונפיגורציה מ-Firebase Console → Project Settings → Your apps:
+      <p style="font-size:13px;color:rgba(250,244,230,.8);margin-bottom:14px;">
+        הדביקו את אובייקט הקונפיגורציה מ-Firebase Console → Project Settings → Your apps:
       </p>
       <div class="field">
         <label>Firebase Config (JSON)</label>
         <textarea id="fb-config-textarea" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
       </div>
-      <p style="font-size:11px;color:rgba(250,244,230,.4);margin-bottom:14px;">
-        ⚠️ ה-config נשמר בדפדפן זה בלבד (localStorage). אל תשתפ/י אותו ברשת.
+      <p style="font-size:11px;color:rgba(250,244,230,.8);margin-bottom:14px;">
+        ⚠️ ה-config נשמר בדפדפן זה בלבד (localStorage). לא לשתף אותו ברשת.
       </p>
-      <button class="btn-primary" onclick="saveFirebaseConfig()">שמור והתחבר</button>
-      <button class="btn-secondary" onclick="clearFirebaseConfig()" style="margin-top:8px;">נקה הגדרות</button>
+      <button class="btn-primary" onclick="saveFirebaseConfig()">שמירה והתחברות</button>
+      <button class="btn-secondary" onclick="clearFirebaseConfig()" style="margin-top:8px;">ניקוי ההגדרות</button>
       <button class="tb-btn close-btn" onclick="document.getElementById('firebase-modal').classList.remove('show')">ביטול</button>
     </div>
   </div>
@@ -1097,7 +1123,7 @@ body.is-online .rematch-tb-room{display:inline;}
   <div class="gate-bg" id="gate">
     <div class="gs">♠ ♥</div>
     <h2 id="gate-title"></h2>
-    <p>המכשיר עובר אליך. לחצו "המשך" רק כשאתם רואים את המסך לבד.</p>
+    <p>המכשיר עובר אליכם. לחצו "המשך" רק כשאתם רואים את המסך לבד.</p>
     <button class="btn-primary" style="width:220px;" onclick="gateContinue()">המשך</button>
   </div>
 
@@ -1318,7 +1344,7 @@ function seatFor(displayPos){
 function freshState(){
   return {
     mode:'computer',
-    names:['את/ה', BOT_NAMES[0], BOT_NAMES[1], BOT_NAMES[2]],
+    names:['אני', BOT_NAMES[0], BOT_NAMES[1], BOT_NAMES[2]],
     isHuman:[true,false,false,false],
     hands:[[],[],[],[]],
     totals:[0,0,0,0],
@@ -1361,6 +1387,7 @@ function freshState(){
     turnSigTime:Date.now(),
     genId:0,
     resolvingTrick:false,
+    botLevel: UI.botLevel(), // 'easy' | 'normal', against the computer only
   };
 }
 
@@ -1503,6 +1530,7 @@ function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   updateTopbarMode();
+  UI.resetScroll();
 }
 // Top bar mode: the "new game" button shows only while a table is on screen, and says
 // "באותו חדר" only in an online room (see the "Top bar, phone fit" CSS block).
@@ -1525,6 +1553,7 @@ function updateRoomBadge(){
   }
 }
 function goLobby(){
+  if(isOnline && roomRef) roomRef.child('players/'+myOnlineSeat+'/present').set(false).catch(()=>{});
   if(window.HostHandoff) HostHandoff.stop();
   cleanupOnlineListeners();
   isOnline=false; isHost=false; myOnlineSeat=0; roomCode=''; roomRef=null;
@@ -1541,9 +1570,11 @@ function goLobby(){
   // modal's "Back to lobby" button.
   clearSavedGame();
 }
+// The lobby button at the end of a round: ends a solo game and goes to the games lobby.
+function leaveToHub(){ closeRoundEnd(); if(!isOnline) clearSavedGame(); goHub(); }
 function goHub(){
   cleanupOnlineListeners();
-  window.location.href = 'https://sivanmahler-lab.github.io/card-games/';
+  window.location.href = './index.html';
 }
 // "Start a new game" needs mutual consent only when at least 2 real people are actually
 // sharing the table online — restarting a solo vs-computer game, or an online room where every
@@ -1595,7 +1626,7 @@ function proposeNewGame(){
     proposerName: S.names[myOnlineSeat],
     votes,
     ts: Date.now()
-  }).catch(e=>showToast('שגיאה בשליחת הבקשה: '+e.message));
+  }).catch(e=>showToast(UI.netError(e), 4000));
 }
 function listenForResetVote(){
   if(!roomRef) return;
@@ -1652,7 +1683,7 @@ function showResetVoteModal(vote, voteRef){
   const modal = document.getElementById('reset-vote-modal');
   const msgEl = document.getElementById('reset-vote-msg');
   if(!modal || !msgEl) return;
-  msgEl.textContent = `${vote.proposerName} מבקש/ת להתחיל משחק חדש. האם לאשר?`;
+  msgEl.textContent = `${UI.iso(vote.proposerName)} בעד להתחיל משחק חדש. מסכימים?`;
   modal.classList.add('show');
   document.getElementById('reset-vote-yes').onclick = ()=>{
     modal.classList.remove('show');
@@ -1679,8 +1710,9 @@ function showConfirmBox(title, sub, onYes){
   bg.onclick = (e)=>{ if(e.target===bg) bg.remove(); };
 }
 function showToast(msg, duration=1800){
+  document.querySelectorAll('.toast-msg').forEach(x=>x.remove());
   const t=document.createElement('div');
-  t.className='toast-msg';
+  t.className='toast-msg'; t.setAttribute('role','status');
   t.textContent=msg;
   document.body.appendChild(t);
   requestAnimationFrame(()=>t.classList.add('show'));
@@ -1696,9 +1728,7 @@ async function getSavedName(){
 }
 // Synchronous variant for call sites that need the value immediately (e.g. pre-filling an
 // input the instant a screen is shown) rather than awaiting the async wrapper above.
-function getSavedNameSync(){
-  try{ return localStorage.getItem('whist_player_name') || ''; } catch(e){ return ''; }
-}
+function getSavedNameSync(){ return UI.savedName('whist_player_name'); }
 async function saveMyName(name){
   try{ localStorage.setItem('whist_player_name', name); } catch(e){}
 }
@@ -1756,6 +1786,7 @@ function clearSavedGame(){
 // drive" approach below, since a page reload is really just a very long tab-hidden gap.
 function resumeSavedGame(saved){
   S = Object.assign(freshState(), saved.state);
+  if(S.names[0]==='את/ה') S.names[0]='אני'; // saved before the default name changed
   // Keep the page-lifetime dealCounter (see its own declaration comment) from ever falling
   // BEHIND a dealNum restored from a save — otherwise the very next real deal on this fresh
   // page load could hand out a dealNum the fan elements already saw during THIS resumed
@@ -1871,8 +1902,7 @@ function showResumeGamePrompt(){
   if(!bg) return;
   const sub = document.getElementById('resume-modal-sub');
   if(sub){
-    const names = (saved.state.names && saved.state.names[0]) || 'את/ה';
-    sub.textContent = `סיבוב ${saved.state.roundNum||1} באמצע — נשמר לאחרונה ב-${new Date(saved.savedAt).toLocaleString('he-IL')}.`;
+    sub.textContent = `סיבוב ${saved.state.roundNum||1} באמצע. נשמר לאחרונה: ${UI.ltr(new Date(saved.savedAt).toLocaleString('he-IL'))}`;
   }
   bg.classList.add('show');
   document.getElementById('resume-yes-btn').onclick = ()=>{
@@ -1895,8 +1925,7 @@ async function chooseMode(mode){
   S.mode = mode;
   myOnlineSeat = 0;
   isOnline = false;
-  const myName = (await getSavedName()) || 'את/ה';
-  const box = document.getElementById('setup-box');
+    const box = document.getElementById('setup-box');
   if(mode==='computer'){
     box.innerHTML = `
       <h2 style="display:flex;align-items:center;justify-content:center;gap:10px;">
@@ -1919,10 +1948,9 @@ async function chooseMode(mode){
         </svg>
         משחק מול המחשב
       </h2>
-      <div class="field"><label>השם שלך</label><input id="inp-name" value="${myName}" maxlength="12"></div>
-      ${matchLenFieldHTML('inp-matchlen')}
-      <button class="btn-primary" onclick="startComputerGame()">התחל משחק</button>
-      <button class="btn-secondary" onclick="goLobby()">חזרה ללובי</button>`;
+      ${UI.setupFields({name:getSavedNameSync()})}
+      <button class="btn-primary" onclick="startComputerGame()">מתחילים לשחק</button>
+      <button class="btn-secondary" onclick="goLobby()">חזרה לבחירת סוג משחק</button>`;
   }
   // Note: 'friends' (pass-device) and 'mixed' local modes have been superseded by the
   // 'online' mode above — real device-to-device play with auto-filled bot seats covers
@@ -1932,7 +1960,7 @@ async function chooseMode(mode){
 }
 function renderNameFields(totalHumans, myName){
   const wrap = document.getElementById('name-fields');
-  let html = `<div class="field"><label>השם שלך</label><input id="inp-name-0" value="${myName||'את/ה'}" maxlength="12"></div>`;
+  let html = `<div class="field"><label>השם שלכם</label><input id="inp-name-0" value="${myName||'אני'}" maxlength="12"></div>`;
   for(let i=1;i<totalHumans;i++){
     html += `<div class="field"><label>שם שחקן ${i+1}</label><input id="inp-name-${i}" value="חבר ${i+1}" maxlength="12"></div>`;
   }
@@ -1940,17 +1968,18 @@ function renderNameFields(totalHumans, myName){
 }
 function renderMixedNameFields(friendCount, myName){
   const wrap = document.getElementById('name-fields');
-  let html = `<div class="field"><label>השם שלך</label><input id="inp-name-0" value="${myName||'את/ה'}" maxlength="12"></div>`;
+  let html = `<div class="field"><label>השם שלכם</label><input id="inp-name-0" value="${myName||'אני'}" maxlength="12"></div>`;
   for(let i=1;i<=friendCount;i++){
     html += `<div class="field"><label>שם חבר ${i}</label><input id="inp-name-${i}" value="חבר ${i}" maxlength="12"></div>`;
   }
   wrap.innerHTML = html;
 }
 function startComputerGame(){
-  S.names[0] = document.getElementById('inp-name').value.trim() || 'את/ה';
+  const setup = UI.readSetup();
+  S.names[0] = setup.name || 'אני';
   S.isHuman = [true,false,false,false];
-  saveMyName(S.names[0]);
-  readMatchLenChoice('inp-matchlen');
+  S.botLevel = setup.level;
+  if(setup.name) saveMyName(setup.name);
   beginMatch();
 }
 function startFriendsGame(){
@@ -1965,7 +1994,7 @@ function startFriendsGame(){
 }
 function startMixedGame(){
   const friends = parseInt(document.getElementById('inp-count').value);
-  S.names[0] = document.getElementById('inp-name-0').value.trim() || 'את/ה';
+  S.names[0] = document.getElementById('inp-name-0').value.trim() || 'אני';
   S.isHuman[0] = true;
   for(let i=1;i<=friends;i++){
     S.names[i] = document.getElementById('inp-name-'+i).value.trim() || ('חבר '+i);
@@ -2043,9 +2072,9 @@ function renderTable(){
     if(S.phase==='trump-bidding'){
       document.getElementById('bid-'+disp).textContent = S.playerLastBid[actual] || '';
     } else {
-      document.getElementById('bid-'+disp).textContent = (S.bids[actual]!==null && S.bids[actual]!==undefined) ? ('☆ '+S.bids[actual]) : (S.playerLastBid[actual]||'');
+      document.getElementById('bid-'+disp).textContent = (S.bids[actual]!==null && S.bids[actual]!==undefined) ? ('הימור '+S.bids[actual]) : (S.playerLastBid[actual]||'');
     }
-    document.getElementById('tricks-'+disp).textContent = (S.phase==='playing') ? ('לקח/ה: '+S.tricksWon[actual]) : '';
+    document.getElementById('tricks-'+disp).textContent = (S.phase==='playing') ? ('לקיחות: '+S.tricksWon[actual]) : '';
     const fan = document.getElementById('fan-'+disp);
     if(disp===0){
       // Own hand: NEVER wipe+rebuild wholesale (fan.innerHTML=''). A full wipe destroys every
@@ -2065,8 +2094,10 @@ function renderTable(){
       renderBackFan(fan, disp, count);
     }
   }
+  updateTurnBanner();
   renderTrickArea();
   positionSideBadges();
+  [1,3].forEach(d=>{ const n = (S.hands[seatFor(d)]||[]).length; if(n) renderBackFan(document.getElementById('fan-'+d), d, n); }); // re-space to the height just set
   requestAnimationFrame(positionSideBadges);
 
   // Host pushes state after every render so clients stay in sync
@@ -2092,10 +2123,18 @@ function positionSideBadges(){
       // badge's bottom row (the "לקח/ה: N" tricks-won line) on any viewport short enough for the
       // two to compete for vertical space. badgeH + 8 is a fixed, guaranteed 8px gap — never a
       // negative one.
-      const fanH = fanEl.offsetHeight || 220;
+      // The side seat also starts below the top player's cards and ends above the own hand: on a
+      // short screen the side fan gets shorter instead of sliding under its neighbours.
+      const top = document.getElementById('seat-2'), own = document.getElementById('seat-0');
+      const minTop = top.offsetTop + top.offsetHeight + 6;
       const badgeH = badgeWrap.offsetHeight || 30;
+      fanEl.style.height = '';
+      const room = feltH - 6 - own.offsetHeight - minTop - badgeH - 8;
+      const fanH = Math.max(64, Math.min(fanEl.offsetHeight || 220, room));
+      fanEl.style.visibility = room<52 ? 'hidden' : ''; // no room at all: the name badge is enough
+      if(fanH < fanEl.offsetHeight) fanEl.style.height = fanH + 'px';
       const totalH = fanH + badgeH + 8;
-      const startTop = Math.max(4, (feltH - totalH) / 2);
+      const startTop = Math.max(minTop, Math.min((feltH - totalH) / 2, feltH - 6 - own.offsetHeight - totalH));
       badgeWrap.style.top = startTop + 'px';
       fanEl.style.top = (startTop + badgeH + 8) + 'px';
     });
@@ -2345,58 +2384,7 @@ function renderOwnFan(fan, actual){
     el.style.pointerEvents = 'none';
     el.style.boxShadow = isSelected ? '0 0 0 3px var(--gold-bright), 0 10px 18px rgba(0,0,0,.5)' : '';
 
-    if(cls==='legal'){
-      // Hit-box derived from the card's OWN actual rendered getBoundingClientRect(), not
-      // hand-computed rotation trig. An earlier version tried to compute the rotated bounding
-      // box analytically (cardW*cos+cardH*sin, centered on x+cardW/2) — that formula is correct
-      // for rotation about the shape's own geometric center, but this fan rotates every card
-      // around transform-origin:'50% 120%' (a point BELOW the card, not its center), which shifts
-      // the rotated shape's actual on-screen center measurably away from the naive x+cardW/2 —
-      // enough that the analytic hit-box ended up misaligned with the real card and missed it
-      // entirely in testing. Reading the real post-transform rect directly sidesteps the need to
-      // reason about transform-origin math at all and is guaranteed to match whatever the browser
-      // actually painted, including any future change to rotation/origin/scale.
-      const cardRect = el.getBoundingClientRect();
-      const fanRect = fan.getBoundingClientRect();
-      const hit = document.createElement('div');
-      hit.style.position='absolute';
-      hit.style.left = (cardRect.left - fanRect.left)+'px'; // no Math.max(0,...) clamp: the fan container has no overflow:hidden, and clamping here silently discarded the portion of the leftmost (negative-angle) rotated card that extends left of the fan's nominal x=0 boundary -- exactly the same missed-tap bug as the unrotated-hitbox one, just on the opposite edge.
-      hit.style.top = '0px';
-      hit.style.width = cardRect.width+'px';
-      hit.style.height = containerH+'px';
-      hit.style.zIndex = 300+slot;
-      hit.style.cursor='pointer';
-      hit.style.background='transparent';
-      hit.onclick = ()=>{
-        // Re-check live at click time, not just at the moment this overlay was built — a tap
-        // can land here from a stale render (e.g. right after a bot wins a trick, in the gap
-        // before the next renderTable() tears this fan down and rebuilds it with fresh
-        // isPlayable/legal state). playCard() itself is the real, unbypassable guard against
-        // this; this check just avoids even flashing a "selected" highlight on a card the
-        // player can no longer act on.
-        const myActualNow = seatFor(0);
-        if(S.phase!=='playing' || currentTrickPlayer()!==myActualNow || !S.isHuman[myActualNow]){
-          selectedCard = null;
-          return;
-        }
-        if(selectedCard && selectedCard.suit===c.suit && selectedCard.rank===c.rank){
-          // second tap on the same card — actually play it
-          selectedCard = null;
-          playHumanCard(c);
-        } else {
-          // first tap (or tapping a different card) — just select, don't play yet
-          selectedCard = {suit:c.suit, rank:c.rank};
-          renderTable();
-        }
-      };
-      // Both handlers must keep the SAME translate(x,y) prefix used above — el's left/top are
-      // fixed at 0,0 now (see the creation comment above), so dropping the translate() here
-      // would snap the card to the fan's top-left corner on hover instead of just lifting it
-      // in place.
-      hit.addEventListener('mouseenter', ()=>{ if(!isSelected){ el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${angle.toFixed(1)}deg) translateY(-12px) scale(1.05)`; el.style.zIndex = 200; } });
-      hit.addEventListener('mouseleave', ()=>{ if(!isSelected){ el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${angle.toFixed(1)}deg)`; el.style.zIndex = slot; } });
-      fan.appendChild(hit);
-    }
+    if(cls) addCardHit(fan, el, c, slot, cls, isSelected, true);
   });
 
   // Remove elements for cards that are no longer in hand (i.e. the one just played) — this
@@ -2408,9 +2396,64 @@ function renderOwnFan(fan, actual){
   // Clear a stale selection (card no longer in hand, or no longer legal — e.g. the led
   // suit changed) so we don't leave the hint pill stuck on with nothing actually selected.
   if(selectedCard && !selectionStillValid) selectedCard = null;
-  const hint = document.getElementById('card-confirm-hint');
-  if(hint) hint.classList.toggle('show', selectionStillValid);
 }
+// The tap area of one card in the player's hand. A legal card: first tap picks it, second tap
+// plays it. A dimmed card: the tap explains why it can't be played now. The picked card's tap area
+// sits above every neighbour, so a tap anywhere on it (its middle
+// included) plays it instead of picking the next card in the fan.
+function addCardHit(fan, el, c, slot, cls, isSelected, canMove){
+  const hit = document.createElement('div');
+  hit.className = 'card-hit';
+  hit.style.cssText = 'position:absolute;background:transparent;cursor:'+(cls==='legal'?'pointer':'default');
+  // Same box and same rotation as the card itself, so what you see is exactly what you tap.
+  hit.style.left = '0px'; hit.style.top = '0px';
+  hit.style.width = el.offsetWidth+'px'; hit.style.height = el.offsetHeight+'px';
+  hit.style.transformOrigin = el.style.transformOrigin;
+  hit.style.transform = el.style.transform;
+  if(isSelected && !canMove) hit.style.translate = '0 -14px'; // same lift as .status-selected
+  hit.style.zIndex = isSelected ? 600 : 300+slot;
+  hit.onclick = ()=>{
+    // Checked again at tap time: the tap may land on a layer built before the turn moved on.
+    const me = seatFor(0);
+    if(S.phase!=='playing' || currentTrickPlayer()!==me || !S.isHuman[me]){ selectedCard = null; return; }
+    if(cls!=='legal'){ showToast(whyIllegal(c), 2600); return; }
+    if(selectedCard && selectedCard.suit===c.suit && selectedCard.rank===c.rank){
+      selectedCard = null;
+      playHumanCard(c);
+    } else {
+      selectedCard = {suit:c.suit, rank:c.rank};
+      renderTable();
+    }
+  };
+  if(cls==='legal' && !isSelected){
+    hit.addEventListener('mouseenter', ()=>el.classList.add('status-hover'));
+    hit.addEventListener('mouseleave', ()=>el.classList.remove('status-hover'));
+  }
+  fan.appendChild(hit);
+}
+function whyIllegal(c){
+  if(S.currentTrick.length===0) return 'אי אפשר להוביל שליט ('+SUITS[S.trumpSuit].sym+') לפני שהוא נשבר';
+  const led = SUITS[S.currentTrick[0].card.suit];
+  return 'חייבים לשחק '+led.name+' '+led.sym+' כל עוד יש לכם';
+}
+// The line above the hand while tricks are played: whose move it is, and what the next tap does.
+function updateTurnBanner(){
+  const el = document.getElementById('card-confirm-hint');
+  if(!el) return;
+  const me = seatFor(0);
+  const mine = S.phase==='playing' && S.currentTrick.length<4 && currentTrickPlayer()===me && S.isHuman[me] && (S.hands[me]||[]).length>0;
+  el.classList.toggle('show', mine);
+  el.classList.toggle('picked', mine && !!selectedCard);
+  el.textContent = selectedCard ? 'הקישו שוב על הקלף כדי לזרוק' : '🎯 התור שלכם! בחרו קלף';
+}
+// Tapping the hand when it isn't your turn says whose turn it is.
+document.getElementById('felt').addEventListener('click', e=>{
+  if(!S || S.phase!=='playing') return;
+  const p = S.currentTrick.length<4 ? currentTrickPlayer() : -1;
+  if(p===seatFor(0) || p<0) return;
+  const r = document.getElementById('fan-0').getBoundingClientRect();
+  if(e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top-10 && e.clientY<=r.bottom) showToast('עוד רגע, עכשיו התור של '+UI.iso(S.names[p]));
+});
 // "Status only" pass: the hand's own cards/order haven't changed since the last full layout
 // (see renderOwnFan()'s layoutUnchanged check), so every card's existing DOM node, x/y/angle and
 // transform are left completely untouched here — only className (.legal/.illegal/.selected) is
@@ -2426,8 +2469,6 @@ function renderOwnFanStatusOnly(fan, actual, hand, legal, isPlayable){
   Array.from(fan.children).forEach(el=>{
     if(!el.dataset || !el.dataset.cardKey) fan.removeChild(el);
   });
-
-  const containerH = fan.clientHeight || 100;
 
   let selectionStillValid = false;
   hand.forEach((c,i)=>{
@@ -2446,51 +2487,10 @@ function renderOwnFanStatusOnly(fan, actual, hand, legal, isPlayable){
     el.className = `card ${suitClass(c.suit)} ${cls}${isSelected ? ' status-selected' : ''}`;
     // el.style.left/top/transform are NEVER written here — only className changes.
 
-    if(cls==='legal'){
-      const slot = i;
-      // Hit-box read straight from the card's OWN current getBoundingClientRect() — this path
-      // never touches el.style.transform (see the comment above), so whatever rect the card
-      // already has from the last full layout pass IS its real on-screen position/rotation right
-      // now; no need to recompute x/angle/rotation math at all, and no risk of it drifting out of
-      // sync with what renderOwnFan()'s own hit-box logic would produce for the same card (see
-      // its own comment on why an analytic rotated-bounding-box formula isn't trustworthy here).
-      const cardRect = el.getBoundingClientRect();
-      const fanRect = fan.getBoundingClientRect();
-      const hit = document.createElement('div');
-      hit.style.position='absolute';
-      hit.style.left = (cardRect.left - fanRect.left)+'px'; // no Math.max(0,...) clamp: the fan container has no overflow:hidden, and clamping here silently discarded the portion of the leftmost (negative-angle) rotated card that extends left of the fan's nominal x=0 boundary -- exactly the same missed-tap bug as the unrotated-hitbox one, just on the opposite edge.
-      hit.style.top = '0px';
-      hit.style.width = cardRect.width+'px';
-      hit.style.height = containerH+'px';
-      hit.style.zIndex = 300+slot;
-      hit.style.cursor='pointer';
-      hit.style.background='transparent';
-      hit.onclick = ()=>{
-        const myActualNow = seatFor(0);
-        if(S.phase!=='playing' || currentTrickPlayer()!==myActualNow || !S.isHuman[myActualNow]){
-          selectedCard = null;
-          return;
-        }
-        if(selectedCard && selectedCard.suit===c.suit && selectedCard.rank===c.rank){
-          selectedCard = null;
-          playHumanCard(c);
-        } else {
-          selectedCard = {suit:c.suit, rank:c.rank};
-          renderTable();
-        }
-      };
-      // Hover feedback here is box-shadow/z-index only via a class (.status-hover) — never
-      // transform — for the same reason selection uses .status-selected instead of the shared
-      // .card.selected class: this path must never move a card off its last full-layout position.
-      hit.addEventListener('mouseenter', ()=>{ if(!isSelected) el.classList.add('status-hover'); });
-      hit.addEventListener('mouseleave', ()=>{ if(!isSelected) el.classList.remove('status-hover'); });
-      fan.appendChild(hit);
-    }
+    if(cls) addCardHit(fan, el, c, i, cls, isSelected, false);
   });
 
   if(selectedCard && !selectionStillValid) selectedCard = null;
-  const hint = document.getElementById('card-confirm-hint');
-  if(hint) hint.classList.toggle('show', selectionStillValid);
 }
 function renderBackFan(fan, disp, n){
   // This used to be called after an unconditional fan.innerHTML='' on every renderTable() pass
@@ -2759,7 +2759,7 @@ function advanceTrumpBidding(){
     }
     if(isOnline && isHost && p!==myOnlineSeat){
       // Remote human's turn — push state and wait for their action
-      showToast(`⏳ מחכה ל-${S.names[p]}...`, 3000);
+      showToast(`⏳ מחכים: ${UI.iso(S.names[p])}`, 3000);
       waitForRemoteAction(p);
       return;
     }
@@ -2784,16 +2784,16 @@ function showTrumpBidUI(p){
   let suitBtns='';
   for(let s=0;s<4;s++){
     const min = minCountForSuit(s);
-    suitBtns += `<button class="opt-btn" style="color:${SUITS[s].color==='red'?'#e77a6d':'#faf4e6'}" onclick="selectBidSuit(${s})" id="sbtn-${s}">${SUITS[s].sym} ${SUITS[s].name}<small>מינ' ${min}</small></button>`;
+    suitBtns += `<button class="opt-btn${SUITS[s].color==='red'?' redsuit':''}" style="color:${SUITS[s].color==='red'?'#ff9c90':'#faf4e6'}" onclick="selectBidSuit(${s})" id="sbtn-${s}">${SUITS[s].sym} ${SUITS[s].name}<small>מינ' ${min}</small></button>`;
   }
   cp.innerHTML = `
-    <h4>${S.names[p]} — הכרזת שליט ${S.trumpBid? '(נוכחי: '+S.trumpBid.count+' '+SUITS[S.trumpBid.suit].sym+' ע"י '+S.names[S.trumpBid.player]+')':''}</h4>
+    <h4>הכרזת שליט ${S.trumpBid? '(ההצעה הגבוהה: '+UI.ltr(S.trumpBid.count+' '+SUITS[S.trumpBid.suit].sym)+' של '+UI.esc(UI.iso(S.names[S.trumpBid.player]))+')':''}</h4>
     <div class="suit-choice">${suitBtns}</div>
     <div class="count-row" id="count-row" style="display:none;">
-      <span>מספר לקיחות:</span><input type="number" id="bid-count-inp" />
-      <button class="opt-btn" onclick="confirmTrumpBid(${p})">הצע</button>
+      <span>מספר לקיחות:</span><input type="number" id="bid-count-inp" inputmode="numeric" aria-label="מספר לקיחות" />
+      <button class="opt-btn" onclick="confirmTrumpBid(${p})">הצעה</button>
     </div>
-    <div class="opt-row"><button class="opt-btn pass" onclick="humanTrumpPass(${p})">PASS</button></div>
+    <div class="opt-row"><button class="opt-btn pass" onclick="humanTrumpPass(${p})">פס (PASS)</button></div>
   `;
 }
 function selectBidSuit(s){
@@ -2804,10 +2804,10 @@ function selectBidSuit(s){
   inp.min = minCountForSuit(s); inp.max=13; inp.value=minCountForSuit(s);
 }
 function confirmTrumpBid(p){
-  if(chosenBidSuit===null){ showToast('בחר/י צורה קודם'); return; }
+  if(chosenBidSuit===null){ showToast('בחרו קודם צורה'); return; }
   const count = parseInt(document.getElementById('bid-count-inp').value);
   const min = minCountForSuit(chosenBidSuit);
-  if(isNaN(count) || count<min || count>13){ showToast('מספר לא חוקי — נדרש לפחות '+min); return; }
+  if(isNaN(count) || count<min || count>13){ showToast('צריך מספר בין '+UI.ltr(min+'–13')); return; }
 
   if(isOnline && !isHost){
     submitRemoteAction('trump-bid', {count, suit:chosenBidSuit});
@@ -2936,7 +2936,7 @@ function advanceTrickBidding(){
       return;
     }
     if(isOnline && isHost && p!==myOnlineSeat){
-      showToast(`⏳ מחכה ל-${S.names[p]}...`, 3000);
+      showToast(`⏳ מחכים: ${UI.iso(S.names[p])}`, 3000);
       waitForRemoteAction(p);
       return;
     }
@@ -2953,7 +2953,7 @@ function showDeclareSummary(cb){
   const box = document.createElement('div');
   box.className='declare-summary';
   box.innerHTML = `<div class="ds-title">${S.roundType==='UP'?'UP ⬆ — מחסור בלקיחות':'UNDER ⬇ — עודף לקיחות'}</div>
-    <div class="ds-rows">${[0,1,2,3].map(p=>`<div>${S.names[p]}: <b style="color:var(--gold-bright)">${S.bids[p]}</b></div>`).join('')}</div>`;
+    <div class="ds-rows">${[0,1,2,3].map(p=>`<div>${UI.esc(UI.iso(S.names[p]))}: <b style="color:var(--gold-bright)">${S.bids[p]}</b></div>`).join('')}</div>`;
   felt.appendChild(box);
   setTimeout(()=>{ box.remove(); cb(); }, 1900);
 }
@@ -2975,7 +2975,7 @@ function showDeclareUI(p){
     btns += `<button class="opt-btn" ${disabled?'disabled':''} onclick="confirmDeclare(${p},${v})">${v}</button>`;
   }
   cp.innerHTML = `
-    <h4>${S.names[p]} — כמה לקיחות תיקח/י? (שליט: ${SUITS[S.trumpSuit].sym} ${SUITS[S.trumpSuit].name})${isTrumpWinner?' — מינימום '+minVal:''}${forbid!==null?' — אסור לבחור '+forbid:''}</h4>
+    <h4>כמה לקיחות תיקחו? (שליט: ${SUITS[S.trumpSuit].sym} ${SUITS[S.trumpSuit].name})${isTrumpWinner?' — מינימום '+minVal:''}${forbid!==null?' — אסור לבחור '+forbid:''}</h4>
     <div class="opt-row">${btns}</div>
   `;
 }
@@ -3142,7 +3142,7 @@ function advancePlaying(){
       return;
     }
     if(isOnline && isHost && p!==myOnlineSeat){
-      showToast(`⏳ מחכה ל-${S.names[p]}...`, 3000);
+      showToast(`⏳ מחכים: ${UI.iso(S.names[p])}`, 3000);
       waitForRemoteAction(p);
       return;
     }
@@ -3235,6 +3235,8 @@ function botPlay(p){
   if(!S.hands[p] || S.hands[p].length===0) return;
   const legal = legalCardsFor(p);
   if(legal.length===0) return;
+  // Easy level: about one card in three is played without thinking.
+  if(S.botLevel==='easy' && !isOnline && Math.random()<0.35){ playCard(p, legal[Math.floor(Math.random()*legal.length)]); return; }
   if(!S.playerVoids) S.playerVoids=[[false,false,false,false],[false,false,false,false],[false,false,false,false],[false,false,false,false]];
 
   // ---- Shared void/trump-counting helpers (used by both the opening-lead and follow-suit
@@ -3490,7 +3492,7 @@ function resolveTrick(){
     const area = document.getElementById('trick-area');
     const ann = document.createElement('div');
     ann.className='trick-winner-ann';
-    ann.textContent = '🏆 '+S.names[winnerPlayer]+' לוקח/ת';
+    ann.textContent = winnerPlayer===myOnlineSeat ? '🏆 הלקיחה שלכם' : '🏆 הלקיחה של '+UI.iso(S.names[winnerPlayer]);
     if(area) area.appendChild(ann);
     // Dramatic-moment reaction #2: a surprise win — this bot already had at least as many
     // tricks as it bid (S.tricksWon[winnerPlayer] not yet incremented for THIS trick at this
@@ -3586,7 +3588,7 @@ function finishRound(){
   // Feed this round's bid-vs-actual outcome back into each bot's persisted learning record
   // (see recordBotBidOutcome/botAggressiveness above) so their bidding keeps calibrating
   // toward their own actual accuracy, game after game, on this browser.
-  for(const r of results){ if(!S.isHuman[r.p]) recordBotBidOutcome(S.names[r.p], r.bid, r.won); }
+  if(S.botLevel!=='easy' || isOnline) for(const r of results){ if(!S.isHuman[r.p]) recordBotBidOutcome(S.names[r.p], r.bid, r.won); }
   { const vd = results.every(x=>!x.made); for(const r of results){ if(S.isHuman[r.p]) recordHumanRound(r, S.roundType, vd); } }
   // Dramatic-moment reaction #3: a BAD miss — off by 2 or more tricks in either direction, not
   // just any missed contract (missing by exactly 1 is common and not dramatic enough to react
@@ -3646,17 +3648,15 @@ function whistScoreHTML(results){
   // show up"). A vertical stack of full-width player cards has no horizontal-scroll axis at
   // all, so that failure mode is structurally impossible here, and every player's full name is
   // always fully visible rather than truncated/overlapping in a cramped column.
-  const scoreCellHTML = (r)=> r.made
-    ? `<span class="rr-made">${r.pts>0?'+':''}${r.pts}</span>`
-    : `<span class="rr-missed">${r.pts>0?'+':''}${r.pts}</span>`;
+  const scoreCellHTML = (r)=> `<span class="${r.made?'rr-made':'rr-missed'}" dir="ltr">${r.pts>0?'+':''}${r.pts}</span>`;
   const roundsHtml = history.map(h=>{
     const typeLabel = h.roundType==='UP' ? 'UP ⬆' : (h.roundType==='UNDER' ? 'UNDER ⬇' : '');
     const trumpInfo = h.trumpSuit!=null && SUITS[h.trumpSuit] ? SUITS[h.trumpSuit].sym : '';
-    const voidNote = h.voided ? `<div class="rr-void-note">כולם הפסידו — הסיבוב בוטל</div>` : '';
+    const voidNote = h.voided ? `<div class="rr-void-note">כולם פספסו את ההימור, הסיבוב בוטל</div>` : '';
     const playerRows = h.names.map((name,i)=>{
       const r = h.results[i];
       return `<div class="rr-player-row${h.voided?' rr-voided':''}">
-        <span class="rr-player-name">${name}</span>
+        <span class="rr-player-name">${UI.esc(name)}</span>
         <span class="rr-player-bid">הימור: ${r.bid}</span>
         ${scoreCellHTML(r)}
       </div>`;
@@ -3671,8 +3671,8 @@ function whistScoreHTML(results){
     </div>`;
   }).join('');
   const totalsRows = S.names.map((name,i)=>`<div class="rr-player-row rr-totals-row">
-    <span class="rr-player-name">${name}</span>
-    <span class="rr-totals-score">${S.totals[i]}</span>
+    <span class="rr-player-name">${UI.esc(name)}</span>
+    <span class="rr-totals-score" dir="ltr">${S.totals[i]}</span>
   </div>`).join('');
   return `<div class="rr-scroll-wrap" id="re-scroll-wrap">
       ${roundsHtml}
@@ -3689,9 +3689,9 @@ function showRoundEndModal(results){
     <h3 style="color:var(--gold-bright);margin-bottom:10px;">סיום סיבוב ${S.roundNum}</h3>
     ${whistScoreHTML(results)}
     ${isHostOrLocal
-      ? `<button class="btn-primary" onclick="closeRoundEnd(); nextRound();">סיבוב הבא</button>
-         <button class="btn-secondary" onclick="closeRoundEnd(); goLobby();">חזרה ללובי</button>`
-      : `<p style="color:rgba(250,244,230,.5);font-size:13px;margin-top:12px;">ממתין לבעל החדר להתחיל סיבוב הבא...</p>`
+      ? `<div class="sticky-actions" style="display:flex;gap:8px;"><button class="btn-primary" onclick="closeRoundEnd(); nextRound();">הסיבוב הבא</button>
+         <button class="btn-secondary" onclick="leaveToHub()">חזרה ללובי</button></div>`
+      : `<p style="color:rgba(250,244,230,.8);font-size:13px;margin-top:12px;">מחכים שהמארחים יתחילו את הסיבוב הבא...</p>`
     }
   `;
   document.getElementById('round-end-modal').classList.add('show');
@@ -3732,8 +3732,8 @@ function overallStandingsHTML(title){
   const best = Math.max(...tot);
   const rows = S.names.map((n,i)=>({n,t:tot[i]})).sort((a,b)=>b.t-a.t)
     .map((r,k)=>`<div class="rr-player-row rr-totals-row${r.t===best?' me-winner':''}">
-        <span class="rr-player-name">${r.t===best?'👑 ':(k+1)+'. '}${r.n}</span>
-        <span class="rr-totals-score">${r.t}</span></div>`).join('');
+        <span class="rr-player-name">${r.t===best?'👑 ':(k+1)+'. '}${UI.esc(UI.iso(r.n))}</span>
+        <span class="rr-totals-score" dir="ltr">${r.t}</span></div>`).join('');
   return `<div class="overall-title">${title}</div><div class="rr-round-block rr-totals-block" style="margin-bottom:10px;">${rows}</div>`;
 }
 function startAnotherMatch(){
@@ -3747,12 +3747,12 @@ function showMatchEndModal(results, isHostOrLocal){
   const winners = S.names.filter((n,i)=>S.totals[i]===best);
   const iWon = isOnline ? S.totals[myOnlineSeat]===best : (S.isHuman[0] && S.totals[0]===best);
   const headline = winners.length>1
-    ? `תיקו בין ${winners.join(' ו')}`
-    : `${winners[0]} ${iWon ? 'ניצחת! 🎉' : 'ניצח/ה'}`;
+    ? `תיקו: ${winners.map(n=>UI.esc(UI.iso(n))).join(', ')}`
+    : (iWon ? 'ניצחתם! 🎉' : `הניצחון של ${UI.esc(UI.iso(winners[0]))}`);
   const ranking = S.names.map((n,i)=>({n,t:S.totals[i]})).sort((a,b)=>b.t-a.t)
     .map((r,k)=>`<div class="rr-player-row rr-totals-row${r.t===best?' me-winner':''}">
-        <span class="rr-player-name">${k===0||r.t===best?'🏆 ':(k+1)+'. '}${r.n}</span>
-        <span class="rr-totals-score">${r.t}</span></div>`).join('');
+        <span class="rr-player-name">${k===0||r.t===best?'🏆 ':(k+1)+'. '}${UI.esc(UI.iso(r.n))}</span>
+        <span class="rr-totals-score" dir="ltr">${r.t}</span></div>`).join('');
   document.getElementById('round-end-content').innerHTML = `
     <h3 style="color:var(--gold-bright);margin-bottom:4px;">המשחק נגמר אחרי ${S.roundNum} סיבובים</h3>
     <div class="match-winner">${headline}</div>
@@ -3760,7 +3760,7 @@ function showMatchEndModal(results, isHostOrLocal){
     ${S.carry && S.carry.games ? overallStandingsHTML(`ניקוד מצטבר, ${S.carry.games+1} משחקים`) : ''}
     <details class="match-history"><summary>כל הסיבובים</summary>${whistScoreHTML(results)}</details>
     <button class="btn-primary" onclick="startAnotherMatch()">עוד משחק${isOnline?' באותו חדר':''}</button>
-    <button class="btn-secondary" onclick="closeRoundEnd(); goLobby();">חזרה ללובי</button>
+    <button class="btn-secondary" onclick="leaveToHub()">חזרה ללובי</button>
     ${S.carry && S.carry.games ? '' : '<p class="overall-hint">במשחק הבא יופיע גם ניקוד מצטבר משני המשחקים</p>'}
   `;
   document.getElementById('round-end-modal').classList.add('show');
@@ -3817,7 +3817,9 @@ function gateContinue(){
 }
 
 /* ============================= INSTRUCTIONS ============================= */
-function openInstructions(){
+let _afterInstructions = null;
+function openInstructions(then){
+  _afterInstructions = then || null;
   document.getElementById('instr-body').innerHTML = `
     <h4>מטרת המשחק</h4>
     <p>4 שחקנים, 13 קלפים לכל אחד. המטרה: לחזות בדיוק כמה לקיחות תבצעו, ולקבל נקודות בהתאם.</p>
@@ -3833,14 +3835,18 @@ function openInstructions(){
       <li>אסור לפתוח עם שליט עד שהשליט "נשבר".</li>
     </ul>
     <h4>שלב 4 — ניקוד</h4>
-    <p>עמד בהימור: (הימור²) + 10. הימור 0: 20+ ב-UP, 50+ ב-UNDER.</p>
-    <p>לא עמד: מינוס 10 לכל לקיחת הפרש. הימור 0 שנכשל: 20- ב-UP, 50- ב-UNDER.</p>
+    <p>הימור מדויק: ההימור בריבוע ועוד 10. הימור 0 שהצליח: <bdi dir="ltr">+20</bdi> בסיבוב UP, <bdi dir="ltr">+50</bdi> בסיבוב UNDER.</p>
+    <p>הימור שלא דייק: <bdi dir="ltr">-10</bdi> לכל לקיחה של הפרש. הימור 0 שנכשל: <bdi dir="ltr">-20</bdi> בסיבוב UP, <bdi dir="ltr">-50</bdi> בסיבוב UNDER.</p>
     <h4>🌐 מצב אונליין</h4>
-    <p>כל שחקן על המכשיר שלו. בעל החדר יוצר חדר, שולח קוד לחברים, והם מצטרפים. הקלפים מוצגים רק לשחקן הרלוונטי.</p>
+    <p>כל אחד מהמכשיר שלו. פותחים חדר, שולחים את הקוד לחברים, והם מצטרפים. על המסך מופיעים רק הקלפים שלכם.</p>
   `;
   document.getElementById('instr-modal').classList.add('show');
 }
-function closeInstructions(){ document.getElementById('instr-modal').classList.remove('show'); }
+function closeInstructions(){
+  document.getElementById('instr-modal').classList.remove('show');
+  const then = _afterInstructions; _afterInstructions = null;
+  if(then) then();
+}
 
 /* ============================= FIREBASE ONLINE MODE ============================= */
 
@@ -3879,7 +3885,7 @@ function saveFirebaseConfig(){
     localStorage.setItem('whist_firebase_config', JSON.stringify(cfg));
     document.getElementById('firebase-modal').classList.remove('show');
     initFirebaseAndUpdateStatus();
-  } catch(e){ showToast('JSON לא תקין — בדוק את הקונפיג'); }
+  } catch(e){ showToast('JSON לא תקין — בדקו את הקונפיג'); }
 }
 
 function clearFirebaseConfig(){
@@ -3894,13 +3900,6 @@ function clearFirebaseConfig(){
 async function initFirebaseAndUpdateStatus(){
   const ok = await tryInitFirebase();
   updateFirebaseStatus(ok);
-  const btn = document.getElementById('create-room-btn');
-  if(btn) btn.disabled = !ok;
-  // Mirrors create-room-btn's enabled state onto the demoted "create room instead" link shown
-  // during a deep-link join (see applyRoomDeepLink()) — kept in sync here rather than only at
-  // the moment the deep-link handler runs, since Firebase can finish connecting afterwards.
-  const createLink = document.getElementById('create-room-link');
-  if(createLink) createLink.disabled = !ok;
 }
 
 async function tryInitFirebase(){
@@ -3948,7 +3947,8 @@ async function initOnlineSetup(){
   if(joinWrap) joinWrap.style.display = 'none';
   const joinCodeInput = document.getElementById('join-code');
   if(joinCodeInput) joinCodeInput.value = '';
-  await initFirebaseAndUpdateStatus();
+  UI.onlineMsg('');
+  if(!fbDb) await initFirebaseAndUpdateStatus();
 }
 
 function toggleJoinRow(){
@@ -4031,8 +4031,8 @@ function findRejoinSeat(code, players, myName){
 async function rejoinSeat(code, seat, myName, data){
   const ref = fbDb.ref('rooms/'+code);
   roomCode = code; myOnlineSeat = seat; isHost = (seat===HostHandoff.readHostSeat(data.meta)); isOnline = true; roomRef = ref;
-  await ref.child('players/'+seat+'/present').set(true);
-  await ref.child('meta/lastActive').set(Date.now());
+  await UI.net(ref.child('players/'+seat+'/present').set(true));
+  await UI.net(ref.child('meta/lastActive').set(Date.now()));
   ref.child('players/'+seat+'/present').onDisconnect().set(false);
   if(isHost) ref.child('meta/lastActive').onDisconnect().set(Date.now());
   saveOnlineSession(myName);
@@ -4042,7 +4042,7 @@ async function rejoinSeat(code, seat, myName, data){
   if(data.meta.status==='waiting' || !gs || !gs.phase || gs.phase==='idle'){ showWaitingScreen(myName); return; }
   if(isHost) resumeOnlineHostGame(gs, data.players||{});
   else startOnlineClientGame(gs, data.players||{});
-  showToast('חזרת למשחק 👋', 1800);
+  showToast('חזרתם למשחק 👋', 1800);
 }
 function showOnlineRejoinModal(sess, onYes, onNo){
   let bg = document.getElementById('online-rejoin-modal');
@@ -4050,7 +4050,7 @@ function showOnlineRejoinModal(sess, onYes, onNo){
     bg = document.createElement('div');
     bg.className = 'modal-bg'; bg.id = 'online-rejoin-modal';
     bg.innerHTML = '<div class="modal" style="max-width:400px;text-align:center;">'
-      + '<h2 style="font-size:20px;">יש לך משחק אונליין באמצע</h2>'
+      + '<h2 style="font-size:20px;">יש לכם משחק אונליין פתוח</h2>'
       + '<p id="online-rejoin-sub" style="margin:8px 0 20px;line-height:1.6;"></p>'
       + '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
       + '<button type="button" id="online-rejoin-yes" style="font-family:inherit;cursor:pointer;border-radius:10px;padding:10px 20px;font-weight:800;font-size:15px;border:none;color:#241a05;background:linear-gradient(160deg,#f0d896,#d4af5a);">חזרה למשחק</button>'
@@ -4058,7 +4058,7 @@ function showOnlineRejoinModal(sess, onYes, onNo){
       + '</div></div>';
     document.body.appendChild(bg);
   }
-  bg.querySelector('#online-rejoin-sub').textContent = 'בחדר '+sess.code+', בשם '+sess.name+'. לחזור למקום שלך בשולחן?';
+  bg.querySelector('#online-rejoin-sub').textContent = 'בחדר '+UI.ltr(sess.code)+', בשם '+UI.iso(sess.name)+'. לחזור למקום שלכם בשולחן?';
   bg.querySelector('#online-rejoin-yes').onclick = ()=>{ bg.classList.remove('show'); onYes(); };
   bg.querySelector('#online-rejoin-no').onclick = ()=>{ bg.classList.remove('show'); if(onNo) onNo(); };
   bg.classList.add('show');
@@ -4074,132 +4074,134 @@ async function offerOnlineRejoin(fallback){
   if(!sess || deepLink){ done(); return; }
   try{
     if(!(await onlineDbReady())){ done(); return; }
-    const data = (await fbDb.ref('rooms/'+sess.code).once('value')).val();
+    const data = (await UI.net(fbDb.ref('rooms/'+sess.code).once('value'), 6000)).val();
     const p = data && data.players && data.players[sess.seat];
-    if(!data || !data.meta || data.meta.status!=='playing' || isRoomStale(data) || !p || !sameName(p.name, sess.name)){
+    if(!data || !data.meta || !['playing','waiting'].includes(data.meta.status) || isRoomStale(data) || !p || !sameName(p.name, sess.name)){
       clearOnlineSession(); done(); return;
     }
     showOnlineRejoinModal(sess, async ()=>{
       try{
-        const fresh = (await fbDb.ref('rooms/'+sess.code).once('value')).val();
-        if(!fresh || !fresh.meta || fresh.meta.status!=='playing' || isRoomStale(fresh)){
+        showToast('מתחברים חזרה...');
+        const fresh = (await UI.net(fbDb.ref('rooms/'+sess.code).once('value'))).val();
+        if(!fresh || !fresh.meta || !['playing','waiting'].includes(fresh.meta.status) || isRoomStale(fresh)){
           clearOnlineSession(); showToast('המשחק הזה כבר לא פעיל'); return;
         }
         saveMyName(sess.name);
         await rejoinSeat(sess.code, sess.seat, sess.name, fresh);
-      }catch(e){ console.error('rejoin failed', e); showToast('לא הצלחנו לחזור למשחק, נסו שוב'); }
+      }catch(e){ console.error('rejoin failed', e); showToast(UI.netError(e), 4000); goLobby(); }
     }, done);
   }catch(e){ console.error('online rejoin check failed', e); done(); }
 }
 async function onlineDbReady(){
-  // whist.html connects to Firebase as the page loads (tryInitFirebase on 'load'); give it a moment.
-  for(let i=0;i<25 && !fbDb;i++) await new Promise(r=>setTimeout(r,200));
-  return !!fbDb;
+  // Connects only when online play is really needed (this check, or the online screen).
+  return UI.net(connectOnline(), 6000);
 }
 
-async function createRoom(){
-  if(!fbDb){ showToast('אין חיבור אונליין כרגע, נסו שוב בעוד רגע'); return; }
-  const myName = document.getElementById('online-name').value.trim();
-  if(!myName){ showToast('נא להזין את השם שלך'); document.getElementById('online-name').focus(); return; }
-  saveMyName(myName);
-
+// ---------- Opening and joining a room ----------
+// Every tap answers on screen: a loading line, then the room or a Hebrew error (see UI.onlineMsg).
+let _onlineBusy = false;
+async function connectOnline(){
+  return !!(fbDb || await tryInitFirebase());
+}
+async function onlineAction(label, fn){
+  if(_onlineBusy) return;
+  _onlineBusy = true;
+  UI.busy(true); UI.onlineMsg(label, 'loading');
   try{
-    let code, snap;
-    do{
+    if(!(await UI.net(connectOnline()))) throw new Error('no-sdk');
+    await fn();
+  }catch(e){
+    console.error('online action failed', e);
+    if(window.HostHandoff) HostHandoff.stop();
+    cleanupOnlineListeners();
+    isOnline=false; isHost=false; myOnlineSeat=0; roomCode=''; roomRef=null;
+    showScreen('screen-online-setup');
+    UI.onlineMsg(UI.netError(e), 'error');
+  }finally{ _onlineBusy = false; UI.busy(false); }
+}
+function onlineFail(msg){ UI.onlineMsg(msg, 'error'); }
+function readOnlineName(){
+  const el = document.getElementById('online-name');
+  const name = el.value.trim();
+  if(!name){ onlineFail('כתבו קודם את השם שלכם'); el.focus(); }
+  else saveMyName(name);
+  return name;
+}
+let _syncErrAt = 0;
+function onlineSyncError(e, what){
+  console.error('online sync failed: '+what, e);
+  if(Date.now()-_syncErrAt < 8000) return;
+  _syncErrAt = Date.now();
+  showToast(UI.netError(e), 4000);
+}
+// A dropped connection only marks the seat as away; it never deletes the player or the room
+// (phones drop the connection on every hop to WhatsApp). Rooms idle for 30 minutes are treated as
+// abandoned, see isRoomStale().
+function enterRoom(ref, code, seat, host, myName){
+  roomCode = code; myOnlineSeat = seat; isHost = host; isOnline = true; roomRef = ref;
+  ref.child('players/'+seat+'/present').onDisconnect().set(false);
+  if(host) ref.child('meta/lastActive').onDisconnect().set(Date.now());
+  startHostHandoff();
+  saveOnlineSession(myName);
+  UI.onlineMsg('');
+  showWaitingScreen(myName);
+}
+function createRoom(){
+  const myName = readOnlineName();
+  if(!myName) return;
+  return onlineAction('פותחים חדר...', async ()=>{
+    let code, taken = true;
+    while(taken){
       code = genRoomCode();
-      snap = await fbDb.ref('rooms/'+code).once('value');
-    } while(snap.exists());
-
-    roomCode = code;
-    myOnlineSeat = 0;
-    isHost = true;
-    isOnline = true;
-
-    const roomRefNow = fbDb.ref('rooms/'+code);
-    await roomRefNow.set({
-      meta: { status:'waiting', created:Date.now(), lastActive:Date.now(), host:0 },
-      players: { 0: { name:myName, joined:true, present:true } }
-    });
-
-    // Presence, NOT instant deletion: a mobile socket drops routinely and briefly for reasons
-    // that have nothing to do with the host actually leaving — most commonly, backgrounding the
-    // tab to hand off to WhatsApp's native share sheet (see shareRoomWhatsapp()). An
-    // onDisconnect().remove() on the whole room used to fire the moment that happened, wiping
-    // the room out from under everyone still in it ("חדר לא נמצא" for every other player) even
-    // though the host comes right back a few seconds later. Instead: mark this seat's presence
-    // flag false on disconnect (cheap, instant, harmless) and let the 30-minute ROOM_STALE_MS
-    // ghost-room sweep (see isRoomStale()) be the only thing that actually deletes an abandoned
-    // room — a real 30+ minute absence is treated as gone, a 5-second WhatsApp hop is not.
-    roomRefNow.child('players/0/present').onDisconnect().set(false);
-    roomRefNow.child('meta/lastActive').onDisconnect().set(Date.now());
-
-    roomRef = roomRefNow;
-    startHostHandoff();
-    saveOnlineSession(myName);
-    showWaitingScreen();
-
-    sendAdminAlert(`🎴 וויסט - ${myName} יצר/ה חדר חדש`);
-  } catch(e){
-    console.error('createRoom error', e);
-    showToast('שגיאה ביצירת חדר: '+e.message);
-  }
+      taken = (await UI.net(fbDb.ref('rooms/'+code).once('value'))).exists();
+    }
+    const ref = fbDb.ref('rooms/'+code);
+    await UI.net(ref.set({
+      meta:{status:'waiting', host:0, created:Date.now(), createdAt:Date.now(), lastActive:Date.now()},
+      players:{ 0:{name:myName, joined:true, present:true} }
+    }));
+    enterRoom(ref, code, 0, true, myName);
+    sendAdminAlert(`🎴 וויסט - חדר חדש נפתח: ${myName}`);
+  });
 }
-
-async function joinRoom(){
-  if(!fbDb){ showToast('אין חיבור אונליין כרגע, נסו שוב בעוד רגע'); return; }
-  const code = (document.getElementById('join-code').value.trim().toUpperCase());
-  if(code.length!==6){ showToast('קוד חדר חייב להיות 6 תווים'); return; }
-  const myName = document.getElementById('online-name').value.trim();
-  if(!myName){ showToast('נא להזין את השם שלך'); document.getElementById('online-name').focus(); return; }
-  saveMyName(myName);
-
-  try{
-    const snap = await fbDb.ref('rooms/'+code).once('value');
-    if(!snap.exists()){ showToast('חדר לא נמצא: '+code); return; }
-    const data = snap.val();
-    if(data.meta.status==='closed'){ showToast('בעל החדר סגר את החדר הזה'); return; }
-    // Ghost-room guard: a room with no lastActive heartbeat in the last 30 minutes is treated
-    // as abandoned rather than joinable, even if its onDisconnect cleanup never fired (e.g. the
-    // host's browser crashed instead of closing cleanly).
-    if(isRoomStale(data)){ showToast('החדר הזה לא פעיל יותר'); fbDb.ref('rooms/'+code).remove().catch(()=>{}); return; }
+function joinRoom(){
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{6}$/.test(code)){ onlineFail('קוד חדר הוא 6 אותיות באנגלית או ספרות'); return; }
+  const myName = readOnlineName();
+  if(!myName) return;
+  return onlineAction('מצטרפים לחדר...', async ()=>{
+    const ref = fbDb.ref('rooms/'+code);
+    const data = (await UI.net(ref.once('value'))).val();
+    if(!data || !data.meta){ onlineFail('לא מצאנו חדר עם הקוד '+UI.ltr(code)+'. בדקו את הקוד ונסו שוב.'); return; }
+    if(data.meta.status==='closed'){ onlineFail('החדר הזה נסגר. אפשר לפתוח חדר חדש.'); return; }
+    if(isRoomStale(data)){ onlineFail('החדר הזה כבר לא פעיל. אפשר לפתוח חדר חדש.'); ref.remove().catch(()=>{}); return; }
     // Coming back: a seat already held under this name goes back to this player (see rejoinSeat).
     const rejoin = findRejoinSeat(code, data.players||{}, myName);
-    if(rejoin>=0){ await rejoinSeat(code, rejoin, myName, data); return; }
-    if(data.meta.status!=='waiting'){
-      showToast(rejoin===-2 ? 'שחקן בשם הזה כבר מחובר למשחק' : 'המשחק כבר התחיל. כדי לחזור אליו, היכנסו עם אותו שם ששיחקתם בו', 4000);
+    if(rejoin>=0){ await rejoinSeat(code, rejoin, myName, data); UI.onlineMsg(''); return; }
+    if(rejoin===-2){ onlineFail('השם הזה כבר מחובר לחדר. בחרו שם אחר, ואם זה המקום שלכם נסו שוב בעוד כמה שניות.'); return; }
+    if(data.meta.status!=='waiting'){ onlineFail('המשחק בחדר הזה כבר התחיל. לחזרה למקום שלכם, היכנסו באותו שם ששיחקתם בו.'); return; }
+    // A transaction per seat, so two people joining at the same moment never get the same one.
+    for(let seat=1; seat<4; seat++){
+      const res = await UI.net(ref.child('players/'+seat).transaction(cur=> (cur && cur.joined) ? undefined : {name:myName, joined:true, present:true}));
+      if(!res.committed) continue;
+      ref.child('meta/lastActive').set(Date.now()).catch(()=>{});
+      enterRoom(ref, code, seat, false, myName);
+      sendAdminAlert(`👥 וויסט - הצטרפות לחדר: ${myName}`);
       return;
     }
-
-    const players = data.players || {};
-    let seat = -1;
-    for(let s=0;s<4;s++){
-      if(!players[s] || !players[s].joined){ seat=s; break; }
-    }
-    if(seat===-1){ showToast('החדר מלא (4/4 שחקנים)'); return; }
-
-    roomCode = code;
-    myOnlineSeat = seat;
-    isHost = false;
-    isOnline = true;
-
-    const roomRefNow = fbDb.ref('rooms/'+code);
-    await roomRefNow.child('players/'+seat).set({ name:myName, joined:true, present:true });
-    await roomRefNow.child('meta/lastActive').set(Date.now());
-    // Presence flag only, not removal — a client's socket dropping briefly (e.g. backgrounding
-    // the tab to share the room link via WhatsApp, or any routine mobile network hiccup) should
-    // not delete this player's seat and knock them out of the game. See the matching comment on
-    // the host's onDisconnect in createRoom() above for the full rationale.
-    roomRefNow.child('players/'+seat+'/present').onDisconnect().set(false);
-    roomRef = roomRefNow;
-    startHostHandoff();
-    saveOnlineSession(myName);
-    showWaitingScreen();
-
-    sendAdminAlert(`👥 וויסט - ${myName} הצטרף/ה לחדר`);
-  } catch(e){
-    console.error('joinRoom error', e);
-    showToast('שגיאה בהצטרפות: '+e.message);
+    onlineFail('החדר מלא: כבר יש בו 4 שחקנים.');
+  });
+}
+function leaveRoom(){
+  clearOnlineSession();
+  const ref = roomRef, seat = myOnlineSeat;
+  if(ref){
+    ref.child('players/'+seat+'/present').onDisconnect().cancel();
+    if(isHost) ref.child('meta/status').set('closed').catch(()=>{});
+    else{ if(window.HostHandoff) HostHandoff.stop(); ref.child('players/'+seat).remove().catch(()=>{}); }
   }
+  roomRef = null; // so goLobby() does not write "away" on a seat that was just removed
+  goLobby();
 }
 
 function showWaitingScreen(){
@@ -4218,11 +4220,11 @@ function showWaitingScreen(){
     if(!list) return;
     list.innerHTML = '';
     for(let s=0;s<4;s++){
-      const p = players[s];
+      const p = players[s] && players[s].joined ? players[s] : null;
       const li = document.createElement('li');
       li.className = p ? 'joined' : '';
-      const youTag = (s===myOnlineSeat) ? ' (את/ה)' : '';
-      li.innerHTML = `<span class="seat-dot"></span> מושב ${s+1}: ${p ? p.name+youTag : '<span style="opacity:.4">ממתין...</span>'}`;
+      const youTag = (s===myOnlineSeat) ? ' (אני)' : '';
+      li.innerHTML = `<span class="seat-dot"></span> מושב ${s+1}: ${p ? UI.esc(UI.iso(p.name))+youTag : '<span style="opacity:.4">מחכים...</span>'}`;
       list.appendChild(li);
     }
     const count = Object.values(players).filter(p=>p&&p.joined).length;
@@ -4232,7 +4234,7 @@ function showWaitingScreen(){
       ? `<span class="spinner"></span>${count}/4 שחקנים הצטרפו`
       : '✅ כל השחקנים הצטרפו — אפשר להתחיל!';
     if(startBtn) startBtn.disabled = !isHost || count<2;
-    if(startBtn && isHost) startBtn.textContent = `התחל משחק (${count} אנשים + ${4-count} בוטים)`;
+    if(startBtn && isHost) startBtn.textContent = count<2 ? 'מחכים לעוד שחקן אחד לפחות' : `מתחילים (${count} אנשים, ${4-count} בוטים)`;
   });
   // NOTE: ref.on() returns the handler function itself, not an unsubscribe function — it
   // must be paired with ref.off(eventType, handler) on cleanup, never called directly.
@@ -4257,17 +4259,17 @@ function showWaitingScreen(){
             startOnlineClientGame(remote, pSnap.val() || {});
           } catch(e){
             console.error('startOnlineClientGame failed', e);
-            showToast('שגיאה בהתחלת המשחק: '+e.message, 5000);
+            showToast(UI.netError(e), 4000);
             clientGameStarted = false;
           }
         }).catch(e=>{
           console.error('players fetch failed', e);
-          showToast('שגיאה בטעינת שחקנים: '+e.message, 5000);
+          showToast(UI.netError(e), 4000);
           clientGameStarted = false;
         });
       } catch(e){
         console.error('tryStart failed', e);
-        showToast('שגיאה: '+e.message, 5000);
+        showToast(UI.netError(e), 4000);
       }
     };
     // Third argument to on() is an error callback — fires on permission-denied or other
@@ -4285,16 +4287,17 @@ function showWaitingScreen(){
       tryStart(snap.val());
     }, err=>{
       console.error('gameState listener error', err);
-      showToast('שגיאת חיבור (gameState): '+err.message, 5000);
+      showToast(UI.netError(err), 4000);
     });
     const statusRef = roomRef.child('meta/status');
     const statusHandler = statusRef.on('value', snap=>{
       if(clientGameStarted) return;
+      if(snap.val()==='closed'){ clearOnlineSession(); roomRef=null; goLobby(); showToast('החדר נסגר. אפשר לפתוח חדר חדש', 3500); return; }
       if(snap.val()!=='playing') return;
       roomRef.child('gameState').once('value').then(gsSnap=>{ tryStart(gsSnap.val()); });
     }, err=>{
       console.error('meta/status listener error', err);
-      showToast('שגיאת חיבור (status): '+err.message, 5000);
+      showToast(UI.netError(err), 4000);
     });
     // Belt-and-suspenders: poll every 2.5s in addition to the two realtime listeners above.
     // If a client somehow never receives a 'value' event, this guarantees the game still
@@ -4319,7 +4322,7 @@ function showWaitingScreen(){
 function copyRoomCode(){
   try{
     navigator.clipboard.writeText(roomCode);
-    showToast('קוד הועתק: '+roomCode);
+    showToast('הקוד הועתק: '+UI.ltr(roomCode));
   } catch(e){
     showToast('קוד החדר: '+roomCode, 3000);
   }
@@ -4361,37 +4364,25 @@ async function shareRoomWhatsapp(){
   const link = location.origin + location.pathname + '?room=' + encodeURIComponent(roomCode);
   if(navigator.share){
     try{
-      await navigator.share({ title:'בוא נשחק!', text:'הצטרף למשחק וויסט שלי:', url:link });
+      await navigator.share({ title:'בואו נשחק!', text:'הצטרפו למשחק וויסט שלי:', url:link });
     } catch(e){
       // AbortError just means the player canceled the share sheet — not a failure worth
       // falling back from. Anything else (unsupported data, share failed mid-flight, etc.)
       // falls back to copy-to-clipboard so the player still ends up with something usable.
       if(e && e.name!=='AbortError'){
         copyToClipboard(link);
-        showToast('הקישור הועתק! הדבק אותו בוואטסאפ');
+        showToast('הקישור הועתק. אפשר להדביק אותו בוואטסאפ');
       }
     }
     return;
   }
   copyToClipboard(link);
-  showToast('הקישור הועתק! הדבק אותו בוואטסאפ');
-}
-
-function leaveRoom(){
-  clearOnlineSession();
-  if(roomRef){
-    if(isHost){
-      roomRef.child('meta/status').set('closed').catch(()=>{});
-    } else {
-      roomRef.child('players/'+myOnlineSeat).remove().catch(()=>{});
-    }
-  }
-  goLobby();
+  showToast('הקישור הועתק. אפשר להדביק אותו בוואטסאפ');
 }
 
 function startOnlineHostGame(){
   if(!isHost) return;
-  roomRef.child('players').once('value').then(snap=>{
+  UI.net(roomRef.child('players').once('value')).then(snap=>{
     const players = snap.val() || {};
     S = freshState();
     S.mode = 'online';
@@ -4412,9 +4403,9 @@ function startOnlineHostGame(){
     listenForPendingActions();
     listenForResetVote();
 
-    roomRef.child('meta/status').set('playing');
+    roomRef.child('meta/status').set('playing').catch(e=>onlineSyncError(e,'status'));
     beginMatch();
-  });
+  }).catch(e=>onlineSyncError(e,'start'));
 }
 
 function startOnlineClientGame(remoteState, playersData){
@@ -4604,7 +4595,7 @@ function pushStateToFirebase(){
     roundEndData: S.roundEndData || null,
     carry: S.carry || null,
   };
-  roomRef.child('gameState').set(state).catch(e=>console.error('Firebase push failed',e));
+  roomRef.child('gameState').set(state).catch(e=>onlineSyncError(e, 'push'));
   // Activity heartbeat: every host-driven state push also stamps meta/lastActive, so a room
   // that's mid-game but between explicit player actions is never mistaken for a stale/ghost room
   // by the 30-minute isRoomStale() check in joinRoom().
@@ -4678,7 +4669,7 @@ function submitRemoteAction(type, data){
     type,
     data,
     ts: Date.now()
-  }).catch(e=>showToast('שגיאת שליחה: '+e.message));
+  }).catch(e=>showToast(UI.netError(e), 4000));
 }
 
 /* ============================= HOST HAND-OFF ============================= */
@@ -4748,17 +4739,19 @@ function cleanupOnlineListeners(){
 // driven purely by elapsed time, independent of how fast Firebase actually responds. The async
 // setup (Firebase init, deep-link/resume checks) still runs in parallel underneath — it's just no
 // longer what gates the splash's own timing.
+// Opened from the lobby's "rules" link: go straight to the rules, no loading screen.
+function openedForRules(){ try{ return new URLSearchParams(location.search).get('rules')==='1'; }catch(e){ return false; } }
 const SplashScreen = {
   totalMs: 2000,
   stages: [
-    { at: 0,    text: 'מערבב את החפיסה...' },
-    { at: 700,  text: 'מתחבר למשחק אונליין...' },
-    { at: 1400, text: 'מכין את השולחן...' },
+    { at: 0,    text: 'מערבבים את החפיסה...' },
+    { at: 1000, text: 'מכינים את השולחן...' },
   ],
   _done: false,
   _startedAt: null,
   start(){
     if(this._startedAt!==null) return;
+    if(openedForRules()){ this._done = true; this._startedAt = 0; document.getElementById('splash-screen').remove(); openInstructions(()=>offerOnlineRejoin(showResumeGamePrompt)); return; }
     this._startedAt = performance.now();
     const fill = document.getElementById('splash-bar-fill');
     const status = document.getElementById('splash-status');
@@ -4805,14 +4798,6 @@ const SplashScreen = {
 };
 SplashScreen.start();
 
-// Init Firebase status when page loads — runs independently of the splash's own 2s timeline
-// above; whichever finishes last simply means the game screen was already ready and waiting
-// underneath the splash when it faded out.
-window.addEventListener('load', ()=>{
-  const cfg = loadFirebaseConfig();
-  if(cfg) tryInitFirebase().then(ok=>updateFirebaseStatus(ok));
-});
-
 // Seamless deep-link join: if the page was opened via a shareRoomWhatsapp() link (see above),
 // the URL carries ?room=CODE. Instead of the friend having to read the code out of the WhatsApp
 // message and type/paste it into the join field by hand, jump straight to the online-join
@@ -4849,7 +4834,7 @@ function applyRoomDeepLink(){
     if(joinBtn) joinBtn.classList.add('deep-link-primary');
     const joinRowEl = document.querySelector('#join-row-wrap .join-row');
     if(joinRowEl) joinRowEl.classList.add('deep-link-mode');
-    if(createLink){ createLink.style.display = 'block'; createLink.disabled = document.getElementById('create-room-btn').disabled; }
+    if(createLink){ createLink.style.display = 'block'; }
     // Hand focus straight to the name field — the room code is already filled in, so typing
     // their name is the one remaining thing standing between the friend and pressing "הצטרף".
     const nameInput = document.getElementById('online-name');
@@ -4877,15 +4862,6 @@ window.addEventListener('load', applyRoomDeepLink);
 // comment for why: 'load' fires well before the splash screen (z-index:5000, ~2.5s total
 // lifetime) has actually left the DOM, which left the resume prompt (z-index:800) opening
 // completely hidden underneath it. It now fires once the splash is genuinely gone instead.
-// The lobby's "חוקים" (rules) button links here as whist.html?rules=1 so a player can read the
-// rules before ever entering a game mode — openInstructions() itself doesn't depend on any game
-// state, so it's safe to fire straight from a query param on load like this.
-window.addEventListener('load', ()=>{
-  try{
-    if(new URLSearchParams(location.search).get('rules')==='1') openInstructions();
-  } catch(e){}
-});
-
 // PWA: register the service worker so the app shell can be installed / opened
 // offline. Safe to skip silently if unsupported (older browsers, non-https, etc).
 if('serviceWorker' in navigator){

@@ -4,7 +4,7 @@
 // way, so this deliberately does NOT try to cache or intercept anything Firebase-related.
 // Bump this number whenever a deploy must not be served from an old cache: the activate handler
 // below deletes every cache whose name differs from this one.
-const CACHE_NAME = 'card-games-v22';
+const CACHE_NAME = 'card-games-v23';
 const APP_SHELL = [
   './index.html',
   './whist.html',
@@ -14,13 +14,18 @@ const APP_SHELL = [
   './icon-512.png',
   './icon-maskable-512.png',
   './js/ui/turn-alert.js',
+  './js/ui/common.js',
+  './js/ui/common.css',
+  './js/ui/theme.css',
+  './js/ui/speech-bubbles.js',
+  './js/ai/bot-persona.js',
   './js/online/host-handoff.js',
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -42,17 +47,27 @@ self.addEventListener('fetch', (event) => {
   // the network untouched.
   if (url.origin !== self.location.origin) return;
 
+  const save = (res) => {
+    if (res && res.ok) {
+      const copy = res.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+    }
+    return res;
+  };
+  // Pages, scripts and styles: the network first, so a new version shows on the very next visit and
+  // a new page never runs with old scripts. The saved copy is used when there is no connection.
+  if (req.mode === 'navigate' || /\.(html|js|css)$/.test(url.pathname) || url.pathname.endsWith('/')) {
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' }).then(save).catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((c) => c || caches.match('./index.html'))
+      )
+    );
+    return;
+  }
+  // Pictures and icons: the saved copy first, refreshed in the background.
   event.respondWith(
     caches.match(req).then((cached) => {
-      const network = fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }).catch(() => cached);
-      // Cache-first for instant loads / offline support, but still refresh the cache
-      // in the background so updates aren't stuck forever behind the service worker.
+      const network = fetch(req).then(save).catch(() => cached);
       return cached || network;
     })
   );

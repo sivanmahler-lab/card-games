@@ -2,7 +2,7 @@
    TURN ALERT — js/ui/turn-alert.js
    In an online game, tells a player the moment their turn arrives: a short vibration (phones
    that support it, mostly Android), a soft two-note chime, and, if the tab is in the background,
-   a blinking "🔔 תורך לשחק!" tab title until they come back.
+   a blinking "🔔 התור שלכם!" tab title until they come back.
    Each game page calls TurnAlert.check(isMyTurnNow) on a short interval; the alert fires only on
    the change from "not my turn" to "my turn", so it never repeats while a player is thinking.
    Browsers only allow sound after the player has tapped the page once, so the audio is unlocked
@@ -44,8 +44,8 @@
   function startTitleFlash(){
     if(flashTimer) return;
     let on = true;
-    document.title = '🔔 תורך לשחק!';
-    flashTimer = setInterval(() => { on = !on; document.title = on ? '🔔 תורך לשחק!' : baseTitle; }, 1000);
+    document.title = '🔔 התור שלכם!';
+    flashTimer = setInterval(() => { on = !on; document.title = on ? '🔔 התור שלכם!' : baseTitle; }, 1000);
   }
   function stopTitleFlash(){
     if(flashTimer){ clearInterval(flashTimer); flashTimer = null; }

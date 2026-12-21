@@ -33,13 +33,14 @@
   let players = {};
   let absent = {};
   let handoffTimer = null;
+  let offlineTimer = null;
   let offs = [];
 
   function readHostSeat(meta){
     const v = meta && meta.hostSeat;
     return (typeof v==='number' && v>=0 && v<4) ? v : 0;
   }
-  function nameOf(s){ return (players[s] && players[s].name) || ''; }
+  function nameOf(s){ const n = (players[s] && players[s].name) || ''; return n ? '\u2068'+n+'\u2069' : ''; }
   function isPresent(s){ return !!(players[s] && players[s].present); }
 
   function clearTimer(){ if(handoffTimer){ clearTimeout(handoffTimer); handoffTimer=null; } }
@@ -59,6 +60,7 @@
     if(!needed){ clearTimer(); return; }
     if(handoffTimer) return;
     const watchedSeat = hostSeat;
+    A.toast('מנהל המשחק התנתק. מחכים '+(HANDOFF_MS/1000)+' שניות, ואז המשחק ממשיך לבד');
     handoffTimer = setTimeout(()=>{
       handoffTimer = null;
       if(!A || A.isHost() || hostSeat!==watchedSeat || status!=='playing' || isPresent(watchedSeat)) return;
@@ -86,8 +88,8 @@
       A.setHost(true);
       ref.child('meta/lastActive').onDisconnect().set(Date.now());
       A.becomeHost(data.gameState, data.players || {});
-      A.toast('המשחק ממשיך, הניהול עבר אליך');
-    }catch(e){ console.error('host hand-off claim failed', e); }
+      A.toast('המשחק ממשיך. הניהול עבר למכשיר הזה');
+    }catch(e){ console.error('host hand-off claim failed', e); if(A) evaluate(); }
   }
 
   async function demote(){
@@ -98,7 +100,7 @@
       const data = snap.val() || {};
       if(data.gameState) A.becomeClient(data.gameState, data.players || {});
       const n = nameOf(hostSeat);
-      A.toast(n ? 'חזרת למשחק. הניהול עבר ל-'+n : 'חזרת למשחק');
+      A.toast(n ? 'חזרתם למשחק. הניהול עבר אל '+n : 'חזרתם למשחק');
     }catch(e){ console.error('host hand-off demote failed', e); }
   }
 
@@ -137,6 +139,10 @@
       const was = connected;
       connected = snap.val()===true;
       if(connected && (!was || first)) onReconnect(first);
+      if(!first && was!==connected){
+        clearTimeout(offlineTimer);
+        if(!connected) offlineTimer = setTimeout(()=>{ if(A && !connected) A.toast('החיבור נותק. מנסים להתחבר מחדש...'); }, 2500);
+      }
       first = false;
     });
     offs.push(()=>connRef.off('value', connH));
@@ -152,7 +158,7 @@
       if(A.isHost() && hostSeat!==A.seat() && !verifying){ demote(); }
       else if(prev!==hostSeat && !A.isHost() && hostSeat!==A.seat()){
         const n = nameOf(hostSeat);
-        if(n) A.toast('המשחק ממשיך, הניהול עבר ל-'+n);
+        if(n) A.toast('המשחק ממשיך. הניהול עבר אל '+n);
       }
       if(prevAbsent!==JSON.stringify(absent) && A.isHost() && A.onAway) A.onAway();
       evaluate();
@@ -174,6 +180,7 @@
 
   function stop(){
     clearTimer();
+    clearTimeout(offlineTimer);
     offs.forEach(f=>{ try{ f(); }catch(e){} });
     offs = [];
     A = null;
