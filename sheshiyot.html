@@ -60,16 +60,12 @@
      just landed in / left from, so the destination stays obvious after the (tiny) flying card is gone.
    - .target-ring: shown BEFORE a card moves, on the slot it is about to leave or enter.
    - .pile.bot-reveal: the card a bot just drew is shown big in the middle for a moment.
-   - #bot-caption: one short line saying what the bot is doing, right under the piles. */
+   - the message line above the table says in words what the bot is doing. */
 .land-highlight.long{animation:pulseGlow .7s ease-in-out 1;}
 .target-ring{outline:2px solid var(--gold-bright);outline-offset:2px;animation:pulseGlow .5s ease-in-out 1;}
 .pile.bot-reveal{transform:scale(1.35)!important;z-index:6;box-shadow:0 0 0 3px var(--gold-bright),0 8px 22px rgba(0,0,0,.55);}
 .pile{transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease;}
 .ghost-flight{border-radius:7px;}
-#bot-caption{position:fixed;z-index:100001;pointer-events:none;left:0;right:0;text-align:center;opacity:0;transition:opacity .2s ease;}
-#bot-caption span{display:inline-block;background:rgba(0,0,0,.78);color:var(--gold-bright);border:1px solid rgba(240,216,150,.5);
-  padding:7px 14px;border-radius:16px;font-size:14px;font-weight:700;max-width:92vw;}
-#bot-caption.show{opacity:1;}
 @media (prefers-reduced-motion: reduce){
   .land-highlight.long,.target-ring{animation:none;}
 }
@@ -370,16 +366,6 @@ button.pill.attn{background:linear-gradient(160deg,var(--gold-bright),var(--gold
   border-radius:20px;border:4px solid var(--gold);border-image:linear-gradient(160deg,#8a6a2e,#d4af5a,#3a2a14) 1;
   box-shadow:inset 0 0 40px rgba(0,0,0,.5), inset 0 0 0 2px rgba(212,175,90,.12);overflow:visible;}
 @media(max-width:480px){ #felt{min-height:400px;} }
-/* In normal document flow, between the final-round banner and the table — not
-   positioned over the felt at all — so it never floats on top of the player's own
-   cards regardless of how tall/short the table ends up being. */
-#peek-overlay{display:none;text-align:center;padding:4px 16px 8px;}
-#peek-overlay .peek-hint{font-size:12.5px;color:rgba(250,244,230,.7);margin-bottom:8px;max-width:420px;margin-left:auto;margin-right:auto;line-height:1.5;}
-#peek-overlay .btn-primary{max-width:200px;margin-left:auto;margin-right:auto;}
-#peek-overlay.show{display:block;}
-#peek-overlay button{white-space:nowrap;}
-#peek-overlay button:disabled,#peek-overlay button.needs-peek{opacity:.45;cursor:not-allowed;filter:grayscale(.3);}
-
 .pgrid-wrap{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;}
 /* pos-0 (the player's OWN hand) is position:absolute WITHIN #felt (like every other seat) —
    NOT position:fixed to the viewport. An earlier fix made it position:fixed to stop it jumping
@@ -678,33 +664,6 @@ button.pill.attn{background:linear-gradient(160deg,var(--gold-bright),var(--gold
 #reveal-results-overlay{position:absolute;left:50%;top:50%;transform:translate(-50%, -108px);z-index:80;display:none;text-align:center;}
 #reveal-results-overlay.show{display:block;}
 
-/* ---- One-shot "X declared finished!" announcement ---------------------------------------------
-   Fired once via announceFinishCalled() (see JS, called from doDeclareFinished()) the moment ANY
-   player — human OR bot — declares "סיימתי". Fixes the "bots declare and the game just ends,
-   surprising everyone" complaint: the #final-round-banner further up is a small persistent inline
-   strip in the header, easy to miss the instant it first appears since nothing draws the eye to
-   it — this is a large, centered, hard-to-miss pop specifically for that first moment, which then
-   fades itself out on its own; the persistent banner is what stays up afterward as the ongoing
-   reminder for the rest of the final round. */
-#finish-announce-overlay{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:20px;}
-.finish-announce-card{
-  background:linear-gradient(160deg,#c0272d,#8a1f2b);border:2px solid var(--gold-bright);border-radius:20px;
-  padding:20px 28px;text-align:center;max-width:90vw;
-  box-shadow:0 20px 60px rgba(0,0,0,.55), 0 0 50px rgba(240,216,150,.35);
-  animation:finishAnnouncePop 3.2s var(--spring) forwards;
-}
-.finish-announce-card .fa-bell{font-size:34px;display:block;margin-bottom:6px;}
-.finish-announce-card .fa-text{font-size:19px;font-weight:800;color:#fff;line-height:1.4;}
-@keyframes finishAnnouncePop{
-  0%{opacity:0;transform:scale(.6);}
-  12%{opacity:1;transform:scale(1.06);}
-  20%{transform:scale(1);}
-  82%{opacity:1;transform:scale(1);}
-  100%{opacity:0;transform:scale(.96);}
-}
-@media (prefers-reduced-motion: reduce){
-  .finish-announce-card{animation:none;}
-}
 /* ---- Results / Scoreboard modal ----------------------------------------------------------
    Replaces the old draggable 38vh-max bottom-sheet: on a small phone screen, 4 players' names
    and per-round scores in one narrow table were unreadably cramped, and there was no way to
@@ -1209,6 +1168,68 @@ body.is-online .rematch-tb-room{display:inline;}
 .pcell.pair-0{--pc:#137a6a;} .pcell.pair-1{--pc:#7a3fa8;} .pcell.pair-2{--pc:#b3560e;}
 .pair-legend{font-size:13px;font-weight:600;color:var(--cream);}
 .pair-legend b{display:inline-block;min-width:16px;border-radius:8px;background:#137a6a;color:#fff;font-size:11px;text-align:center;}
+
+/* ---------- Fixed table layout (Dec 2026) ----------
+   Two message lines, the table and the button row always take the same space, in every phase and
+   on every turn. Inside the table, layoutTable() (JS) places the opponents, the piles and the own
+   hand from the table's size alone, so nothing moves or changes size during a game. */
+#screen-game{padding:6px 8px;}
+#screen-game .game-header{flex:0 0 30px;height:30px;padding:0;margin:0;width:100%;flex-wrap:nowrap;}
+#screen-game .pill.status{padding:4px 14px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+#final-round-banner{margin:0;padding:3px 10px;line-height:22px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.game-header.last-round .pill.status{display:none;}
+#final-round-banner.flash{animation:finishFlash .8s ease-in-out 4;}
+@keyframes finishFlash{0%,100%{filter:none;}50%{filter:brightness(1.6);}}
+.table-line{flex:0 0 44px;height:44px;width:100%;max-width:520px;margin:5px 0;padding:0 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;font-size:14px;font-weight:600;line-height:1.3;color:var(--cream);background:rgba(0,0,0,.55);border:1px solid rgba(212,175,90,.35);border-radius:12px;overflow:hidden;}
+.table-line b{font-weight:800;} .table-line small{font-size:12px;font-weight:600;opacity:.9;}
+.table-line.mine{background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border-color:var(--gold-bright);}
+.table-line.note{background:#0a1410;color:var(--gold-bright);border-color:var(--gold-bright);font-weight:700;}
+#table-wrap{padding-bottom:0;}
+#felt, #felt.round-ended{min-height:312px;}
+.pgrid-wrap.pos-1, .pgrid-wrap.pos-2, .pgrid-wrap.pos-3{top:6px;width:var(--seat-w,32%);max-width:none;gap:4px;}
+.pgrid-wrap.pos-1{left:var(--seat-x,6px);} .pgrid-wrap.pos-3{right:var(--seat-x,6px);}
+.pgrid.small, #felt.round-ended .pgrid.small{transform:none;gap:3px;}
+.pgrid.small .pcell, #felt.round-ended .pgrid.small .pcell{width:var(--oc-w,28px);height:var(--oc-h,40px);border-radius:5px;font-size:14px;}
+.pgrid.small .pcell .r, #felt.round-ended .pgrid.small .pcell .r{font-size:12px;top:1px;right:2px;}
+@media(max-width:480px), (max-height:480px){ .pgrid.small .pcell.pair::after{min-width:11px;height:11px;border-radius:6px;font-size:8px;line-height:11px;left:0;bottom:0;} } /* the "0" tag stays off the suit */
+/* Name badges: one line, one size, also when the score joins the name at the end of a round. */
+.p-name, .p-name.magnify-target{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;width:100%;max-width:170px;height:24px;line-height:16px;padding:0 6px;border-radius:12px;font-size:12.5px;}
+#pn-0{width:170px;}
+.p-name .pn-text{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;}
+.p-name .pn-score{flex:none;display:flex;align-items:center;gap:3px;font-size:12px;} .magnify-hint{margin:0;font-size:10px;}
+@media(max-width:480px){ .p-name:not(#pn-0) .pn-unit{display:none;} }
+@media(max-width:359px){ .reb-long{display:none;} .p-name:not(#pn-0) .pn-text, .p-name:not(#pn-0) .pn-score{font-size:11px;} .p-name:not(#pn-0){padding:0 3px;gap:2px;} .p-name .magnify-hint{font-size:8px;}
+  #action-dock .reb-full-table, #action-dock .btn-primary{font-size:13px;padding:0 5px;} #btn-endturn, #btn-finish{font-size:14px;} }
+#bottom-bar{bottom:8px;}
+.pcell.selectable, .pcell.selectable:hover, .pile.closed:hover, .pile.open:hover{transform:none;} /* they glow in place: a lifted row would cover the row above it */
+.center-pot, #felt.round-ended .center-pot{top:var(--pot-y,46%) !important;transform:translateX(-50%) !important;visibility:visible;}
+.center-pot > div{gap:20px !important;}
+.pile.bot-reveal{transform:scale(var(--reveal,1.15)) !important;}
+#action-dock, #action-dock.show{display:flex;flex-direction:row;gap:10px;box-sizing:content-box;padding-bottom:calc(4px + env(safe-area-inset-bottom));height:46px;}
+#action-side-left{flex:1 1 auto;min-width:0;} #btn-endturn, #btn-finish, #action-dock .btn-primary, #action-dock .reb-full-table{height:46px;margin:0;}
+#action-dock .btn-primary, #action-dock .reb-full-table{flex:1 1 0;width:auto;padding:0 8px;font-size:15px;white-space:nowrap;}
+#action-dock.peek #action-side-left, #action-dock.ended #action-side-left, #action-dock:not(.peek) #peek-go-btn{display:none;}
+#peek-go-btn.needs-peek{opacity:.45;cursor:not-allowed;filter:grayscale(.3);}
+.round-end-bar{flex:1 1 auto;flex-direction:row;gap:10px;margin:0;padding:0;background:none;border:none;box-shadow:none;animation:none;max-width:none;}
+@media(min-width:700px){ .table-line, #action-dock{max-width:640px;} }
+@media(min-width:1000px){ .table-line, #action-dock{max-width:760px;} }
+@media(max-height:600px){
+  #screen-game .game-header{flex-basis:26px;height:26px;} #screen-game .pill.status, #final-round-banner{padding-top:1px;padding-bottom:1px;}
+  .table-line{flex-basis:40px;height:40px;margin:3px 0;line-height:1.22;}
+}
+/* A phone on its side: the two message lines share one row and the buttons stand beside the table. */
+@media (orientation:landscape) and (max-height:480px){
+  #screen-game.active{display:grid;grid-template-columns:minmax(0,1fr) 150px;grid-template-rows:40px minmax(0,1fr);gap:4px 8px;align-items:stretch;overflow:hidden;}
+  .reb-long{display:none;}
+  #screen-game .game-header{grid-column:2;grid-row:1;height:40px;} .table-line{grid-column:1;grid-row:1;margin:0;max-width:none;}
+  #screen-game .pill.status, #final-round-banner{white-space:normal;font-size:11px !important;line-height:1.25;padding:3px 6px;max-height:40px;}
+  #table-wrap{grid-column:1;grid-row:2;max-width:none;} #felt, #felt.round-ended{min-height:0;}
+  #action-dock, #action-dock.show{grid-column:2;grid-row:2;height:auto;flex-direction:column;justify-content:center;padding:0;}
+  #action-side-left, .round-end-bar{flex-direction:column;flex:0 0 auto;width:100%;} #action-dock button{flex:0 0 46px !important;width:100% !important;}
+  #pw-0 .pcell{width:42px;height:58px;} .pile{width:42px;height:59px;}
+  .center-pot{left:var(--pot-x,50%) !important;}
+}
 </style>
 <link rel="stylesheet" href="js/ui/common.css">
 <script src="js/ui/common.js"></script>
@@ -1398,34 +1419,19 @@ body.is-online .rematch-tb-room{display:inline;}
 
 <!-- GAME -->
 <div class="screen" id="screen-game">
+  <!-- Everything the game says is in these two fixed lines above the table: the round (or, in the
+       last round, the red "finished" notice), and whose turn it is / what just happened. -->
   <div class="game-header">
     <div class="pill status" id="pill-status">מכינים משחק...</div>
+    <div id="final-round-banner" role="status"></div>
   </div>
-  <div id="final-round-banner"></div>
-  <!-- One-shot, hard-to-miss announcement the moment ANY player (human or bot) declares
-       "finished" — the persistent #final-round-banner above stays up for the whole final round,
-       but it's a quiet inline strip that's easy to miss the instant it appears, which is exactly
-       the "bots declare and the game just ends, surprising everyone" complaint this fixes. This
-       is shown once via announceFinishCalled() (see the JS), pops in big and centered over the
-       felt, and fades itself out after a few seconds — the persistent banner underneath is what
-       actually stays up as the ongoing reminder. -->
-  <div id="finish-announce-overlay"></div>
-  <div id="peek-overlay">
-    <div class="peek-hint">הקישו על שלושת הקלפים התחתונים שלכם כדי להציץ. אפשר כמה פעמים שרוצים.</div>
-    <button class="btn-primary" id="peek-go-btn" onclick="startFromPeek()">מתחילים</button>
-  </div>
+  <div class="table-line" id="action-bar-hint" role="status" aria-live="polite"></div>
   <div id="table-wrap">
     <div id="felt">
       <div class="pgrid-wrap pos-1" id="pw-1"><div class="p-name" id="pn-1"></div><div class="pgrid-inner"><div class="pgrid small" id="pg-1"></div></div></div>
       <div class="pgrid-wrap pos-2" id="pw-2"><div class="p-name" id="pn-2"></div><div class="pgrid-inner"><div class="pgrid small" id="pg-2"></div></div></div>
       <div class="pgrid-wrap pos-3" id="pw-3"><div class="p-name" id="pn-3"></div><div class="pgrid-inner"><div class="pgrid small" id="pg-3"></div></div></div>
       <div class="center-pot" style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:10;flex-direction:column;align-items:center;">
-        <!-- "It's your turn" affordance: a bold gold banner right above the piles, shown only
-             while it's actually this human player's turn — see renderAll()'s myTurnNow block.
-             Complements (doesn't replace) the pulsing gold border on the player's own hand
-             (.pgrid-wrap.pos-0.my-turn below) so the cue is visible whether you're looking at
-             the center of the table or already down at your own cards. -->
-        <div id="my-turn-banner">🎯 התור שלכם!</div>
         <div style="display:flex;gap:18px;align-items:flex-start;">
           <div class="pile closed" id="pile-closed" onclick="onDrawClosed()"></div>
           <div class="pile open empty" id="pile-open" onclick="onTakeOpen()"></div>
@@ -1461,25 +1467,15 @@ body.is-online .rematch-tb-room{display:inline;}
     </div>
   </div>
   <div id="action-dock">
-    <div class="action-bar-hint" id="action-bar-hint" role="status"></div>
+    <button class="btn-primary" id="peek-go-btn" onclick="startFromPeek()">מתחילים</button>
     <div id="action-side-left">
       <button id="btn-endturn" class="hot" onclick="endMyTurn()">העברת התור ◀</button>
       <button id="btn-finish" onclick="declareFinished()">🔔 הכרזת סיום</button>
     </div>
-  </div>
-  <!-- ROUND-END SUMMARY BAR — replaces the old auto-opening full-screen results modal. Cards are
-       revealed directly on the felt (renderPlayerGrid's revealAll, unchanged) so players see the
-       whole board exactly as it was during play, with each player's round score shown right next
-       to their own grid (see renderAll()'s per-seat score-badge block). This bar is the only thing
-       that appears on top of that view: the round's outcome plus the three actions a player needs
-       right after a round ends. "טבלת ניקוד מלאה" opens the full ranked/history modal (still
-       showRoundEndModal(), now purely on-demand) for anyone who wants the deeper view. -->
-  <div class="round-end-bar" id="round-end-bar" style="display:none;">
-    <div class="reb-line" id="round-end-summary"></div>
-    <div class="pair-legend" id="pair-legend">מסגרת צבעונית עם <b>0</b>: קלפים זהים שבוטלו</div>
-    <div class="reb-actions">
+    <!-- Round end: cards and scores are shown on the table itself; these take the buttons' place. -->
+    <div class="round-end-bar" id="round-end-bar" style="display:none;">
       <button class="btn-primary reb-next" onclick="onClickNextRound()">הסבב הבא ◀</button>
-      <button class="tb-btn reb-full-table" onclick="showRoundEndModal()">📊 טבלת ניקוד מלאה</button>
+      <button class="tb-btn reb-full-table" onclick="showRoundEndModal()">📊 טבלת ניקוד<span class="reb-long"> מלאה</span></button>
     </div>
   </div>
 </div>
@@ -1904,31 +1900,42 @@ function finishCallerName(){
 // Clear the old per-device choice so nobody is left on a slow or fast setting.
 try{ localStorage.removeItem('sheshiyot_anim_speed'); }catch(e){}
 function animF(){ return 1; }
-// One short line right under the piles that says what the bot is doing ("ארתור · זורק: J♣").
-let _botCapTimer = null;
-function showBotCaption(text, ms){
-  if(document.querySelector('.finish-announce-card')) return; // one message at a time
-  let el = document.getElementById('bot-caption');
-  if(!el){
-    el = document.createElement('div'); el.id = 'bot-caption';
-    el.innerHTML = '<span></span>';
-    document.body.appendChild(el);
-  }
-  el.firstChild.textContent = text;
-  const pc = document.getElementById('pile-closed');
-  const r = pc ? pc.getBoundingClientRect() : null;
-  // Between the piles and the player's own cards, never over them.
-  const own = document.getElementById('pw-0').getBoundingClientRect();
-  el.style.top = Math.round(Math.min((r ? r.bottom : 360) + 14, own.top - 36)) + 'px';
-  void el.offsetWidth;
-  el.classList.add('show');
-  clearTimeout(_botCapTimer);
-  if(ms) _botCapTimer = setTimeout(hideBotCaption, ms);
+// ---- The message line above the table ----
+// A short notice (a bot's move, a hint, an error) replaces the line for a moment; then it goes back
+// to whose turn it is and what to do. Nothing is ever shown over cards, badges or buttons.
+let _note = null, _noteTimer = null, _line = {text:''}, _lineMine = false;
+function setTableLine(line){
+  // The player moved on to the next step: an older hint about the previous one is out of date.
+  if(_note && !_note.isCaption && line.mine && _lineMine && line.text!==_line.text && Date.now()-_note.at>400){ clearTimeout(_noteTimer); _note = null; }
+  if(line.mine && !_lineMine && _note){ clearTimeout(_noteTimer); _noteTimer = setTimeout(clearTableNote, 900); }
+  _line = line; _lineMine = !!line.mine;
+  paintTableLine();
 }
-function hideBotCaption(){
-  const el = document.getElementById('bot-caption');
-  if(el) el.classList.remove('show');
+function tableNote(text, ms, isCaption){
+  clearTimeout(_noteTimer);
+  _note = {text, isCaption, at:Date.now()};
+  if(ms) _noteTimer = setTimeout(clearTableNote, ms);
+  paintTableLine();
 }
+function clearTableNote(){ clearTimeout(_noteTimer); _note = null; paintTableLine(); }
+function paintTableLine(){
+  const el = document.getElementById('action-bar-hint');
+  const m = _note || _line;
+  const sig = JSON.stringify([m, !!_note]);
+  if(el.dataset.sig===sig) return;
+  el.dataset.sig = sig;
+  el.className = 'table-line' + (_note ? ' note' : m.mine ? ' mine' : '');
+  el.innerHTML = '<div>'+(m.head ? '<b>'+escapeHTML(m.head)+'</b> ' : '')+escapeHTML(m.text||'')+'</div>'+(m.sub ? '<small>'+escapeHTML(m.sub)+'</small>' : '');
+  fitText(el, 14);
+}
+// Long names or a very narrow phone: a slightly smaller font rather than cut text.
+function fitText(el, size){
+  el.style.fontSize = '';
+  while(size>11 && (el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1)) el.style.fontSize = (size -= .5)+'px';
+}
+// What a bot is doing ("ארתור · זורק: J♣").
+function showBotCaption(text, ms){ tableNote(text, ms, true); }
+function hideBotCaption(){ if(_note && _note.isCaption) clearTableNote(); }
 // wrapped in a left-to-right isolate so "Q♠" doesn't get flipped to "♠Q" inside Hebrew text
 function cardText(c){ return '\u2066' + rankLabel(c.rank) + SUITS_INFO[c.suit].sym + '\u2069'; }
 // Gold ring on a slot/pile BEFORE a card leaves or enters it, so the eye is already there.
@@ -2312,30 +2319,13 @@ function doDeclareFinished(p){
   // correct place to fire a one-time announcement from without needing any extra guard here.
   announceFinishCalled(p);
 }
-// Big, hard-to-miss, self-dismissing announcement the instant anyone (human or bot) declares
-// "finished" — see the #finish-announce-overlay CSS for why this exists alongside the smaller
-// persistent #final-round-banner (driven separately by renderAll()).
+// The red line above the table (shown by renderAll for the rest of the round) flashes when someone,
+// human or bot, declares "finished".
 function announceFinishCalled(p){
-  const overlay = document.getElementById('finish-announce-overlay');
-  if(!overlay) return;
-  const name = (S.names && S.names[p]) ? S.names[p] : 'שחקן';
-  const card = document.createElement('div');
-  card.className = 'finish-announce-card';
-  const who = p===seatFor(0) ? 'הכרזתם סיום!' : escapeHTML(UI.iso(name))+': "סיימתי!"';
-  card.innerHTML = `<span class="fa-bell">🔔</span><span class="fa-text">${who}<br>לכל השאר נשאר תור אחד</span>`;
-  document.getElementById('toast').classList.remove('show');
   hideBotCaption();
-  overlay.innerHTML = '';
-  overlay.appendChild(card);
-  card.onclick = ()=>card.remove();
-  // The CSS animation (finishAnnouncePop) fades itself out and holds at opacity:0 at the end, but
-  // the element is still there taking up space in #finish-announce-overlay (position:fixed, so no
-  // layout impact, but it stays pointer-events:none and would silently block nothing — still,
-  // removing it after its own animation finishes keeps the DOM clean rather than accumulating a
-  // stale card on every subsequent declaration in the same game, and reduced-motion (animation:
-  // none) needs its own fallback removal since no animationend would ever fire there). 3400ms >
-  // the 3.2s animation duration is a small buffer for the timer to fire after the animation.
-  setTimeout(()=>{ if(overlay.contains(card)) overlay.removeChild(card); }, 3400);
+  const banner = document.getElementById('final-round-banner');
+  banner.classList.remove('flash'); void banner.offsetWidth; banner.classList.add('flash');
+  setTimeout(()=>banner.classList.remove('flash'), 3400);
 }
 function finishTurnAction(){
   S.turnActed = true;
@@ -3023,9 +3013,11 @@ function renderAll(){
       ? '📣 הכרזתם סיום. לכל השאר עוד תור אחד'
       : (turnIsMine ? `📣 ${callerName}: "סיימתי". זה התור האחרון שלכם!` : `📣 ${callerName}: "סיימתי". לכל השאר עוד תור אחד`);
     banner.classList.add('show');
+    fitText(banner, 14);
   } else {
     banner.classList.remove('show');
   }
+  banner.parentElement.classList.toggle('last-round', banner.classList.contains('show'));
 
   // See layoutSlotFor() (top of file) for why disp and "which DOM position this seat
   // renders into" aren't always the same thing in a 2-player game.
@@ -3072,11 +3064,11 @@ function renderAll(){
       // implied a fresh element isn't being reused across renders in a way that would double up
       // listeners — but this file's own convention throughout is plain .onclick=, kept consistent
       // here too.
-      nameEl.innerHTML = `<span class="pn-text">${escapeHTML(label)}</span><span class="pn-score">${lastRoundScores ? UI.ltr(lastRoundScores[actual])+" נק'" : ''}<span class="magnify-hint${magnifyHintPulsed?'':' hint-pulse'}">🔍</span></span>`;
+      nameEl.innerHTML = `<span class="pn-text">${escapeHTML(label)}</span><span class="pn-score">${lastRoundScores ? UI.ltr(lastRoundScores[actual])+"<span class=\"pn-unit\"> נק'</span>" : ''}<span class="magnify-hint${magnifyHintPulsed?'':' hint-pulse'}">🔍</span></span>`;
       nameEl.classList.add('magnify-target');
       nameEl.onclick = ()=>toggleMagnifiedSeat(actual);
     } else {
-      nameEl.textContent = label;
+      nameEl.innerHTML = `<span class="pn-text">${escapeHTML(label)}</span>`;
       nameEl.classList.remove('magnify-target');
       nameEl.onclick = null;
     }
@@ -3096,6 +3088,7 @@ function renderAll(){
     renderPlayerGrid(slot, actual);
   }
   if(roundEnded) magnifyHintPulsed = true;
+  layoutTable();
 
   // piles
   const closedEl = document.getElementById('pile-closed');
@@ -3167,9 +3160,10 @@ function renderAll(){
   // player has peeked at at least one of their three bottom cards — starting the round having
   // looked at literally nothing defeats the point of the peek window, and a disabled button
   // (rather than just letting the click through) makes that obvious before it's too late.
-  const peekOverlay = document.getElementById('peek-overlay');
   const inPeekWindow = S.phase==='peek' && !S.peeked[myActual];
-  peekOverlay.classList.toggle('show', inPeekWindow);
+  const dock = document.getElementById('action-dock');
+  dock.classList.toggle('peek', inPeekWindow);
+  dock.classList.toggle('ended', S.phase==='ended');
   const peekGoBtn = document.getElementById('peek-go-btn');
   if(peekGoBtn){
     const hasPeekedAny = peekedCards.some(Boolean);
@@ -3195,9 +3189,8 @@ function renderAll(){
     const totals = [0,0,0,0];
     history.forEach(r=>{ activeSeats.forEach(i=>totals[i]+=r.final[i]); });
     const leader = activeSeats.slice().sort((a,b)=>totals[a]-totals[b])[0];
-    const summaryEl = document.getElementById('round-end-summary');
-    summaryEl.textContent = `🏆 סבב ${S.roundNum||1} הסתיים. בהובלה: ${UI.iso(S.names[leader])}, ${UI.ltr(totals[leader])} נק'`;
-    document.getElementById('pair-legend').style.display = activeSeats.some(p=>pairClasses(S.hands[p]).some(Boolean)) ? '' : 'none';
+    setTableLine({text:`🏆 סבב ${S.roundNum||1} הסתיים. בהובלה: ${UI.iso(S.names[leader])}, ${UI.ltr(totals[leader])} נק'`,
+      sub: activeSeats.some(p=>pairClasses(S.hands[p]).some(Boolean)) ? 'מסגרת צבעונית עם 0: קלפים זהים שבוטלו' : ''});
   } else {
     reb.style.display = 'none';
   }
@@ -3206,36 +3199,49 @@ function renderAll(){
   // see their CSS for why) plus the hint strip between the pile and the hand.
   const finBtn = document.getElementById('btn-finish');
   const endBtn = document.getElementById('btn-endturn');
-  const hintEl = document.getElementById('action-bar-hint');
   const myTurnNow = S.phase==='playing' && S.turn===myActual && S.isHuman[myActual];
-  document.getElementById('action-dock').classList.toggle('show', S.phase==='playing');
   document.getElementById('pw-0')?.classList.toggle('my-turn', myTurnNow);
   finBtn.classList.toggle('off', !myTurnNow || !S.turnActed || hasFinishCaller() || !!pendingDraw);
   endBtn.classList.toggle('off', !myTurnNow || !S.turnActed || !!pendingDraw);
-  hintEl.classList.toggle('mine', myTurnNow);
   // One instruction per step of the turn: draw, place or throw, pass the turn.
-  const bannerEl = document.getElementById('my-turn-banner');
-  bannerEl.classList.toggle('show', myTurnNow && !S.turnActed);
   document.getElementById('pile-open').classList.toggle('turn-hint', isMyTurnLocal() || (myTurnNow && !!pendingDraw && pendingDraw.source==='closed'));
   if(S.phase==='playing'){
-    if(!myTurnNow) hintEl.textContent = 'עכשיו התור של '+UI.iso(S.names[S.turn]);
-    else if(pendingDraw){
-      bannerEl.textContent = '👇 מה עושים עם הקלף?';
-      hintEl.textContent = pendingDraw.source==='closed'
-        ? 'הקישו על קלף שלכם כדי להחליף, או על הערימה הפתוחה כדי לזרוק את הקלף שמשכתם'
-        : 'הקישו על קלף שלכם כדי להחליף. קלף מהערימה הפתוחה חייבים להחליף';
-    } else if(!S.turnActed){
-      bannerEl.textContent = '🎯 התור שלכם!';
-      hintEl.textContent = 'משכו קלף מהקופה הסגורה, או קחו את הקלף מהערימה הפתוחה';
-    } else {
-      hintEl.textContent = hasFinishCaller() ? 'זה היה התור האחרון שלכם. העבירו את התור'
-        : 'העבירו את התור. חושבים שיש לכם הכי מעט נקודות? הכריזו סיום';
-    }
+    if(!myTurnNow) setTableLine({text:'עכשיו התור של '+UI.iso(S.names[S.turn])});
+    else if(pendingDraw) setTableLine({mine:true, text: pendingDraw.source==='closed'
+      ? 'הקישו על קלף שלכם כדי להחליף, או על הערימה הפתוחה כדי לזרוק את הקלף שמשכתם'
+      : 'הקישו על קלף שלכם כדי להחליף. קלף מהערימה הפתוחה חייבים להחליף'});
+    else if(!S.turnActed) setTableLine({mine:true, head:'🎯 התור שלכם!', text:'משכו קלף מהקופה הסגורה, או קחו את הקלף מהערימה הפתוחה'});
+    else setTableLine({mine:true, text: hasFinishCaller() ? 'זה היה התור האחרון שלכם. העבירו את התור'
+      : 'העבירו את התור. חושבים שיש לכם הכי מעט נקודות? הכריזו סיום'});
+  } else if(S.phase==='peek'){
+    setTableLine(inPeekWindow ? {mine:true, text:'הקישו על שלושת הקלפים התחתונים שלכם כדי להציץ. אפשר כמה פעמים שרוצים.'}
+      : {text: allPeeked() ? 'מתחילים...' : 'מחכים שכולם יסיימו להציץ'});
   }
 
   if(isOnline && isHost) pushStateToFirebase();
   saveGame();
 }
+
+// Places the opponents, the piles and the own hand. Depends only on the size of the table (and the
+// own cards' size, which is set by the screen), never on the phase or on whose turn it is.
+function layoutTable(){
+  const felt = document.getElementById('felt'), own = document.getElementById('pw-0'), pile = document.getElementById('pile-open');
+  const W = felt.clientWidth, H = felt.clientHeight, ownH = own.offsetHeight, pileH = pile.offsetHeight;
+  if(!W || !H || ownH<60) return;
+  const TOP = 6, BADGE = 24+4, BOTTOM = 8, GAP = 11, SPACE = 8;
+  const side = W>=600 ? 24 : 5, seatW = Math.min(190, (W - 2*side - 2*SPACE)/3);
+  const ownTop = H - BOTTOM - ownH;
+  // A phone on its side has no height for the piles in the middle, so they lie beside the own hand.
+  const low = matchMedia('(orientation:landscape) and (max-height:480px)').matches;
+  let h = Math.min(74, (seatW - 6)/3*1.41, (ownTop - TOP - BADGE - 3 - (low ? GAP : pileH + 2*GAP))/2);
+  h = Math.max(24, Math.floor(h));
+  const oppBottom = TOP + BADGE + 2*h + 3, room = ownTop - oppBottom;
+  const vars = {'--seat-x':side+'px', '--seat-w':seatW.toFixed(1)+'px', '--oc-h':h+'px', '--oc-w':Math.floor(h/1.41)+'px',
+    '--pot-y':(low ? ownTop + (ownH - pileH)/2 : oppBottom + (room - pileH)/2).toFixed(1)+'px', '--pot-x':(low ? (W/2 - 85)/2 : W/2).toFixed(1)+'px',
+    '--reveal':(low ? 1.2 : Math.max(1, Math.min(1.35, (room - 8)/pileH))).toFixed(3)};
+  for(const k in vars) if(felt.style.getPropertyValue(k)!==vars[k]) felt.style.setProperty(k, vars[k]);
+}
+window.addEventListener('resize', ()=>{ if(S) layoutTable(); });
 
 function renderPlayerGrid(disp, actual){
   const el = document.getElementById('pg-'+disp);
@@ -3403,7 +3409,7 @@ function goLobby(){
   document.getElementById('results-panel').classList.remove('show');
   document.getElementById('instr-modal').classList.remove('show');
   document.getElementById('toast').classList.remove('show');
-  hideBotCaption(); endBotReveal();
+  clearTableNote(); endBotReveal();
   S = null; pendingDraw = null; botRevealedDraw = null; _botBusy = false;
   updateTopbarMode();
 }
@@ -3556,6 +3562,8 @@ function closeInstructions(){
   if(then) then();
 }
 function showToast(msg, ms){
+  // During a game: in the line above the table. In menus, or with a window open: the floating message.
+  if(S && document.body.classList.contains('in-game') && !document.querySelector('.modal-bg.show')){ tableNote(msg, ms||2200); return; }
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
