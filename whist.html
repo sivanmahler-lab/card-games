@@ -837,20 +837,20 @@ body.is-online .rematch-tb-room{display:inline;}
 #felt{width:100%;max-width:900px;height:100%;max-height:720px;min-height:0;}
 
 .name-badge{box-sizing:border-box;justify-content:center;}
-.name-badge.active{border-color:var(--gold-bright);box-shadow:0 0 0 2px var(--gold-bright),0 0 16px rgba(240,216,150,.55);}
+.name-badge.active{border-color:var(--gold-bright);box-shadow:0 0 0 2px var(--gold-bright),0 0 7px rgba(240,216,150,.5);}
 .name-badge .nm{overflow:hidden;text-overflow:ellipsis;min-width:0;}
 .badge-stats{flex-direction:row;gap:4px;}
 .bid-badge, .tricks-badge{display:block;height:16px;line-height:16px;padding:0 6px;font-size:10.5px;text-align:center;}
 .bid-badge{min-width:50px;} .tricks-badge{min-width:60px;}
 .bid-badge:empty, .tricks-badge:empty{visibility:hidden;}
-#badge-0{width:260px;height:28px;padding:0 8px;}
-#badge-2{width:136px;height:44px;padding:3px 6px;flex-direction:column;gap:2px;}
-#badge-1, #badge-3{width:84px;height:60px;padding:3px 4px;flex-direction:column;gap:2px;}
+#badge-0{width:260px;min-width:260px;max-width:none;flex:0 0 auto;height:28px;padding:0 8px;}
+#badge-2{width:var(--topbadge-w,136px);max-width:none;height:44px;padding:3px 4px;flex-direction:column;gap:2px;}
+#badge-1, #badge-3{width:var(--sidebadge-w,84px);max-width:none;height:60px;padding:3px;flex-direction:column;gap:2px;}
 #badge-1 .badge-stats, #badge-3 .badge-stats{flex-direction:column;gap:2px;}
-#badge-1 .nm, #badge-3 .nm, #badge-2 .nm{max-width:100%;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;}
-#badge-1 .turn-dot, #badge-3 .turn-dot, #badge-2 .turn-dot{position:absolute;margin:3px;inset-inline-start:0;top:0;}
+#badge-1 .nm, #badge-3 .nm, #badge-2 .nm{max-width:calc(100% - 22px);flex-shrink:1;overflow:hidden;text-overflow:ellipsis;}
+#badge-1 .turn-dot, #badge-3 .turn-dot, #badge-2 .turn-dot{position:absolute;margin:0;inset-inline-start:5px;top:6px;}
 #badge-1, #badge-2, #badge-3{position:relative;}
-.side-badge, .side-badge.left-badge, .side-badge.right-badge{top:4px;width:84px;min-width:0;max-width:none;}
+.side-badge, .side-badge.left-badge, .side-badge.right-badge{top:4px;width:var(--sidebadge-w,84px);min-width:0;max-width:none;}
 .side-badge.left-badge{left:4px;} .side-badge.right-badge{right:4px;}
 .seat.top{top:4px;gap:3px;}
 .seat.top .fan{width:var(--topfan-w,170px);height:58px;}
@@ -866,25 +866,43 @@ body.is-online .rematch-tb-room{display:inline;}
 .slot.s0{left:var(--s0x);top:var(--s0y);} .slot.s1{left:var(--s1x);top:var(--s1y);}
 .slot.s2{left:var(--s2x);top:var(--s2y);} .slot.s3{left:var(--s3x);top:var(--s3y);}
 .played-card .card{left:0;top:0;width:100%;height:100%;padding:4px 6px;}
-.played-card .card .r-top, .played-card .card .r-bot{font-size:calc(var(--tk-h,82px)*.2);}
-.played-card .card .r-top .s, .played-card .card .r-bot .s{font-size:calc(var(--tk-h,82px)*.17);}
-.played-card .card .center-sym{font-size:calc(var(--tk-h,82px)*.36);}
+.played-card .card .r-top, .played-card .card .r-bot{font-size:calc(var(--tk-h,82px)*.165);}
+/* Card faces: number and suit in two corners, regular pips in the middle (cardMiddle in JS). */
+.card .r-top, .card .r-bot{position:absolute;width:21%;display:flex;flex-direction:column;align-items:center;gap:.08em;line-height:1;text-align:center;font-family:'Rubik',sans-serif;}
+.card .r-top{left:3%;top:3%;} .card .r-bot{right:3%;bottom:3%;}
+.card .rk{display:block;letter-spacing:-.02em;} .card .rk.ten{letter-spacing:-.08em;transform:scaleX(.84);}
+.card .r-top .s, .card .r-bot .s{display:block;font-size:.76em;line-height:0;}
+.suit-ic{width:1em;height:1em;fill:currentColor;display:inline-block;pointer-events:none;}
+.card .center-sym{opacity:1;pointer-events:none;} .card .center-sym svg{width:100%;height:100%;fill:currentColor;}
+.card.illegal, #fan-0 .card.illegal{opacity:1;filter:brightness(.66) saturate(.7);} /* dimmed but solid, so the card beneath doesn't show through */
+.card .court{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.45;}
+.card .court-letter{font:800 42px 'Rubik',sans-serif;}
 
 #control-panel{position:absolute;left:8px;right:8px;bottom:var(--cp-bottom,140px);width:auto;max-width:540px;margin:0 auto;max-height:var(--cp-max,300px);
   z-index:90;padding:8px 10px 10px;border:1px solid rgba(212,175,90,.55);border-radius:14px;background:rgba(5,18,13,.96);box-shadow:0 10px 30px rgba(0,0,0,.5);}
 #control-panel h4{margin:0 0 7px;font-size:13.5px;line-height:1.35;}
 .suit-choice{flex-wrap:nowrap;gap:6px;margin-bottom:8px;}
 .suit-choice button{flex:1 1 0;min-width:0;padding:4px 2px;}
-.bid-row{display:flex;gap:7px;align-items:center;justify-content:center;}
-.bid-row .opt-btn{min-height:40px;padding:0 13px;white-space:nowrap;}
+#control-panel .suit-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;background:var(--cream);border:2px solid rgba(212,175,90,.7);}
+#control-panel .suit-btn.dark{color:#141414;} #control-panel .suit-btn.red{color:var(--brick);}
+#control-panel .suit-btn .suit-ic{width:28px;height:28px;}
+#control-panel .suit-btn small{display:block;color:#241a05;font-size:12px;line-height:1.1;}
+#control-panel .suit-btn.chosen{background:var(--gold-bright);border-color:#fff;box-shadow:0 0 0 2px var(--gold-bright);}
+.pass-row{display:flex;justify-content:center;margin-top:8px;}
+.count-row .opt-btn, .pass-row .opt-btn{min-height:40px;padding:0 16px;white-space:nowrap;flex:0 0 auto;}
+.pass-row .opt-btn{min-width:150px;}
 .count-row{margin:0;gap:7px;flex-wrap:nowrap;font-size:14px;}
-.count-row.off{visibility:hidden;}
+.count-row.off{opacity:.35;pointer-events:none;} /* waits for a suit; its place is kept */
 .count-row input[type=number]{width:56px;height:40px;padding:4px;}
 .num-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
 .num-row .opt-btn{min-width:0;height:40px;padding:0;font-size:16px;}
 .cp-inner{padding:0;margin:0 auto;}
 @media (orientation:portrait) and (max-height:600px){
   #game-header{height:32px;flex-basis:32px;padding:1px 8px;} .table-line{height:32px;flex-basis:32px;}
+  #control-panel{padding:6px 8px 7px;} #control-panel h4{margin-bottom:5px;font-size:13px;line-height:1.2;}
+  #control-panel .suit-btn{height:44px;min-height:44px;gap:0;} #control-panel .suit-btn .suit-ic{width:24px;height:24px;}
+  .suit-choice{margin-bottom:6px;} .pass-row{margin-top:6px;}
+  .count-row .opt-btn, .pass-row .opt-btn, .count-row input[type=number]{height:36px;min-height:36px;}
 }
 /* A phone on its side: header and message share one row, and badges sit beside the cards. */
 @media (orientation:landscape) and (max-height:480px){
@@ -893,11 +911,14 @@ body.is-online .rematch-tb-room{display:inline;}
   #table-wrap{grid-column:1/-1;min-height:0;}
   .seat.top{flex-direction:row;gap:8px;align-items:flex-start;}
   .seat.top .fan{height:50px;} .seat.top .fan .card.back{margin-top:0;}
-  #badge-0{position:absolute;right:calc(100% + 6px);bottom:14px;width:128px;height:46px;flex-direction:column;gap:2px;padding:3px 4px;}
-  #badge-0 .nm{max-width:100%;} #badge-0 .turn-dot{position:absolute;margin:3px;inset-inline-start:0;top:0;}
+  #badge-0{position:absolute;right:calc(100% + 6px);bottom:14px;width:128px;height:46px;min-width:128px;flex-direction:column;gap:2px;padding:3px 4px;}
+  #badge-0 .nm{max-width:calc(100% - 22px);} #badge-0 .turn-dot{position:absolute;margin:0;inset-inline-start:5px;top:6px;}
   #control-panel{padding:6px 10px;max-width:440px;} #control-panel h4{display:none;}
-  .suit-choice button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;}
-  .suit-choice{margin-bottom:6px;} .suit-choice button, .bid-row .opt-btn, .num-row .opt-btn, .count-row input[type=number]{height:36px;min-height:36px;}
+  /* No height for three rows here, so the number and PASS share the row under the suits. */
+  #cp-inner:has(.suit-choice){display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;}
+  .suit-choice{grid-column:1/-1;margin:0;} .pass-row{margin:0;} .pass-row .opt-btn{min-width:0;}
+  #control-panel .suit-btn{flex-direction:row;gap:7px;} #control-panel .suit-btn .suit-ic{width:24px;height:24px;}
+  #control-panel .suit-btn, .count-row .opt-btn, .pass-row .opt-btn, .num-row .opt-btn, .count-row input[type=number]{height:36px;min-height:36px;}
 }
 </style>
 <link rel="stylesheet" href="js/ui/common.css">
@@ -2207,7 +2228,11 @@ function layoutTable(){
   felt.__w = W; felt.__h = H;
   const set = (k,v)=>felt.style.setProperty(k, typeof v==='number' ? v.toFixed(1)+'px' : v);
   set('--own-gap', H>430 ? 12 : 4);
-  set('--topfan-w', Math.min(300, W - 2*(84+14)));
+  // Three name badges across the top with a clear gap between them at any width.
+  const wide = matchMedia('(orientation:landscape) and (max-height:480px)').matches;
+  const sideB = Math.max(72, Math.min(84, (W-8-136-20)/2));
+  set('--sidebadge-w', sideB); set('--topbadge-w', wide ? 136 : Math.min(136, W-8-2*sideB-16));
+  set('--topfan-w', Math.min(300, wide ? W-8-2*sideB-24-144 : W - 2*(84+14)));
   const top = document.getElementById('seat-2'), own = document.getElementById('seat-0');
   const midTop = top.offsetTop + top.offsetHeight, ownTop = own.offsetTop;
   const gap = 6, pad = 7, midH = ownTop - midTop - 2*pad;
@@ -2248,11 +2273,34 @@ function currentTrickPlayer(){
   return (S.leader + S.turnInTrick) % 4;
 }
 function suitClass(s){ return SUITS[s].color; }
+// Suit shapes are drawn, not typed: some phones turn the typed symbols into large emoji.
+const SUIT_PATH = [
+  'M12 1.5a5 5 0 0 0-4.6 7A5 5 0 1 0 11 15.6C10.8 18.6 9.8 21 7.6 22.5h8.8C14.2 21 13.2 18.6 13 15.6A5 5 0 1 0 16.6 8.5 5 5 0 0 0 12 1.5Z',
+  'M12 1 20 12 12 23 4 12Z',
+  'M12 22.5C5.5 17 1.5 12.8 1.5 8.2A5.6 5.6 0 0 1 12 5.4 5.6 5.6 0 0 1 22.5 8.2C22.5 12.8 18.5 17 12 22.5Z',
+  'M12 1.5C7.5 6.5 2 9.8 2 14.4a4.9 4.9 0 0 0 8.9 2.8C10.7 19.4 9.7 21.4 7.8 22.5h8.4c-1.9-1.1-2.9-3.1-3.1-5.3A4.9 4.9 0 0 0 22 14.4C22 9.8 16.5 6.5 12 1.5Z',
+];
+function suitIcon(s){ return `<svg class="suit-ic" viewBox="0 0 24 24" role="img" aria-label="${SUITS[s].name}"><title>${SUITS[s].name}</title><path d="${SUIT_PATH[s]}"/></svg>`; }
+// The middle of a card, on a 100x141 grid: the usual pip layout for 2-10, one large symbol for an
+// ace, a framed letter for J/Q/K. Pips stay clear of each other and of the corner numbers.
+const PIPS = (()=>{
+  const L=36.5, C=50, R=63.5, T=24, M=70.5, B=117, pair=(...ys)=>ys.flatMap(y=>[[L,y],[R,y]]);
+  return {2:[[C,T],[C,B]], 3:[[C,T],[C,M],[C,B]], 4:pair(T,B), 5:[...pair(T,B),[C,M]], 6:pair(T,M,B),
+    7:[...pair(T,M,B),[C,47]], 8:[...pair(T,M,B),[C,47],[C,94]], 9:[...pair(T,55,86,B),[C,M]], 10:[...pair(T,55,86,B),[C,39.5],[C,101.5]]};
+})();
+function cardMiddle(c){
+  const pip = (x,y,size)=>`<path class="pip" d="${SUIT_PATH[c.suit]}" transform="translate(${x} ${y})${y>71 && c.rank<=10 ? ' rotate(180)' : ''} scale(${size/24}) translate(-12 -12)"/>`;
+  let art;
+  if(c.rank===14) art = pip(50,70.5,48);
+  else if(c.rank>10) art = `<rect x="27" y="21" width="46" height="99" rx="5" class="court"/><text x="50" y="72" text-anchor="middle" class="court-letter">${RANK_LABEL(c.rank)}</text>`+pip(50,94,25);
+  else art = PIPS[c.rank].map(([x,y])=>pip(x,y, c.rank<=6 ? 18.5 : 15)).join('');
+  return `<svg viewBox="0 0 100 141" aria-hidden="true">${art}</svg>`;
+}
 function cardHTML(c, extraClass){
   return `<div class="card ${suitClass(c.suit)} ${extraClass||''}">
-    <div class="r-top">${RANK_LABEL(c.rank)}<span class="s">${SUITS[c.suit].sym}</span></div>
-    <div class="center-sym">${SUITS[c.suit].sym}</div>
-    <div class="r-bot">${RANK_LABEL(c.rank)}<span class="s">${SUITS[c.suit].sym}</span></div>
+    <div class="r-top"><span class="rk${c.rank===10?' ten':''}">${RANK_LABEL(c.rank)}</span><span class="s">${suitIcon(c.suit)}</span></div>
+    <div class="center-sym">${cardMiddle(c)}</div>
+    <div class="r-bot" aria-hidden="true"><span class="rk${c.rank===10?' ten':''}">${RANK_LABEL(c.rank)}</span><span class="s">${suitIcon(c.suit)}</span></div>
   </div>`;
 }
 function renderOwnFan(fan, actual){
@@ -2885,16 +2933,16 @@ function showTrumpBidUI(p){
   let suitBtns='';
   for(let s=0;s<4;s++){
     const min = minCountForSuit(s);
-    suitBtns += `<button class="opt-btn${SUITS[s].color==='red'?' redsuit':''}" style="color:${SUITS[s].color==='red'?'#ff9c90':'#faf4e6'}" onclick="selectBidSuit(${s})" id="sbtn-${s}">${SUITS[s].sym} ${SUITS[s].name}<small>מינ' ${min}</small></button>`;
+    suitBtns += `<button class="opt-btn suit-btn ${SUITS[s].color}" aria-label="${SUITS[s].name}, מינימום ${min}" title="${SUITS[s].name}" onclick="selectBidSuit(${s})" id="sbtn-${s}">${suitIcon(s)}<small>מינ' ${min}</small></button>`;
   }
   cp.innerHTML = `
     <h4>הכרזת שליט ${S.trumpBid? '(ההצעה הגבוהה: '+UI.ltr(S.trumpBid.count+' '+SUITS[S.trumpBid.suit].sym)+' של '+UI.esc(UI.iso(S.names[S.trumpBid.player]))+')':''}</h4>
     <div class="suit-choice">${suitBtns}</div>
-    <div class="bid-row"><div class="count-row off" id="count-row">
+    <div class="count-row off" id="count-row">
       <span>לקיחות:</span><input type="number" id="bid-count-inp" inputmode="numeric" aria-label="מספר לקיחות" />
       <button class="opt-btn" onclick="confirmTrumpBid(${p})">הצעה</button>
     </div>
-    <button class="opt-btn pass" onclick="humanTrumpPass(${p})">פס (PASS)</button></div>
+    <div class="pass-row"><button class="opt-btn pass" onclick="humanTrumpPass(${p})">פס <span dir="ltr">(PASS)</span></button></div>
   `;
 }
 function selectBidSuit(s){
