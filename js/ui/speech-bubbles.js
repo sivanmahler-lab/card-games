@@ -203,6 +203,8 @@ export function showThinkingBubble(){
 export function showReactionBubble(badgeId, name, kind, rng = Math.random){
   if(rng() >= REACTION_CHANCE) return; // missed the roll — stay silent, no bubble at all
   const line = pickLine(name, kind);
+  // Whist shows it in the message line above the table, so it never covers a played card.
+  if(window.tableSay && line){ window.tableSay(name, line); return; }
   showBubble(badgeId, line, { durationMs: 2000 });
 }
 

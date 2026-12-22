@@ -813,10 +813,6 @@ body.is-online .rematch-tb-room{display:inline;}
 }
 /* The picked card lifts and sits above its neighbours; so does its tap area (see addCardHit). */
 .card.status-selected{translate:0 -14px;}
-/* "Your turn" line right above the hand, during the tricks. */
-.card-confirm-hint{background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border:none;font-size:14.5px;font-weight:800;padding:7px 16px;
-  box-shadow:0 4px 14px rgba(0,0,0,.4),0 0 16px rgba(240,216,150,.45);}
-.card-confirm-hint.picked{background:#0a1410;color:var(--gold-bright);border:1px solid var(--gold-bright);}
 .opt-btn.chosen{background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#1a1204 !important;border-color:#fff7d8;box-shadow:0 0 0 2px #fff7d8;}
 .opt-btn.chosen.redsuit{color:#7a0f14 !important;}
 .suit-choice button{font-size:14px;min-height:44px;}
@@ -825,6 +821,84 @@ body.is-online .rematch-tb-room{display:inline;}
 .rr-missed, .rr-void-note{color:#ff9c90;}
 .online-box h2, .waiting-box h2{color:#7fd3c4;}
 .tb-room{color:#8fe0d0;}
+
+/* ---------- Fixed table layout (Dec 2026) ----------
+   Header, message line and table always take the same space, in every phase and on every turn.
+   Nothing inside the table is sized by its content: badges have a fixed size with room kept for
+   the bid and tricks pills, the bidding controls are a layer over the middle, and
+   layoutTable() (JS) places the seats and the four trick slots from the table's size alone. */
+#game-header{height:38px;flex:0 0 38px;padding:4px 8px;flex-wrap:nowrap;overflow:hidden;}
+.table-line{flex:0 0 38px;height:38px;margin:0 auto 4px;width:calc(100% - 16px);max-width:900px;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:0 12px;font-size:14.5px;font-weight:700;line-height:1.2;color:var(--cream);border-radius:12px;
+  border:1px solid rgba(212,175,90,.3);background:rgba(0,0,0,.4);overflow:hidden;}
+.table-line.mine{background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border-color:var(--gold-bright);font-weight:800;}
+.table-line.picked, .table-line.note{background:#0a1410;color:var(--gold-bright);border-color:var(--gold-bright);}
+#table-wrap{align-items:flex-start;padding:0 8px 6px;}
+#felt{width:100%;max-width:900px;height:100%;max-height:720px;min-height:0;}
+
+.name-badge{box-sizing:border-box;justify-content:center;}
+.name-badge.active{border-color:var(--gold-bright);box-shadow:0 0 0 2px var(--gold-bright),0 0 16px rgba(240,216,150,.55);}
+.name-badge .nm{overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.badge-stats{flex-direction:row;gap:4px;}
+.bid-badge, .tricks-badge{display:block;height:16px;line-height:16px;padding:0 6px;font-size:10.5px;text-align:center;}
+.bid-badge{min-width:50px;} .tricks-badge{min-width:60px;}
+.bid-badge:empty, .tricks-badge:empty{visibility:hidden;}
+#badge-0{width:260px;height:28px;padding:0 8px;}
+#badge-2{width:136px;height:44px;padding:3px 6px;flex-direction:column;gap:2px;}
+#badge-1, #badge-3{width:84px;height:60px;padding:3px 4px;flex-direction:column;gap:2px;}
+#badge-1 .badge-stats, #badge-3 .badge-stats{flex-direction:column;gap:2px;}
+#badge-1 .nm, #badge-3 .nm, #badge-2 .nm{max-width:100%;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;}
+#badge-1 .turn-dot, #badge-3 .turn-dot, #badge-2 .turn-dot{position:absolute;margin:3px;inset-inline-start:0;top:0;}
+#badge-1, #badge-2, #badge-3{position:relative;}
+.side-badge, .side-badge.left-badge, .side-badge.right-badge{top:4px;width:84px;min-width:0;max-width:none;}
+.side-badge.left-badge{left:4px;} .side-badge.right-badge{right:4px;}
+.seat.top{top:4px;gap:3px;}
+.seat.top .fan{width:var(--topfan-w,170px);height:58px;}
+.seat.top .fan .card.back{margin-top:-8px;}
+.seat.bottom{gap:var(--own-gap,4px);}
+.seat.top .card.back, .fan.side .card.back{width:36px;height:50px;border-radius:7px;}
+.fan.side, .fan.left-fan, .fan.right-fan{width:36px;top:70px;height:var(--side-h,120px);}
+.fan.left-fan{left:6px;} .fan.right-fan{right:6px;}
+
+#trick-area{top:var(--tk-y,50%);width:var(--tk-W,186px);height:var(--tk-H,170px);}
+.played-card, .slot{width:var(--tk-w,58px);height:var(--tk-h,82px);}
+.slot{position:absolute;transform:translate(-50%,-50%);border:1.5px dashed rgba(240,216,150,.2);border-radius:10px;}
+.slot.s0{left:var(--s0x);top:var(--s0y);} .slot.s1{left:var(--s1x);top:var(--s1y);}
+.slot.s2{left:var(--s2x);top:var(--s2y);} .slot.s3{left:var(--s3x);top:var(--s3y);}
+.played-card .card{left:0;top:0;width:100%;height:100%;padding:4px 6px;}
+.played-card .card .r-top, .played-card .card .r-bot{font-size:calc(var(--tk-h,82px)*.2);}
+.played-card .card .r-top .s, .played-card .card .r-bot .s{font-size:calc(var(--tk-h,82px)*.17);}
+.played-card .card .center-sym{font-size:calc(var(--tk-h,82px)*.36);}
+
+#control-panel{position:absolute;left:8px;right:8px;bottom:var(--cp-bottom,140px);width:auto;max-width:540px;margin:0 auto;max-height:var(--cp-max,300px);
+  z-index:90;padding:8px 10px 10px;border:1px solid rgba(212,175,90,.55);border-radius:14px;background:rgba(5,18,13,.96);box-shadow:0 10px 30px rgba(0,0,0,.5);}
+#control-panel h4{margin:0 0 7px;font-size:13.5px;line-height:1.35;}
+.suit-choice{flex-wrap:nowrap;gap:6px;margin-bottom:8px;}
+.suit-choice button{flex:1 1 0;min-width:0;padding:4px 2px;}
+.bid-row{display:flex;gap:7px;align-items:center;justify-content:center;}
+.bid-row .opt-btn{min-height:40px;padding:0 13px;white-space:nowrap;}
+.count-row{margin:0;gap:7px;flex-wrap:nowrap;font-size:14px;}
+.count-row.off{visibility:hidden;}
+.count-row input[type=number]{width:56px;height:40px;padding:4px;}
+.num-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.num-row .opt-btn{min-width:0;height:40px;padding:0;font-size:16px;}
+.cp-inner{padding:0;margin:0 auto;}
+@media (orientation:portrait) and (max-height:600px){
+  #game-header{height:32px;flex-basis:32px;padding:1px 8px;} .table-line{height:32px;flex-basis:32px;}
+}
+/* A phone on its side: header and message share one row, and badges sit beside the cards. */
+@media (orientation:landscape) and (max-height:480px){
+  #screen-game.active{display:grid;align-items:stretch;grid-template-columns:min(46%,320px) minmax(0,1fr);grid-template-rows:38px minmax(0,1fr);}
+  #game-header{height:36px;} .table-line{height:32px;margin:3px 8px;width:auto;max-width:none;}
+  #table-wrap{grid-column:1/-1;min-height:0;}
+  .seat.top{flex-direction:row;gap:8px;align-items:flex-start;}
+  .seat.top .fan{height:50px;} .seat.top .fan .card.back{margin-top:0;}
+  #badge-0{position:absolute;right:calc(100% + 6px);bottom:14px;width:128px;height:46px;flex-direction:column;gap:2px;padding:3px 4px;}
+  #badge-0 .nm{max-width:100%;} #badge-0 .turn-dot{position:absolute;margin:3px;inset-inline-start:0;top:0;}
+  #control-panel{padding:6px 10px;max-width:440px;} #control-panel h4{display:none;}
+  .suit-choice button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;}
+  .suit-choice{margin-bottom:6px;} .suit-choice button, .bid-row .opt-btn, .num-row .opt-btn, .count-row input[type=number]{height:36px;min-height:36px;}
+}
 </style>
 <link rel="stylesheet" href="js/ui/common.css">
 <script src="js/ui/common.js"></script>
@@ -1025,13 +1099,14 @@ body.is-online .rematch-tb-room{display:inline;}
       <div class="pill round" id="pill-round">סיבוב 1</div>
       <div class="pill trump" id="pill-trump" style="display:none;"></div>
     </div>
+    <!-- The one place for messages during a game: whose turn it is, and short notices. Fixed height. -->
+    <div class="table-line" id="card-confirm-hint" role="status" aria-live="polite"></div>
     <div id="table-wrap">
       <div id="felt">
 
         <div class="seat bottom" id="seat-0">
           <div class="name-badge" id="badge-0"><span class="turn-dot"></span><span class="nm"></span><div class="badge-stats"><span class="bid-badge" id="bid-0"></span><span class="tricks-badge" id="tricks-0"></span></div></div>
           <div class="fan" id="fan-0"></div>
-          <div class="card-confirm-hint" id="card-confirm-hint" role="status"></div>
         </div>
         <div class="side-badge left-badge" id="seat-1">
           <div class="name-badge" id="badge-1"><span class="turn-dot"></span><span class="nm"></span><div class="badge-stats"><span class="bid-badge" id="bid-1"></span><span class="tricks-badge" id="tricks-1"></span></div></div>
@@ -1046,11 +1121,12 @@ body.is-online .rematch-tb-room{display:inline;}
         </div>
         <div class="fan side right-fan" id="fan-3"></div>
 
-        <div id="trick-area"></div>
+        <div id="trick-area"><i class="slot s0"></i><i class="slot s1"></i><i class="slot s2"></i><i class="slot s3"></i></div>
+        <!-- Bidding controls: a layer over the middle of the table, which is empty while bidding -->
+        <div id="control-panel">
+          <div class="cp-inner" id="cp-inner"></div>
+        </div>
       </div>
-    </div>
-    <div id="control-panel">
-      <div class="cp-inner" id="cp-inner"></div>
     </div>
   </div>
 
@@ -1709,7 +1785,22 @@ function showConfirmBox(title, sub, onYes){
   bg.querySelector('#confirm-no').onclick = ()=>{ bg.remove(); };
   bg.onclick = (e)=>{ if(e.target===bg) bg.remove(); };
 }
+// A short notice during a game replaces the message line above the table for a moment, so it never
+// covers cards. Everywhere else (menus, or with a window open) it is the usual floating message.
+let _noteTimer = null, _noteOn = false;
+function tableNote(msg, duration=1800){
+  const el = document.getElementById('card-confirm-hint');
+  clearTimeout(_noteTimer);
+  _noteOn = true;
+  el.className = 'table-line note';
+  el.textContent = msg;
+  _noteTimer = setTimeout(clearTableNote, duration);
+}
+function clearTableNote(){ clearTimeout(_noteTimer); _noteOn = false; if(S) updateTurnBanner(); }
+// A bot's rare one-line reaction (js/ui/speech-bubbles.js) is shown there too, after any notice.
+window.tableSay = (name, line)=> setTimeout(()=>{ if(S && document.body.classList.contains('in-game')) tableNote(UI.iso(name)+': "'+line+'"', 1700); }, 1000);
 function showToast(msg, duration=1800){
+  if(document.body.classList.contains('in-game') && !document.querySelector('.modal-bg.show')){ tableNote(msg, duration); return; }
   document.querySelectorAll('.toast-msg').forEach(x=>x.remove());
   const t=document.createElement('div');
   t.className='toast-msg'; t.setAttribute('role','status');
@@ -2065,6 +2156,7 @@ function startRound(){
 
 /* ============================= RENDER: TABLE ============================= */
 function renderTable(){
+  layoutTable();
   for(let actual=0;actual<4;actual++){
     const disp = displayFor(actual);
     const badge = document.getElementById('badge-'+disp);
@@ -2096,9 +2188,6 @@ function renderTable(){
   }
   updateTurnBanner();
   renderTrickArea();
-  positionSideBadges();
-  [1,3].forEach(d=>{ const n = (S.hands[seatFor(d)]||[]).length; if(n) renderBackFan(document.getElementById('fan-'+d), d, n); }); // re-space to the height just set
-  requestAnimationFrame(positionSideBadges);
 
   // Host pushes state after every render so clients stay in sync
   if(isOnline && isHost) pushStateToFirebase();
@@ -2109,38 +2198,45 @@ function renderTable(){
   saveGame();
 }
 
-function positionSideBadges(){
-  try{
-    const felt = document.getElementById('felt');
-    const feltH = felt.clientHeight;
-    [[1,'fan-1','seat-1'],[3,'fan-3','seat-3']].forEach(([p,fanId,badgeId])=>{
-      const fanEl = document.getElementById(fanId);
-      const badgeWrap = document.getElementById(badgeId);
-      if(!fanEl || !badgeWrap) return;
-      // No overlap, ever: the fan must start strictly BELOW the badge's own bottom edge, with a
-      // real gap — the previous version deliberately subtracted an "overlap" amount so the fan
-      // started partway UP the badge, which is exactly what let the fan visually cover the
-      // badge's bottom row (the "לקח/ה: N" tricks-won line) on any viewport short enough for the
-      // two to compete for vertical space. badgeH + 8 is a fixed, guaranteed 8px gap — never a
-      // negative one.
-      // The side seat also starts below the top player's cards and ends above the own hand: on a
-      // short screen the side fan gets shorter instead of sliding under its neighbours.
-      const top = document.getElementById('seat-2'), own = document.getElementById('seat-0');
-      const minTop = top.offsetTop + top.offsetHeight + 6;
-      const badgeH = badgeWrap.offsetHeight || 30;
-      fanEl.style.height = '';
-      const room = feltH - 6 - own.offsetHeight - minTop - badgeH - 8;
-      const fanH = Math.max(64, Math.min(fanEl.offsetHeight || 220, room));
-      fanEl.style.visibility = room<52 ? 'hidden' : ''; // no room at all: the name badge is enough
-      if(fanH < fanEl.offsetHeight) fanEl.style.height = fanH + 'px';
-      const totalH = fanH + badgeH + 8;
-      const startTop = Math.max(minTop, Math.min((feltH - totalH) / 2, feltH - 6 - own.offsetHeight - totalH));
-      badgeWrap.style.top = startTop + 'px';
-      fanEl.style.top = (startTop + badgeH + 8) + 'px';
-    });
-  } catch(e){}
+// Places the seats, the side fans, the four trick slots and the bidding layer. Depends only on the
+// size of the table, never on the phase or on whose turn it is, so nothing moves during a game.
+function layoutTable(){
+  const felt = document.getElementById('felt');
+  const W = felt.clientWidth, H = felt.clientHeight;
+  if(!W || !H || (felt.__w===W && felt.__h===H)) return false;
+  felt.__w = W; felt.__h = H;
+  const set = (k,v)=>felt.style.setProperty(k, typeof v==='number' ? v.toFixed(1)+'px' : v);
+  set('--own-gap', H>430 ? 12 : 4);
+  set('--topfan-w', Math.min(300, W - 2*(84+14)));
+  const top = document.getElementById('seat-2'), own = document.getElementById('seat-0');
+  const midTop = top.offsetTop + top.offsetHeight, ownTop = own.offsetTop;
+  const gap = 6, pad = 7, midH = ownTop - midTop - 2*pad;
+  // Slots: top and bottom players in the middle column, side players on both sides at half height.
+  let h = Math.min(104, (midH-gap)/2, ((W - 2*52 - 2*gap)/3)/0.707), w = h*0.707, pos, aw, ah;
+  if(h >= 58){
+    aw = 3*w+2*gap; ah = 2*h+gap;
+    pos = [[aw/2, ah-h/2], [w/2, ah/2], [aw/2, h/2], [aw-w/2, ah/2]];
+  } else { // a phone on its side: one row, left / top / own / right
+    h = Math.max(44, Math.min(96, midH-18)); // room for a lifted card in the hand below
+     w = h*0.707; aw = 4*w+3*gap; ah = h;
+    const x = k => w/2 + k*(w+gap);
+    pos = [[x(2),h/2],[x(0),h/2],[x(1),h/2],[x(3),h/2]];
+  }
+  set('--tk-w', w); set('--tk-h', h); set('--tk-W', aw); set('--tk-H', ah);
+  set('--tk-y', midTop + pad + (h===ah ? h/2 : midH/2));
+  pos.forEach((p,i)=>{ set('--s'+i+'x', p[0]); set('--s'+i+'y', p[1]); });
+  const fanTop = ownTop + document.getElementById('fan-0').offsetTop;
+  set('--side-h', Math.max(50, Math.min(190, fanTop - 70 - 8)));
+  set('--cp-bottom', H - ownTop + 5); set('--cp-max', ownTop - 10);
+  return true;
 }
-window.addEventListener('resize', ()=>{ if(S) positionSideBadges(); });
+function relayoutTable(){
+  if(!S || !layoutTable()) return;
+  const own = document.getElementById('fan-0');
+  own.dataset.ownFanSig = ''; own.dataset.ownFanHandSig = '';
+  for(let d=0; d<4; d++){ const a = seatFor(d), n = (S.hands[a]||[]).length; if(d===0) renderOwnFan(own, a); else renderBackFan(document.getElementById('fan-'+d), d, n); }
+}
+window.addEventListener('resize', relayoutTable);
 
 function isCurrentActor(actual){
   if(S.phase==='trump-bidding') return S.bidTurn===actual && !S.passedBidders.includes(actual) && S.activeBidders.includes(actual);
@@ -2168,8 +2264,6 @@ function renderOwnFan(fan, actual){
   const hand = S.hands[actual] || [];
   const n = hand.length;
   if(n===0){
-    const hint = document.getElementById('card-confirm-hint');
-    if(hint) hint.classList.remove('show');
     // Actually clear the fan's DOM, not just the bookkeeping below — this branch used to return
     // immediately without ever touching fan's children at all, which is exactly what left a
     // "ghost" card behind: the normal reconciliation loop further down (existingByKey / "remove
@@ -2436,15 +2530,25 @@ function whyIllegal(c){
   const led = SUITS[S.currentTrick[0].card.suit];
   return 'חייבים לשחק '+led.name+' '+led.sym+' כל עוד יש לכם';
 }
-// The line above the hand while tricks are played: whose move it is, and what the next tap does.
+// The message line above the table: whose move it is, and what the next tap does.
+let _wasMine = false;
 function updateTurnBanner(){
   const el = document.getElementById('card-confirm-hint');
   if(!el) return;
   const me = seatFor(0);
-  const mine = S.phase==='playing' && S.currentTrick.length<4 && currentTrickPlayer()===me && S.isHuman[me] && (S.hands[me]||[]).length>0;
-  el.classList.toggle('show', mine);
-  el.classList.toggle('picked', mine && !!selectedCard);
-  el.textContent = selectedCard ? 'הקישו שוב על הקלף כדי לזרוק' : '🎯 התור שלכם! בחרו קלף';
+  const actor = [0,1,2,3].find(isCurrentActor);
+  const mine = actor===me && !!S.isHuman[me] && (S.phase!=='playing' || (S.hands[me]||[]).length>0);
+  const picked = mine && S.phase==='playing' && !!selectedCard;
+  // My turn cuts a notice short (still long enough to read); a card I just picked replaces it at once.
+  // "One moment, it's X's turn" is simply no longer true, so it goes at once too.
+  if(_noteOn && (picked || (mine && el.textContent.startsWith('עוד רגע')))){ clearTimeout(_noteTimer); _noteOn = false; }
+  else if(_noteOn && mine && !_wasMine){ clearTimeout(_noteTimer); _noteTimer = setTimeout(clearTableNote, 1200); }
+  _wasMine = mine;
+  if(_noteOn) return;
+  el.className = 'table-line'+(picked ? ' picked' : mine ? ' mine' : '');
+  el.textContent = picked ? 'הקישו שוב על הקלף כדי לזרוק'
+    : mine ? (S.phase==='trump-bidding' ? '🎯 התור שלכם! הכריזו שליט או פס' : S.phase==='trick-bidding' ? '🎯 התור שלכם! כמה לקיחות תיקחו?' : '🎯 התור שלכם! בחרו קלף')
+    : actor!==undefined ? 'עכשיו התור של '+UI.iso(S.names[actor]) : '';
 }
 // Tapping the hand when it isn't your turn says whose turn it is.
 document.getElementById('felt').addEventListener('click', e=>{
@@ -2595,10 +2699,8 @@ function renderTrickArea(){
   const sig = S.currentTrick.map(pc=>pc.player+':'+pc.card.suit+pc.card.rank).join('|');
   if(area.dataset.trickSig === sig) return;
   area.dataset.trickSig = sig;
-  // Percentages are relative to #trick-area's own box (now a small, safely-centered 52%x40%
-  // slice of the felt — see its CSS comment), not the whole felt, so these four positions form
-  // a tight diamond that never reaches the top/side seats' badges or fans.
-  const dispPositions = { 0:{left:'50%',top:'74%'}, 1:{left:'18%',top:'50%'}, 2:{left:'50%',top:'26%'}, 3:{left:'82%',top:'50%'} };
+  // One fixed slot per seat; the positions come from layoutTable().
+  const slotPos = d => ({left:`var(--s${d}x)`, top:`var(--s${d}y)`});
 
   const existingByPlayer = new Map();
   Array.from(area.children).forEach(el=>{
@@ -2614,7 +2716,7 @@ function renderTrickArea(){
   S.currentTrick.forEach(pc=>{
     if(existingByPlayer.has(pc.player)) return; // already on the table — leave it exactly as is
     const disp = displayFor(pc.player);
-    const pos = dispPositions[disp];
+    const pos = slotPos(disp);
     const wrap = document.createElement('div');
     wrap.className='played-card';
     wrap.dataset.trickPlayer = pc.player;
@@ -2759,7 +2861,6 @@ function advanceTrumpBidding(){
     }
     if(isOnline && isHost && p!==myOnlineSeat){
       // Remote human's turn — push state and wait for their action
-      showToast(`⏳ מחכים: ${UI.iso(S.names[p])}`, 3000);
       waitForRemoteAction(p);
       return;
     }
@@ -2789,17 +2890,17 @@ function showTrumpBidUI(p){
   cp.innerHTML = `
     <h4>הכרזת שליט ${S.trumpBid? '(ההצעה הגבוהה: '+UI.ltr(S.trumpBid.count+' '+SUITS[S.trumpBid.suit].sym)+' של '+UI.esc(UI.iso(S.names[S.trumpBid.player]))+')':''}</h4>
     <div class="suit-choice">${suitBtns}</div>
-    <div class="count-row" id="count-row" style="display:none;">
-      <span>מספר לקיחות:</span><input type="number" id="bid-count-inp" inputmode="numeric" aria-label="מספר לקיחות" />
+    <div class="bid-row"><div class="count-row off" id="count-row">
+      <span>לקיחות:</span><input type="number" id="bid-count-inp" inputmode="numeric" aria-label="מספר לקיחות" />
       <button class="opt-btn" onclick="confirmTrumpBid(${p})">הצעה</button>
     </div>
-    <div class="opt-row"><button class="opt-btn pass" onclick="humanTrumpPass(${p})">פס (PASS)</button></div>
+    <button class="opt-btn pass" onclick="humanTrumpPass(${p})">פס (PASS)</button></div>
   `;
 }
 function selectBidSuit(s){
   chosenBidSuit = s;
   document.querySelectorAll('.suit-choice .opt-btn').forEach((b,i)=>b.classList.toggle('chosen', i===s));
-  document.getElementById('count-row').style.display='flex';
+  document.getElementById('count-row').classList.remove('off');
   const inp = document.getElementById('bid-count-inp');
   inp.min = minCountForSuit(s); inp.max=13; inp.value=minCountForSuit(s);
 }
@@ -2936,7 +3037,6 @@ function advanceTrickBidding(){
       return;
     }
     if(isOnline && isHost && p!==myOnlineSeat){
-      showToast(`⏳ מחכים: ${UI.iso(S.names[p])}`, 3000);
       waitForRemoteAction(p);
       return;
     }
@@ -2949,13 +3049,9 @@ function advanceTrickBidding(){
   }
 }
 function showDeclareSummary(cb){
-  const felt = document.getElementById('felt');
-  const box = document.createElement('div');
-  box.className='declare-summary';
-  box.innerHTML = `<div class="ds-title">${S.roundType==='UP'?'UP ⬆ — מחסור בלקיחות':'UNDER ⬇ — עודף לקיחות'}</div>
-    <div class="ds-rows">${[0,1,2,3].map(p=>`<div>${UI.esc(UI.iso(S.names[p]))}: <b style="color:var(--gold-bright)">${S.bids[p]}</b></div>`).join('')}</div>`;
-  felt.appendChild(box);
-  setTimeout(()=>{ box.remove(); cb(); }, 1900);
+  // Everyone's bid is on their badge; the line above the table adds what kind of round it is.
+  tableNote(S.roundType==='UP' ? 'UP ⬆ מחסור בלקיחות: נלחמים על כל אחת' : 'UNDER ⬇ עודף לקיחות: מנסים להתחמק', 1900);
+  setTimeout(cb, 1900);
 }
 function forbiddenLastValue(){
   if(S.declareIdx!==3) return null;
@@ -2976,7 +3072,7 @@ function showDeclareUI(p){
   }
   cp.innerHTML = `
     <h4>כמה לקיחות תיקחו? (שליט: ${SUITS[S.trumpSuit].sym} ${SUITS[S.trumpSuit].name})${isTrumpWinner?' — מינימום '+minVal:''}${forbid!==null?' — אסור לבחור '+forbid:''}</h4>
-    <div class="opt-row">${btns}</div>
+    <div class="num-row">${btns}</div>
   `;
 }
 function confirmDeclare(p, v){
@@ -3142,7 +3238,6 @@ function advancePlaying(){
       return;
     }
     if(isOnline && isHost && p!==myOnlineSeat){
-      showToast(`⏳ מחכים: ${UI.iso(S.names[p])}`, 3000);
       waitForRemoteAction(p);
       return;
     }
@@ -3158,8 +3253,6 @@ function advancePlaying(){
 function playHumanCard(c){
   if(isOnline && !isHost){
     selectedCard = null;
-    const hint = document.getElementById('card-confirm-hint');
-    if(hint) hint.classList.remove('show');
     submitRemoteAction('play', {card:{suit:c.suit, rank:c.rank}});
     hideControlPanel();
     showToast('✅ קלף נשלח...');
@@ -3489,11 +3582,9 @@ function resolveTrick(){
   try{
     const badge = document.getElementById('badge-'+displayFor(winnerPlayer));
     if(badge) badge.classList.add('trick-winner');
-    const area = document.getElementById('trick-area');
-    const ann = document.createElement('div');
-    ann.className='trick-winner-ann';
-    ann.textContent = winnerPlayer===myOnlineSeat ? '🏆 הלקיחה שלכם' : '🏆 הלקיחה של '+UI.iso(S.names[winnerPlayer]);
-    if(area) area.appendChild(ann);
+    // Said in the line above the table, so all four cards stay in view.
+    const wonText = winnerPlayer===myOnlineSeat ? '🏆 הלקיחה שלכם' : '🏆 הלקיחה של '+UI.iso(S.names[winnerPlayer]);
+    tableNote(wonText, 1500);
     // Dramatic-moment reaction #2: a surprise win — this bot already had at least as many
     // tricks as it bid (S.tricksWon[winnerPlayer] not yet incremented for THIS trick at this
     // point), so winning another one is an unwanted extra that risks blowing a made contract.
