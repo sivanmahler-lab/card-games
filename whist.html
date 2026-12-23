@@ -48,7 +48,7 @@
         <div class="mode-card" role="button" tabindex="0" onclick="chooseMode('computer')"><h3>מול המחשב</h3><p>אתם ועוד שלושה שחקנים של המחשב</p></div>
       </div>
       <button class="btn-secondary" onclick="openInstructions()">איך משחקים?</button>
-      <button class="btn-secondary" onclick="goHub()">חזרה לסלון קלפים</button>
+      <div class="ways-out"><button class="btn-secondary" onclick="goHub()">ללובי הקלפים</button><button class="btn-secondary" onclick="goHome()">לדף הבית</button></div>
     </div>
   </div>
 
@@ -60,18 +60,18 @@
       <p class="sub">כל אחד מהטלפון שלו. אפשר להציג את השולחן בטלוויזיה.</p>
       <div class="field"><label for="online-name">השם שלכם</label><input id="online-name" maxlength="12" placeholder="כתבו שם" autocomplete="off" name="whist-online-name-nofill" oninput="saveMyName(this.value.trim())"></div>
       <div class="online-actions-row" id="online-actions-row">
-        <button class="btn-primary" id="create-room-btn" onclick="createRoom()">פותחים חדר</button>
+        <button class="btn-primary" id="create-room-btn" onclick="createRoom()">פותחים שולחן</button>
         <button class="btn-primary" id="show-join-btn" onclick="toggleJoinRow()">יש לי קוד</button>
       </div>
       <div class="field" id="join-row-wrap" style="display:none;">
         <div class="join-row">
-          <input id="join-code" aria-label="קוד חדר" autocomplete="off" dir="ltr" style="text-align:center;" placeholder="&rlm;קוד חדר, 6 תווים" maxlength="6" oninput="this.value=this.value.toUpperCase()">
+          <input id="join-code" aria-label="קוד הערב" autocomplete="off" dir="ltr" style="text-align:center;" placeholder="&rlm;קוד הערב, 6 תווים" maxlength="6" oninput="this.value=this.value.toUpperCase()">
           <button class="btn-primary" id="join-room-btn" onclick="joinRoom()">נכנסים</button>
         </div>
       </div>
       <div class="online-msg" id="online-msg" role="status" aria-live="polite"></div>
       <!-- Shown only after opening a shared link (?room=CODE), for someone who wanted to open a room instead -->
-      <button class="btn-secondary" id="create-room-link" onclick="createRoom()" style="display:none;">פתיחת חדר חדש במקום</button>
+      <button class="btn-secondary" id="create-room-link" onclick="createRoom()" style="display:none;">פתיחת שולחן חדש במקום</button>
       <button class="btn-secondary" onclick="goLobby()">חזרה</button>
     </div>
   </div>
@@ -80,14 +80,15 @@
     <div class="waiting-box">
       <h2>מחכים לחברים</h2>
       <div class="room-code-display" id="waiting-code" onclick="copyRoomCode()" title="העתקת הקוד" role="button" tabindex="0" dir="ltr">------</div>
-      <div class="room-code-hint">זה קוד החדר. נגיעה בו מעתיקה אותו.</div>
+      <div class="room-code-hint">זה קוד הערב. נגיעה בו מעתיקה אותו.</div>
       <button class="whatsapp-share-btn" onclick="shareRoomWhatsapp()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.43 1.32 4.94L2.05 22l5.28-1.38a9.87 9.87 0 0 0 4.71 1.2h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2z"/></svg>שליחת קישור לחברים</button>
       <div class="players-list" id="waiting-players"></div>
       <button class="btn-secondary" onclick="changeMyLook()">להחליף דמות</button>
-      <div class="tv-hint"><b>רוצים שולחן בטלוויזיה?</b> פותחים בה את salongames.co.il, נכנסים לסלון קלפים, בוחרים "שולחן בטלוויזיה" ומקלידים את הקוד. הקלפים שביד נשארים רק בטלפון.</div>
+      <div class="tv-hint"><b>רוצים שולחן בטלוויזיה?</b> פותחים בה את salongames.co.il, נכנסים לסלון קלפים ובוחרים "שולחן בטלוויזיה" ומקלידים את הקוד. הקלפים שביד נשארים רק בטלפון.</div>
       <div class="waiting-status" id="waiting-status"></div>
       <button class="btn-primary" id="start-room-btn" onclick="startOnlineHostGame()" style="display:none;">מתחילים</button>
-      <button class="btn-secondary" onclick="leaveRoom()">יציאה מהחדר</button>
+      <button class="btn-secondary" onclick="leaveRoom()">יציאה מהשולחן</button>
+      <div class="ways-out"><button class="btn-secondary" onclick="goHub()">ללובי הקלפים</button><button class="btn-secondary" onclick="goHome()">לדף הבית</button></div>
     </div>
   </div>
 
@@ -121,7 +122,8 @@
     <div class="menu-list">
       <button class="btn-secondary" onclick="closeMenu(); openInstructions()">איך משחקים?</button>
       <button class="btn-secondary" onclick="closeMenu(); newGame()">משחק חדש</button>
-      <button class="btn-secondary" onclick="closeMenu(); goHub()">יציאה לסלון קלפים</button>
+      <button class="btn-secondary" onclick="closeMenu(); askOut(goHub)">ללובי הקלפים</button>
+      <button class="btn-secondary" onclick="closeMenu(); askOut(goHome)">לדף הבית</button>
       <button class="btn-primary" onclick="closeMenu()">סגירה</button>
     </div>
   </div>
@@ -162,7 +164,7 @@
 document.getElementById('splash-back').innerHTML = Salon.cardBack;
 document.getElementById('hero').innerHTML = Salon.hero('whist');
 document.querySelectorAll('#hand').forEach(el=>el.insertAdjacentHTML('afterbegin', Salon.edge+Salon.edge));
-function openMenu(){ const c = isOnline && roomCode ? roomCode : ''; document.getElementById('menu-room').innerHTML = c ? 'קוד החדר, גם לטלוויזיה: <b dir="ltr">'+c+'</b>' : ''; document.getElementById('menu-modal').classList.add('show'); }
+function openMenu(){ const c = isOnline && roomCode ? roomCode : ''; document.getElementById('menu-room').innerHTML = c ? 'קוד הערב, גם לטלוויזיה: <b dir="ltr">'+c+'</b>' : ''; document.getElementById('menu-modal').classList.add('show'); }
 function closeMenu(){ document.getElementById('menu-modal').classList.remove('show'); }
 </script>
 
@@ -602,6 +604,15 @@ function leaveToHub(){ closeRoundEnd(); if(!isOnline) clearSavedGame(); goHub();
 function goHub(){
   cleanupOnlineListeners();
   window.location.href = './index.html';
+}
+function goHome(){
+  cleanupOnlineListeners();
+  window.location.href = UI.HOME;
+}
+// Leaving in the middle of a game keeps the place, and says so first.
+function askOut(go){
+  const online = isOnline && roomCode;
+  showConfirmBox('לצאת באמצע המשחק?', online ? 'המקום שלכם נשמר. חוזרים עם קוד הערב '+roomCode+' ובאותו שם.' : 'המשחק נשמר, ואפשר להמשיך אותו אחר כך.', go);
 }
 // "Start a new game" needs mutual consent only when at least 2 real people are actually
 // sharing the table online — restarting a solo vs-computer game, or an online room where every
@@ -2218,7 +2229,7 @@ function showOnlineRejoinModal(sess, onYes, onNo){
       + '<button type="button" class="btn-primary" id="online-rejoin-yes">חזרה למשחק</button><button type="button" class="btn-secondary" id="online-rejoin-no">לא עכשיו</button></div>';
     document.body.appendChild(bg);
   }
-  bg.querySelector('#online-rejoin-sub').textContent = 'בחדר '+UI.ltr(sess.code)+', בשם '+UI.iso(sess.name)+'. לחזור למקום שלכם בשולחן?';
+  bg.querySelector('#online-rejoin-sub').textContent = 'קוד הערב '+UI.ltr(sess.code)+', בשם '+UI.iso(sess.name)+'. לחזור למקום שלכם בשולחן?';
   bg.querySelector('#online-rejoin-yes').onclick = ()=>{ bg.classList.remove('show'); onYes(); };
   bg.querySelector('#online-rejoin-no').onclick = ()=>{ bg.classList.remove('show'); if(onNo) onNo(); };
   bg.classList.add('show');
@@ -2321,25 +2332,25 @@ function createRoom(){
       players:{ 0:{name:myName, joined:true, present:true, look:Salon.myLook()} }
     }));
     enterRoom(ref, code, 0, true, myName);
-    sendAdminAlert(`🎴 וויסט - חדר חדש נפתח: ${myName}`);
+    sendAdminAlert(`🎴 וויסט - שולחן חדש נפתח: ${myName}`);
   });
 }
 function joinRoom(){
   const code = document.getElementById('join-code').value.trim().toUpperCase();
-  if(!/^[A-Z0-9]{6}$/.test(code)){ onlineFail('קוד חדר הוא 6 אותיות באנגלית או ספרות'); return; }
+  if(!/^[A-Z0-9]{6}$/.test(code)){ onlineFail('קוד הערב הוא 6 אותיות באנגלית או ספרות'); return; }
   const myName = readOnlineName();
   if(!myName) return;
   return onlineAction('מצטרפים לחדר...', async ()=>{
     const ref = fbDb.ref('rooms/'+code);
     const data = (await UI.net(ref.once('value'))).val();
-    if(!data || !data.meta){ onlineFail('לא מצאנו חדר עם הקוד '+UI.ltr(code)+'. בדקו את הקוד ונסו שוב.'); return; }
-    if(data.meta.status==='closed'){ onlineFail('החדר הזה נסגר. אפשר לפתוח חדר חדש.'); return; }
-    if(isRoomStale(data)){ onlineFail('החדר הזה כבר לא פעיל. אפשר לפתוח חדר חדש.'); ref.remove().catch(()=>{}); return; }
+    if(!data || !data.meta){ onlineFail('לא מצאנו שולחן עם הקוד '+UI.ltr(code)+'. בדקו את הקוד ונסו שוב.'); return; }
+    if(data.meta.status==='closed'){ onlineFail('השולחן הזה נסגר. אפשר לפתוח שולחן חדש.'); return; }
+    if(isRoomStale(data)){ onlineFail('השולחן הזה כבר לא פעיל. אפשר לפתוח שולחן חדש.'); ref.remove().catch(()=>{}); return; }
     // Coming back: a seat already held under this name goes back to this player (see rejoinSeat).
     const rejoin = findRejoinSeat(code, data.players||{}, myName);
     if(rejoin>=0){ await rejoinSeat(code, rejoin, myName, data); UI.onlineMsg(''); return; }
     if(rejoin===-2){ onlineFail('השם הזה כבר מחובר לחדר. בחרו שם אחר, ואם זה המקום שלכם נסו שוב בעוד כמה שניות.'); return; }
-    if(data.meta.status!=='waiting'){ onlineFail('המשחק בחדר הזה כבר התחיל. לחזרה למקום שלכם, היכנסו באותו שם ששיחקתם בו.'); return; }
+    if(data.meta.status!=='waiting'){ onlineFail('המשחק בשולחן הזה כבר התחיל. לחזרה למקום שלכם, היכנסו באותו שם ששיחקתם בו.'); return; }
     // A transaction per seat, so two people joining at the same moment never get the same one.
     for(let seat=1; seat<4; seat++){
       const res = await UI.net(ref.child('players/'+seat).transaction(cur=> (cur && cur.joined) ? undefined : {name:myName, joined:true, present:true, look:Salon.myLook()}));
@@ -2349,7 +2360,7 @@ function joinRoom(){
       sendAdminAlert(`👥 וויסט - הצטרפות לחדר: ${myName}`);
       return;
     }
-    onlineFail('החדר מלא: כבר יש בו 4 שחקנים.');
+    onlineFail('השולחן מלא: כבר יש בו 4 שחקנים.');
   });
 }
 function leaveRoom(){
@@ -2379,7 +2390,7 @@ function showWaitingScreen(){
     const count = Object.values(players).filter(p=>p&&p.joined).length;
     const startBtn = document.getElementById('start-room-btn');
     document.getElementById('waiting-status').textContent = count<2 ? 'צריך עוד שחקן אחד לפחות'
-      : (count<4 ? 'המחשב ישלים '+(4-count===1 ? 'שחקן אחד' : (4-count)+' שחקנים') : 'כולם כאן')+(isHost ? '' : '. מחכים שמי שפתח את החדר יתחיל');
+      : (count<4 ? 'המחשב ישלים '+(4-count===1 ? 'שחקן אחד' : (4-count)+' שחקנים') : 'כולם כאן')+(isHost ? '' : '. מחכים שמי שפתח את השולחן יתחיל');
     startBtn.disabled = !isHost || count<2;
   });
   _playersListenerOff = ()=>playersRef.off('value', playersHandler);
@@ -2436,7 +2447,7 @@ function showWaitingScreen(){
     const statusRef = roomRef.child('meta/status');
     const statusHandler = statusRef.on('value', snap=>{
       if(clientGameStarted) return;
-      if(snap.val()==='closed'){ clearOnlineSession(); roomRef=null; goLobby(); showToast('החדר נסגר. אפשר לפתוח חדר חדש', 3500); return; }
+      if(snap.val()==='closed'){ clearOnlineSession(); roomRef=null; goLobby(); showToast('השולחן נסגר. אפשר לפתוח שולחן חדש', 3500); return; }
       if(snap.val()!=='playing') return;
       roomRef.child('gameState').once('value').then(gsSnap=>{ tryStart(gsSnap.val()); });
     }, err=>{
@@ -2474,7 +2485,7 @@ function copyRoomCode(){
     navigator.clipboard.writeText(roomCode);
     showToast('הקוד הועתק: '+UI.ltr(roomCode));
   } catch(e){
-    showToast('קוד החדר: '+roomCode, 3000);
+    showToast('קוד הערב: '+roomCode, 3000);
   }
 }
 

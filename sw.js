@@ -4,7 +4,7 @@
 // way, so this deliberately does NOT try to cache or intercept anything Firebase-related.
 // Bump this number whenever a deploy must not be served from an old cache: the activate handler
 // below deletes every cache whose name differs from this one.
-const CACHE_NAME = 'card-games-v29';
+const CACHE_NAME = 'card-games-v30';
 const APP_SHELL = [
   './index.html',
   './whist.html',
@@ -16,6 +16,7 @@ const APP_SHELL = [
   './icon-maskable-512.png',
   './js/ui/turn-alert.js',
   './js/ui/common.js',
+  './js/ui/find-table.js',
   './js/ui/salon.js',
   './js/ui/salon.css',
   './js/ui/whist-view.js',

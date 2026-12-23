@@ -30,15 +30,15 @@ let G = null, players = {}, peak = null, peakT = null, win = -1, prev = null, sh
 /* ---------- joining ---------- */
 async function join(c){
   code = c.trim().toUpperCase();
-  if(!/^[A-Z0-9]{6}$/.test(code)){ UI.onlineMsg('קוד חדר הוא 6 אותיות באנגלית או ספרות', 'error'); return; }
-  UI.onlineMsg('מחפשים את החדר', 'loading');
+  if(!/^[A-Z0-9]{6}$/.test(code)){ UI.onlineMsg('קוד הערב הוא 6 אותיות באנגלית או ספרות', 'error'); return; }
+  UI.onlineMsg('מחפשים את השולחן', 'loading');
   try{
     if(!db) db = firebase.initializeApp(CONFIG, 'cards-tv').database();
     for(const [g, path] of [['whist','rooms/'], ['six','sheshiyot_rooms/']]){
       const ref = db.ref(path+code), m = (await UI.net(ref.child('meta').once('value'))).val();
       if(m && m.status!=='closed'){ UI.onlineMsg(''); open(g, ref); return; }
     }
-    UI.onlineMsg('לא מצאנו חדר פתוח עם הקוד '+UI.ltr(code)+'. בודקים את הקוד בטלפון ומנסים שוב.', 'error');
+    UI.onlineMsg('לא מצאנו שולחן פתוח עם הקוד '+UI.ltr(code)+'. בודקים את הקוד בטלפון ומנסים שוב.', 'error');
   }catch(e){ console.error('tv join failed', e); UI.onlineMsg(UI.netError(e), 'error'); }
 }
 function listen(ref, f){ const h = ref.on('value', s=>f(s.val()), e=>console.error('tv listener', e)); off.push(()=>ref.off('value', h)); }
@@ -48,7 +48,7 @@ function open(g, ref){
   try{ history.replaceState(null, '', '?code='+code); }catch(e){}
   listen(ref.child('players'), v=>{ players = v||{}; paint(); });
   listen(ref.child('gameState'), v=>{ take(v); });
-  listen(ref.child('meta/status'), v=>{ if(v==='closed') leave('החדר נסגר'); });
+  listen(ref.child('meta/status'), v=>{ if(v==='closed') leave('השולחן נסגר'); });
   listen(db.ref('.info/connected'), v=>{ if(v) line.was = true; line.lost = line.was && v===false; paint(); });
   paint();
 }
@@ -177,7 +177,7 @@ function paint(){
   layer('table', TABLE, '', 'svg');
   layer('hands', P.map(x=>pose(x.p)==='table' ? hands(seatsX[x.p], skinOf(x.look)) : '').join(''), '', 'svg');
   layer('cloth', v.cloth);
-  layer('bar', '<div><h1>'+(game==='whist' ? 'וויסט' : 'שישיות')+'</h1>'+v.bar+'</div><div class="btns"><button data-do="score">ניקוד</button>'+(document.fullscreenEnabled && !document.fullscreenElement ? '<button data-do="full">מסך מלא</button>' : '')+'<button data-do="leave">יציאה</button></div>', 't-bar');
+  layer('bar', '<div><h1>'+(game==='whist' ? 'וויסט' : 'שישיות')+'</h1>'+v.bar+'</div><div class="btns"><button data-do="score">ניקוד</button>'+(document.fullscreenEnabled && !document.fullscreenElement ? '<button data-do="full">מסך מלא</button>' : '')+'<button data-do="lobby">ללובי הקלפים</button><button data-do="home">לדף הבית</button></div>', 't-bar');
   const m = line.lost ? 'אין חיבור, מנסים שוב' : peak||v.msg;
   const ml = layer('msg', esc(m), 't-msg'+(peak && !line.lost ? ' peak' : ''));
   ml.style.fontSize = Math.max(28, Math.min(48, Math.floor(1040/(.54*Math.max(1,m.length)))))+'px'; ml.setAttribute('role','status');
@@ -300,7 +300,8 @@ function score(){
 }
 stage.addEventListener('click', e=>{
   const b = e.target.closest('[data-do]'); if(!b) return;
-  if(b.dataset.do==='leave') leave();
+  if(b.dataset.do==='lobby') location.href = './index.html'; // the table leaves the screen, the game on the phones goes on
+  else if(b.dataset.do==='home') location.href = UI.HOME;
   else if(b.dataset.do==='full') document.documentElement.requestFullscreen().catch(()=>{});
   else { showing = !showing; if(showing) score(); else layer('score', '', ''); }
 });

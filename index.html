@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>סלון קלפים</title>
+<title>לובי הקלפים</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Heebo:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -18,35 +18,77 @@
 <meta name="apple-mobile-web-app-title" content="קלפים">
 <link rel="stylesheet" href="js/ui/salon.css">
 <style>
-body.hub{background:var(--clay);background-image:radial-gradient(circle at 50% 120%,#D06B4E 0 62%,transparent 62.2%);min-height:100vh;}
-.hub-top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 4px;color:var(--cream);max-width:1120px;margin:0 auto;}
-.hub-top h1{font-size:clamp(56px,16vw,96px);}
-.hub-top a{color:var(--cream);font-weight:800;font-size:17px;text-decoration:none;border:3px solid var(--cream);border-radius:12px;padding:9px 16px;}
-.hub main{max-width:1120px;margin:0 auto;padding:10px 16px 28px;display:grid;gap:16px;}
-.game{display:flex;flex-direction:column;background:var(--cream);border:4px solid var(--ink);border-radius:18px;padding:0 20px 18px;overflow:hidden;}
-.game h2{font-size:56px;} .game p{margin:2px 0 6px;font-weight:600;font-size:17px;line-height:1.4;}
-.acts{display:flex;gap:10px;margin-top:auto;} .acts a{flex:1 1 0;text-decoration:none;}
-.tv-link{display:flex;align-items:center;gap:16px;background:var(--sage);border:4px solid var(--ink);border-radius:18px;padding:12px 18px;color:var(--ink);text-decoration:none;}
-.tv-link b{display:block;font-family:var(--display);font-size:34px;line-height:1;} .tv-link small{font-weight:600;font-size:15px;line-height:1.35;display:block;}
-.tv-link svg{flex:none;}
-@media(min-width:760px){.hub main{grid-template-columns:1fr 1fr;} .tv-link{grid-column:1/-1;}}
+body.hub{background:var(--cream);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:var(--clay);color:var(--cream);border-bottom:4px solid var(--ink);}
+.bar h1{font-size:min(46px,12vw);white-space:nowrap;}
+.bar a{flex:none;color:var(--cream);font-weight:800;font-size:15px;text-decoration:none;border:2px solid var(--cream);border-radius:12px;min-height:44px;padding:0 12px;display:flex;align-items:center;}
+.floor{display:grid;gap:6px;background:var(--ink);padding:6px;margin:14px 16px 0;}
+.room{position:relative;display:flex;flex-direction:column;border-bottom:14px solid var(--ink);background:var(--clay);color:var(--cream);text-align:center;text-decoration:none;overflow:hidden;}
+.room:last-child{background:#D06B4E;}
+.room h2{font-size:62px;padding-top:8px;position:relative;} .room p{position:relative;margin:2px 10px 0;font-weight:800;font-size:16px;line-height:1.3;}
+.room svg{width:100%;height:auto;max-height:25vh;display:block;margin-top:auto;}
+.under{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:16px 16px 4px;}
+.under .btn-secondary{width:auto;margin:0;padding:6px 20px;text-decoration:none;}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 14px);margin-top:auto;}
+.links a{color:var(--ink);font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center;text-underline-offset:4px;}
+@media(min-width:760px){
+  .bar{padding:10px 40px;} .bar h1{font-size:clamp(46px,9vh,110px);} .bar a{font-size:clamp(16px,2.8vh,34px);padding:.5em 1em;}
+  .floor{grid-template-columns:1fr 1fr;margin:20px 40px 0;} .room h2{font-size:clamp(62px,12vh,130px);} .room p{font-size:clamp(16px,2.8vh,32px);} .room svg{height:clamp(200px,42vh,470px);max-height:none;}
+  .under .btn-secondary{font-size:clamp(16px,2.8vh,32px);padding:.5em 1.4em;} .links a{font-size:clamp(15px,2.4vh,28px);}
+}
+@media(max-width:759px) and (orientation:landscape){.floor{grid-template-columns:1fr 1fr;} .room h2{font-size:46px;} .room svg{max-height:34vh;}}
+/* the code: a place to write in, not a button */
+#code-modal .modal{text-align:start;} #code-modal h2{font-size:44px;} #code-modal label{display:block;font-weight:700;font-size:16px;line-height:1.35;margin:4px 0 10px;}
+#lobby-code{width:100%;height:78px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-bottom-width:6px;border-radius:4px;text-align:center;font-weight:800;font-size:34px;letter-spacing:.16em;text-transform:uppercase;caret-color:var(--clay);}
+#lobby-code:placeholder-shown{letter-spacing:0;}
 </style>
 <script src="js/ui/salon.js"></script>
 <script src="js/ui/common.js"></script>
+<script src="js/ui/find-table.js"></script>
 </head>
 <body class="hub">
-<header class="hub-top"><h1>סלון קלפים</h1><a href="https://salongames.co.il/">לסלון</a></header>
-<main>
-  <section class="game"><div id="art-whist"></div><h2>וויסט</h2><p>מכריזים כמה לקיחות תיקחו, וצריך לדייק. ארבעה שחקנים.</p>
-    <div class="acts"><a class="btn-primary" href="whist.html">משחקים</a><a class="btn-secondary" href="whist.html?rules=1">איך משחקים?</a></div></section>
-  <section class="game"><div id="art-six"></div><h2>שישיות</h2><p>שישה קלפים הפוכים, וצריך לסיים עם הכי מעט נקודות. שניים עד ארבעה.</p>
-    <div class="acts"><a class="btn-primary" href="sheshiyot.html">משחקים</a><a class="btn-secondary" href="sheshiyot.html?rules=1">איך משחקים?</a></div></section>
-  <a class="tv-link" href="tv.html"><svg viewBox="0 0 90 70" width="72" height="56" aria-hidden="true"><path d="M30 68L38 56M60 68L52 56" stroke="#3B2318" stroke-width="6" stroke-linecap="round"/><rect x="3" y="3" width="84" height="54" rx="8" fill="#3B2318"/><rect x="10" y="10" width="70" height="40" rx="3" fill="#1F4F55"/><rect x="24" y="17" width="18" height="26" rx="2.5" fill="#FFFAEE"/><rect x="48" y="17" width="18" height="26" rx="2.5" fill="#FFFAEE"/><path d="M33 23L38 30L33 37L28 30z" fill="#B4362A"/><path d="M57 23L62 30L57 37L52 30z" fill="#B4362A"/></svg>
-    <span><b>שולחן בטלוויזיה</b><small>לפתוח מהטלוויזיה, אחרי שפתחתם חדר בטלפון</small></span></a>
+<header class="bar"><h1>לובי הקלפים</h1><a href="https://salongames.co.il/">לדף הבית</a></header>
+<main class="floor">
+  <a class="room" href="whist.html"><h2>וויסט</h2><p>ארבעה שחקנים. מכריזים כמה לקיחות תיקחו, וצריך לדייק.</p><svg id="art-whist" viewBox="0 0 354 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></a>
+  <a class="room" href="sheshiyot.html"><h2>שישיות</h2><p>שניים עד ארבעה. שישה קלפים הפוכים, וצריך לסיים עם הכי מעט נקודות.</p><svg id="art-six" viewBox="0 0 354 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></a>
 </main>
+<div class="under"><button class="btn-secondary" id="have-code">יש לי קוד</button><a class="btn-secondary" href="tv.html">שולחן בטלוויזיה</a></div>
+<nav class="links"><a href="whist.html?rules=1">איך משחקים וויסט?</a><a href="sheshiyot.html?rules=1">איך משחקים שישיות?</a></nav>
+<div class="modal-bg" id="code-modal"><form class="modal small" role="dialog" aria-label="יש לי קוד">
+  <h2>קוד הערב</h2><label for="lobby-code">6 אותיות וספרות, ממי שפתח את השולחן.</label>
+  <input id="lobby-code" dir="ltr" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="_ _ _ _ _ _">
+  <div class="online-msg" id="online-msg" role="status" aria-live="polite"></div>
+  <button class="btn-primary" id="code-go">נכנסים</button><button class="btn-secondary" type="button" id="code-close">סגירה</button>
+</form></div>
 <script>
-document.getElementById('art-whist').innerHTML = Salon.hero('whist');
-document.getElementById('art-six').innerHTML = Salon.hero('six');
+// The rooms of the floor: a fan of cards in each, as on the home page.
+(function(){
+  const K='#3B2318', RED='#B4362A';
+  const fan = l => l.map(([t,c],k)=>'<g transform="rotate('+(k-(l.length-1)/2)*24+' 0 20)"><rect x="-30" y="-118" width="60" height="88" rx="8" fill="#FFFAEE" stroke="'+K+'" stroke-width="3"/><g font-family="Heebo,sans-serif" font-weight="800" text-anchor="middle" fill="'+c+'"><text x="-15" y="-90" font-size="29">'+t+'</text><text x="8" y="-46" font-size="38">'+t+'</text></g></g>').join('');
+  const draw = (id,l)=>{ document.getElementById(id).innerHTML = '<path d="M47 172V130A130 126 0 0 1 307 130V172z" fill="#FFFAEE" opacity=".28"/><g transform="translate(177 168) scale(1.2)">'+fan(l)+'</g>'; };
+  draw('art-whist', [['♠',K],['♥',RED],['♣',K],['♦',RED]]); draw('art-six', [['6',K],['6',RED],['6',K]]);
+
+  const $ = id => document.getElementById(id), box = $('code-modal'), input = $('lobby-code');
+  const show = on => { box.classList.toggle('show', on); UI.onlineMsg(''); if(on) input.focus(); };
+  $('have-code').onclick = ()=>show(true); $('code-close').onclick = ()=>show(false);
+  box.addEventListener('click', e=>{ if(e.target===box) show(false); });
+  addEventListener('keydown', e=>{ if(e.key==='Escape') show(false); });
+  async function go(){
+    const code = input.value.trim().toUpperCase();
+    if(!/^[A-Z0-9]{6}$/.test(code)){ UI.onlineMsg('הקוד הוא 6 אותיות באנגלית או ספרות', 'error'); return; }
+    $('code-go').disabled = true; UI.onlineMsg('מחפשים את השולחן', 'loading');
+    try{
+      const url = await findTable(code);
+      if(url){ location.href = url; return; }
+      UI.onlineMsg('לא מצאנו שולחן פתוח עם הקוד '+UI.ltr(code)+'. בודקים את הקוד ומנסים שוב.', 'error');
+    }catch(e){ console.error('find table failed', e); UI.onlineMsg(UI.netError(e), 'error'); }
+    $('code-go').disabled = false;
+  }
+  box.querySelector('form').addEventListener('submit', e=>{ e.preventDefault(); go(); });
+  // A code that was typed on the home page of the site.
+  const first = (new URLSearchParams(location.search).get('room')||'').trim().toUpperCase();
+  if(first){ history.replaceState(null, '', location.pathname); show(true); input.value = first; go(); }
+})();
 // PWA: the pages also open without a connection. Safe to skip where it is not supported.
 if('serviceWorker' in navigator) window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 </script>

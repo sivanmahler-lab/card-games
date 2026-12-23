@@ -120,5 +120,5 @@
     return {name:document.getElementById('inp-name').value.trim(), bots:bots ? +bots : 3, level};
   }
 
-  window.UI = {lookRow, changeLook, waitingSeats, looksOf, savedName, setupFields, readSetup, pick, botLevel:()=>pref('cards_bot_level','normal'), esc, iso, ltr, net, netError, onlineMsg, busy, resetScroll};
+  window.UI = {HOME:'https://salongames.co.il/', lookRow, changeLook, waitingSeats, looksOf, savedName, setupFields, readSetup, pick, botLevel:()=>pref('cards_bot_level','normal'), esc, iso, ltr, net, netError, onlineMsg, busy, resetScroll};
 })();
