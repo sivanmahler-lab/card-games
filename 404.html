@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>סלון</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://salongames.co.il/">
+<script>
+/* The games moved to salongames.co.il. A plain visit goes to the home page; a link with a code goes straight to its table. */
+(function(){
+  var HOME = 'https://salongames.co.il/', to = HOME;
+  try{
+    var q = new URLSearchParams(location.search), page = (location.pathname.match(/(whist|sheshiyot|tv)(\.html)?$/)||[])[1];
+    var code = (q.get('room')||q.get('code')||'').trim().toUpperCase(), evening = (q.get('join')||'').trim();
+    if(/^[A-Z0-9]{6}$/.test(code)) to = HOME+'cards/'+(page==='tv' ? 'tv.html?code=' : (page ? page+'.html' : '')+'?room=')+code;
+    else if(/^\d{5}$/.test(evening)) to = HOME+'?join='+evening;
+    else if(q.get('rules')==='1' && page && page!=='tv') to = HOME+'cards/'+page+'.html?rules=1';
+  }catch(e){}
+  location.replace(to);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://salongames.co.il/"></noscript>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F5E6C9;color:#3B2318;font:700 20px/1.5 Heebo,Arial,sans-serif;text-align:center}a{color:#A8432C}</style>
+</head>
+<body><p>עברנו לבית חדש:<br><a href="https://salongames.co.il/">salongames.co.il</a></p></body>
+</html>
