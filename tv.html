@@ -16,6 +16,8 @@
     if(/^[A-Z0-9]{6}$/.test(code)) to = HOME+'cards/'+(page==='tv' ? 'tv.html?code=' : (page ? page+'.html' : '')+'?room=')+code;
     else if(/^\d{5}$/.test(evening)) to = HOME+'?join='+evening;
     else if(q.get('rules')==='1' && page && page!=='tv') to = HOME+'cards/'+page+'.html?rules=1';
+    // Someone already inside the site (a page that was left open from before the move) goes on to the cards, not back to the start.
+    else if(/^https:\/\/(www\.)?salongames\.co\.il\//.test(document.referrer) || document.referrer.indexOf(location.origin+'/card-games/')===0) to = HOME+'cards/'+(page ? page+'.html' : '');
   }catch(e){}
   location.replace(to);
 })();
