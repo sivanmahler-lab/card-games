@@ -103,7 +103,8 @@ function animateTrickToWinner(winner, cb){
 
 /* ---------- my hand ----------
    Held as a fan. On a phone, two arcs one behind the other, so that each card shows a strip wide enough to read and to
-   touch; from seven cards down, one arc. The size of the cards is set for 13 cards, once per screen size, so a card
+   touch; from seven cards down, one arc. A suit is never divided between the arcs, so that it can be counted at a glance:
+   the arcs may be unequal, and a long one holds its cards closer together. The size of the cards is set for 13 cards, once per screen size, so a card
    never grows or shrinks during a round. When a card leaves, its arc closes the gap. */
 let _hand = {deal:null, w:0, rows:new Map()};
 const rad = d => d*Math.PI/180;
@@ -121,6 +122,20 @@ function fanSize(W, H){
   }
   return {two, per, w, h, R, step:2*half/(per-1), back:h*BACK, sink:h*SINK};
 }
+// Which suits go to the front arc: the most even division of whole suits, and where possible not two suits of one colour side by side.
+function splitSuits(hand){
+  const suits = [...new Set(hand.map(c=>c.suit))], many = s => hand.filter(c=>c.suit===s).length;
+  const red = s => SUITS[s].color==='red';
+  let best = null, front = new Set();
+  for(let m=1; m<1<<suits.length; m++){
+    if(m&1) continue;                                                  // the first suit always stays behind
+    const a = suits.filter((s,i)=>!(m>>i&1)), b = suits.filter((s,i)=>m>>i&1);
+    const alike = [a,b].filter(g=>g.some((s,i)=>i && red(s)===red(g[i-1]))).length;
+    const cost = Math.max(...[a,b].map(g=>g.reduce((t,s)=>t+many(s), 0))) + alike*1.5;
+    if(best===null || cost<best){ best = cost; front = new Set(b); }
+  }
+  return front;
+}
 function renderHand(){
   const fan = document.getElementById('fan-0'), me = seatFor(0), hand = S.hands[me]||[];
   const W = fan.clientWidth, H = fan.clientHeight;
@@ -133,9 +148,13 @@ function renderHand(){
     fan.parentElement.style.setProperty('--thumb', Math.round(_hand.w*.36)+'px');
   }
   const f = _hand, n = hand.length;
-  // An arc keeps its cards until the whole hand fits in one.
+  // An arc keeps its suits until it is empty, or until the whole hand fits in one.
+  const inRow = r => hand.some(c=>f.rows.get(key(c))===r);
   if(!f.two || n<=f.per) f.rows.clear();
-  else if(hand.some(c=>!f.rows.has(key(c)))){ f.rows.clear(); hand.forEach((c,i)=>f.rows.set(key(c), i<Math.ceil(n/2) ? 0 : 1)); }
+  else if(hand.some(c=>!f.rows.has(key(c))) || !inRow(0) || !inRow(1)){
+    const front = splitSuits(hand);
+    f.rows.clear(); if(front.size) hand.forEach(c=>f.rows.set(key(c), front.has(c.suit) ? 1 : 0));
+  }
   const arcs = f.rows.size ? [hand.filter(c=>f.rows.get(key(c))===0), hand.filter(c=>f.rows.get(key(c))===1)] : [[], hand];
 
   fan.parentElement.scrollTop = 0;   // for browsers that do not know overflow: clip
@@ -145,7 +164,7 @@ function renderHand(){
   if(selectedCard && !(mine && hand.some(c=>c.suit===selectedCard.suit && c.rank===selectedCard.rank && ok(c)))) selectedCard = null;
   const old = new Map([...fan.querySelectorAll('.card')].map(el=>[el.dataset.key, el]));
   let k = 0;
-  arcs.forEach((arc,row)=>arc.forEach((c,i)=>{
+  arcs.forEach((arc,row)=>{ const step = Math.min(f.step, f.step*(f.per-1)/Math.max(1, arc.length-1)); arc.forEach((c,i)=>{
     let el = old.get(key(c));
     if(!el){
       el = document.createElement('button');
@@ -160,13 +179,13 @@ function renderHand(){
     el.className = 'card'+(mine && !ok(c) ? ' dim' : '')+(picked ? ' picked' : '');
     el.setAttribute('aria-pressed', picked);
     // The first card is the rightmost, and lies on top: every card shows its left corner.
-    const deg = ((arc.length-1)/2-i)*f.step, a = rad(deg), r = f.R+(picked ? 16 : 0);
+    const deg = ((arc.length-1)/2-i)*step, a = rad(deg), r = f.R+(picked ? 16 : 0);
     const x = W/2 + r*Math.sin(a) - f.w/2;
     const y = H + f.sink - f.h - (row===0 ? f.back : 0) - f.R*(1-Math.cos(rad((f.per-1)/2*f.step))) + f.R - r*Math.cos(a);
     el.style.zIndex = row*20 + arc.length-i;
     el.style.transform = 'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+deg.toFixed(2)+'deg)';
     k++;
-  }));
+  }); });
   old.forEach(el=>el.remove());
   const skin = Salon.skinOf(lookOf(me)), th = document.getElementById('thumbs');
   if(th.dataset.skin!==skin){ th.dataset.skin = skin; th.innerHTML = Salon.thumb(skin)+Salon.thumb(skin); }
