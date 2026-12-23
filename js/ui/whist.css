@@ -9,7 +9,7 @@
 .played-card{position:absolute;inset:-3px;border-radius:9% / 6.4%;animation:land .26s ease-out;}
 .played-card.win{outline:5px solid var(--mustard);}
 @keyframes land{from{transform:translateY(-34px) scale(1.06);opacity:.2;}to{transform:none;opacity:1;}}
-#hand{overflow:hidden;}
+#hand{overflow:hidden;overflow:clip;} /* clip: a touch or a focus can never scroll the hand */
 #fan-0{position:absolute;inset:12px 6px 0;}
 #thumbs{position:absolute;inset:auto 0 -6px;display:flex;justify-content:center;gap:19%;z-index:60;pointer-events:none;}
 #thumbs svg{width:var(--thumb,34px);height:auto;} #thumbs svg:first-child{transform:rotate(-24deg);} #thumbs svg:last-child{transform:rotate(24deg);}
