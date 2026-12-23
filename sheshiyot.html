@@ -2,1501 +2,156 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>שישיות — משחק הקלפים</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>שישיות, סלון קלפים</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Unified type system (see docs/premium-platform-proposal.md): Rubik carries headings, brand
-     text, and anywhere a number/score/bid needs to read with confident weight; Heebo carries
-     body copy, buttons, and tabular/list content. Both loaded at the weights actually used below
-     so nothing silently falls back to a system font. -->
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800;900&family=Heebo:wght@300;400;500;600;800&display=swap" rel="stylesheet">
-<!-- Shared "Luxury Card Club" design tokens — see js/ui/theme.css and
-     docs/premium-platform-proposal.md §1-2. This page keeps its own :root below for the
-     tokens theme.css doesn't define (--felt/--teal/--amber) and now gets --surface/
-     --surface-border/--gold-dim/--slate-1 from theme.css instead of redefining them. -->
-<link rel="stylesheet" href="js/ui/theme.css">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Heebo:wght@500;600;700;800&display=swap" rel="stylesheet">
 <!-- PWA: lets the site be installed to the home screen as an app -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0d2b22">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#C65A3E">
+<meta name="color-scheme" content="only light">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="קלפים">
+<!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<style>
-/* Page-specific tokens only — --felt/--teal/--amber have no equivalent in theme.css, so they
-   stay defined here. --felt-1/--felt-2/--felt-3/--gold/--gold-bright/--cream/--ink are also
-   redeclared for safety (identical values to theme.css) so this page still renders correctly
-   if theme.css ever fails to load; --surface/--surface-border/--gold-dim/--slate-1/--danger
-   are intentionally NOT redeclared here — they come from theme.css only. */
-:root{
-  --felt:#0f3d2e; --felt-1:#0d2b22; --felt-2:#164434; --felt-3:#1f5a44;
-  --gold:#d4af5a; --gold-bright:#f0d896; --cream:#faf4e6; --teal:#3f9a8b; --amber:#d99a3f; --ink:#211a10;
-  /* CASUAL 3D — see the matching "CASUAL 3D" comment in whist.html/js/ui/theme.css: identical
-     token kept inline here so this file stays a self-contained single page. --spring is the
-     bouncy overshoot-then-settle easing used for card lift/deal/flip and button press-release. */
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@keyframes pulseGlow{
-  0%,100%{ box-shadow: 0 0 0 0 rgba(240,216,150,.0), 0 0 14px 2px rgba(240,216,150,.35); }
-  50%{ box-shadow: 0 0 0 0 rgba(240,216,150,.0), 0 0 22px 6px rgba(240,216,150,.65); }
-}
-/* Brief highlight on whatever slot a ghost-flight card just landed in (see flyGhostCard()'s
-   own comment for where this gets applied) — the ghost itself answers "which card", this
-   answers "landed HERE" the instant it arrives, since a ghost mid-flight is easy to miss
-   entirely on a real device (short travel distance, ~0.3s, competing with everything else on
-   a busy felt) but a glow sitting still on the actual destination slot for half a second is
-   much harder to miss even if the flight itself was. Two pulses (not pulseGlow's own default
-   infinite loop) via animation-iteration-count below, then it simply stops — a highlight that
-   never turned off would stop meaning "this is what just changed" and just become clutter. */
-.land-highlight{animation:pulseGlow .5s ease-in-out 1;}
-@media (prefers-reduced-motion: reduce){
-  .land-highlight{animation:none;}
-}
-/* Bot-turn readability (added after "can't tell which card the bot threw or where it went"):
-   - .land-highlight.long: a longer, stronger glow + solid gold outline on the slot a bot's card
-     just landed in / left from, so the destination stays obvious after the (tiny) flying card is gone.
-   - .target-ring: shown BEFORE a card moves, on the slot it is about to leave or enter.
-   - .pile.bot-reveal: the card a bot just drew is shown big in the middle for a moment.
-   - the message line above the table says in words what the bot is doing. */
-.land-highlight.long{animation:pulseGlow .7s ease-in-out 1;}
-.target-ring{outline:2px solid var(--gold-bright);outline-offset:2px;animation:pulseGlow .5s ease-in-out 1;}
-.pile.bot-reveal{transform:scale(1.35)!important;z-index:6;box-shadow:0 0 0 3px var(--gold-bright),0 8px 22px rgba(0,0,0,.55);}
-.pile{transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease;}
-.ghost-flight{border-radius:7px;}
-@media (prefers-reduced-motion: reduce){
-  .land-highlight.long,.target-ring{animation:none;}
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{height:100%;margin:0;}
-/* The game table background: the same sheshiyot-pc/mobile.jpg photo used on the splash screen
-   stays visible as the table backdrop for the whole session, not just during loading — with a
-   dark overlay on top so cards/text stay readable over a busy photo. All layers live in ONE
-   background-image declaration (photo+overlay first, felt gradients kept as same-declaration
-   fallback layers) — see the #splash-screen comment above for why that matters when the photo
-   404s. Deliberately no background-attachment:fixed (see index.html's body rule for why: it
-   causes background flicker/vanish on mobile when the address bar shows/hides) — background-size
-   :cover on a height:100dvh body covers the same ground without that failure mode. height:100dvh
-   (falling back to 100vh) replaces the old fixed height:100vh for the same mobile-chrome reason. */
-body{
-  background-image:
-    radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.38) 100%),
-    linear-gradient(transparent, transparent),
-    repeating-linear-gradient(135deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 5px),
-    radial-gradient(ellipse at 50% 20%, rgba(255,255,255,.06), transparent 55%),
-    radial-gradient(circle at 50% 50%, var(--felt-3) 0%, var(--felt-2) 55%, var(--felt-1) 100%);
-  background-size:cover, cover, auto, cover, cover;
-  background-position:center;background-repeat:no-repeat;
-  font-family:'Heebo',sans-serif;color:var(--cream);overflow:hidden;height:100vh;height:100dvh;
-}
-@media (max-width:768px){
-  body{
-    background-image:
-      radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.38) 100%),
-      linear-gradient(transparent, transparent),
-      repeating-linear-gradient(135deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 5px),
-      radial-gradient(ellipse at 50% 20%, rgba(255,255,255,.06), transparent 55%),
-      radial-gradient(circle at 50% 50%, var(--felt-3) 0%, var(--felt-2) 55%, var(--felt-1) 100%);
-  }
-}
-h1,h2,h3{font-family:'Rubik',sans-serif;}
-button{font-family:'Heebo',sans-serif;}
-/* Numbers/scores/bids read with Rubik's more confident weight — tag any such value with this
-   class instead of redeclaring font-family ad hoc at each call site. */
-.font-num{font-family:'Rubik',sans-serif;font-variant-numeric:tabular-nums;}
-@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
-@keyframes modalIn{from{opacity:0;transform:scale(.94);}to{opacity:1;transform:scale(1);}}
-@keyframes glowPulse{0%,100%{text-shadow:0 0 18px rgba(240,216,150,.3);}50%{text-shadow:0 0 30px rgba(240,216,150,.6);}}
-@keyframes codePulse{0%,100%{box-shadow:0 0 0 rgba(240,216,150,0);}50%{box-shadow:0 0 20px rgba(240,216,150,.35);}}
-/* Note: .btn-primary is deliberately excluded from this shine treatment — on iOS
-   Safari, combining overflow:hidden with an animated pseudo-element on a full-width
-   gradient button containing Hebrew text caused the button's own label to render
-   garbled/doubled (a known WebKit text-compositing glitch), so those buttons keep
-   the plain gradient look instead. */
-.mode-card,.tb-btn,.btn-secondary,#btn-finish,#btn-endturn{position:relative;overflow:hidden;}
-.mode-card::after,.tb-btn::after,.btn-secondary::after,#btn-finish::after,#btn-endturn::after{
-  content:'';position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);
-  transform:translateX(-130%);transition:transform .55s ease;
-}
-.mode-card:hover::after,.tb-btn:hover::after,.btn-secondary:hover::after,#btn-finish:not(:disabled):hover::after,#btn-endturn:not(:disabled):hover::after{transform:translateX(130%);}
-
-/* ---------- SPLASH / LOADING SCREEN ---------- */
-@keyframes splashEmblemGlow{0%,100%{filter:drop-shadow(0 0 8px rgba(240,216,150,.35));}50%{filter:drop-shadow(0 0 20px rgba(240,216,150,.7));}}
-#splash-screen{
-  position:fixed;inset:0;z-index:5000;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  /* All layers in ONE background-image declaration — the dark overlay and photo on top, the
-     original felt gradients kept underneath as a same-declaration fallback so a missing/slow-
-     to-load JPG still shows the felt look instead of a plain gray box (a background-image given
-     as several comma-separated layers paints each independently: an earlier layer whose url()
-     404s just shows nothing for that layer, not the whole property). */
-  background-image:
-    radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.38) 100%),
-    linear-gradient(transparent, transparent),
-    repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0px, rgba(255,255,255,.025) 1px, transparent 1px, transparent 5px),
-    radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.07), transparent 55%),
-    radial-gradient(circle at 50% 50%, var(--felt-3) 0%, var(--felt-2) 55%, var(--felt-1) 100%);
-  background-size:cover, cover, auto, cover, cover;
-  background-position:center;background-repeat:no-repeat;
-  transition:opacity .5s ease, visibility .5s ease;
-}
-@media (max-width:768px){
-  #splash-screen{
-    background-image:
-      radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.38) 100%),
-      linear-gradient(transparent, transparent),
-      repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0px, rgba(255,255,255,.025) 1px, transparent 1px, transparent 5px),
-      radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.07), transparent 55%),
-      radial-gradient(circle at 50% 50%, var(--felt-3) 0%, var(--felt-2) 55%, var(--felt-1) 100%);
-  }
-}
-#splash-screen.fade-out{opacity:0;visibility:hidden;pointer-events:none;}
-.splash-emblem{width:80px;height:auto;margin-bottom:10px;animation:splashEmblemGlow 2.6s ease-in-out infinite;}
-.splash-emblem svg{width:100%;height:auto;overflow:visible;}
-/* 3D luxury gold title: a layered text-shadow stack gives the letters physical depth (each
-   step offset by ~1px and darkened) topped with the usual soft glow, instead of a flat color. */
-.splash-title{
-  font-family:'Rubik',sans-serif;font-weight:800;font-size:38px;color:var(--gold-bright);margin:0;
-  text-shadow:
-    0 1px 0 #b8933f, 0 2px 0 #a67f34, 0 3px 0 #94702c, 0 4px 0 #826124,
-    0 5px 8px rgba(0,0,0,.5), 0 0 26px rgba(240,216,150,.55);
-}
-.splash-sub{font-size:13px;letter-spacing:.5px;color:rgba(250,244,230,.75);margin-bottom:30px;text-align:center;padding:0 20px;text-shadow:0 1px 4px rgba(0,0,0,.6);}
-.splash-bar-track{width:220px;max-width:70vw;height:6px;border-radius:4px;background:rgba(0,0,0,.45);border:1px solid rgba(212,175,90,.4);overflow:hidden;}
-.splash-bar-fill{
-  height:100%;width:0%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));
-  box-shadow:0 0 12px rgba(240,216,150,.65), 0 0 24px rgba(240,216,150,.35);
-  transition:width .35s ease;
-}
-.splash-status{margin-top:14px;font-size:12.5px;color:rgba(250,244,230,.7);min-height:16px;transition:opacity .2s ease;text-shadow:0 1px 4px rgba(0,0,0,.6);}
-@media (prefers-reduced-motion: reduce){
-  .splash-emblem{animation:none;}
-}
-
-.topbar{
-  position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;
-  padding:0 14px;background:linear-gradient(180deg, rgba(6,17,13,0.95), rgba(6,17,13,0.75));border-bottom:1px solid rgba(212,175,90,.35);z-index:100;
-  backdrop-filter:blur(4px);
-}
-/* A child's z-index is capped by its own ancestor's stacking context — .topbar's z-index:100
-   above means the rematch button's z-index:9999 (further below) could never actually rise
-   above a z-index:800 .modal-bg, no matter how high, since it never escapes .topbar's own
-   context. Raising the WHOLE topbar's stacking context specifically while a modal is open is
-   what actually lets the button clear every overlay in the file (results/instructions/reset-
-   vote modals at 800, the toast at 900) without permanently living above the splash screen
-   (5000) the rest of the time — this class is toggled by JS exactly when a .modal-bg opens
-   (see the modal-open observer near the bottom of this file). */
-.topbar.above-modals{z-index:9999;}
-.brand{font-weight:700;font-size:16px;color:var(--gold-bright);display:flex;align-items:center;gap:8px;font-family:'Rubik',sans-serif;}
-.brand .suits{font-size:14px;letter-spacing:2px;}
-.tb-btns{display:flex;gap:6px;}
-/* Chunky 3D topbar buttons: border-bottom acts as a solid lower lip giving real thickness; on
-   :active the button sinks by the lip's own height and the lip compresses to 0, so pressing reads
-   as a tactile physical action instead of the old flat scale-down. */
-.tb-btn{
-  background:rgba(255,255,255,.1);border:1px solid rgba(212,175,90,.4);border-bottom:3px solid rgba(140,105,40,.55);
-  color:var(--cream);cursor:pointer;
-  padding:7px 12px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap;
-  transform:translateY(0);
-  transition:background .15s ease, transform .12s var(--spring), border-bottom-width .1s ease;
-}
-.tb-btn:hover{background:rgba(212,175,90,0.25);}
-.tb-btn:active{transform:translateY(3px);border-bottom-width:0;}
-@media (prefers-reduced-motion: reduce){
-  .tb-btn{transition:background .15s ease;}
-  .tb-btn:active{transform:none;}
-}
-/* The rematch button must stay clickable in EVERY phase of the game — peek, mid-round, and
-   at the end — including while a modal is open over the table (peek confirmation, the results
-   scoreboard, the reset-vote dialog itself, instructions). .modal-bg backdrops are position:
-   fixed;inset:0 at z-index:800, which sits ABOVE the topbar's z-index:100 and would silently
-   swallow every click on it whenever a modal happened to be open — exactly the reported bug.
-   Lifting just this button (not the whole topbar, to avoid touching "לובי"/"הוראות" placement)
-   above every modal/overlay in the file, and forcing pointer-events:auto so it can never
-   inherit a disabled/none value from an ancestor, guarantees it's always live. */
-.rematch-tb-btn{position:relative;z-index:9999;pointer-events:auto;}
-/* The rematch button's label is long ("משחק חדש באותו חדר") — fine next to "הוראות"/"לובי"
-   on a wide screen, but the three buttons together would overflow the fixed 52px top bar on a
-   narrow phone. Swap to a shorter label there instead of letting it wrap/overflow. */
-.sb-short{display:none;}
-@media(max-width:400px){.sb-full{display:none;}.sb-short{display:inline;}}
-.rematch-tb-short{display:none;}
-@media(max-width:480px){
-  .rematch-tb-full{display:none;}
-  .rematch-tb-short{display:inline;}
-  .rematch-tb-btn{padding:7px 9px;}
-  /* Four top-bar buttons now (incl. "לוח תוצאות") — tighten them so all stay on screen on a phone. */
-  .tb-btns{gap:3px;}
-  .tb-btn{padding:6px 6px;font-size:11px;}
-  .rematch-tb-btn{padding:6px 6px;}
-  .brand{font-size:14px;gap:5px;}
-  /* Real phones use wider fonts than the fallback ones, which pushed "לובי" off-screen:
-     show just the cards icon for the brand on phones and let the buttons use the room. */
-  .brand-text{display:none;}
-  .tb-btns{flex-shrink:1;min-width:0;}
-}
-
-.screen{position:absolute;inset:0;top:52px;display:none;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;}
-.screen.active{display:flex;}
-
-#screen-lobby{justify-content:center;padding:20px;text-align:center;}
-.lobby-card{max-width:640px;width:100%;}
-.hero-suits{font-size:clamp(28px,9vw,52px);letter-spacing:clamp(4px,2.5vw,14px);margin-bottom:6px;color:var(--gold-bright);text-shadow:0 0 24px rgba(240,216,150,.35);white-space:nowrap;animation:glowPulse 3.4s ease-in-out infinite;}
-.hero-title{font-size:44px;color:var(--cream);margin-bottom:4px;font-family:'Rubik',sans-serif;}
-.hero-sub{color:rgba(250,244,230,.65);font-size:15px;margin-bottom:34px;letter-spacing:.5px;}
-.mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:18px;}
-@media(max-width:640px){.mode-grid{grid-template-columns:1fr;}}
-.mode-card{
-  /* Glassmorphism via theme.css's .luxury-card (background/backdrop-filter/border/hover are
-     applied through that class on the element itself — see the mode-card markup below); this
-     rule only adds the layout/content styling specific to a lobby mode-tile. Border radius
-     widened and given a soft layered shadow (Travel-Town banner look) plus a spring-eased hover
-     lift on top of whatever .luxury-card itself provides. */
-  border-radius:18px;padding:22px 16px;text-align:center;
-  position:relative; overflow:hidden; cursor:pointer;
-  opacity:0;animation:cardIn .55s var(--spring) forwards;
-  box-shadow:0 4px 6px rgba(0,0,0,.12), 0 10px 20px rgba(0,0,0,.16);
-  transition:transform .28s var(--spring), box-shadow .28s var(--spring), border-color .18s ease;
-}
-.mode-card:hover{transform:translateY(-5px);box-shadow:0 8px 14px rgba(0,0,0,.2), 0 20px 38px rgba(0,0,0,.4);}
-.mode-grid .mode-card:nth-child(1){animation-delay:.05s;}
-.mode-grid .mode-card:nth-child(2){animation-delay:.15s;}
-.mode-grid .mode-card:nth-child(3){animation-delay:.25s;}
-.mode-card .ic{font-size:30px;margin-bottom:10px;color:var(--gold-bright);display:flex;align-items:center;justify-content:center;height:46px;}
-.mode-card h3{font-size:18px;color:var(--cream);margin-bottom:6px;font-family:'Rubik',sans-serif;}
-.mode-card p{font-size:12.5px;color:rgba(250,244,230,.8);line-height:1.5;margin:0;}
-.mode-card.online-card{border-color:var(--teal);}
-.mode-card.online-card .ic{color:var(--teal);}
-
-/* Chunky 3D primary/secondary action buttons — same lip-and-press pattern as .tb-btn above,
-   scaled up for the bigger tap targets these buttons need (setup screens, mode choice). */
-.btn-primary{
-  background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border:none;border-bottom:4px solid #8a6d28;border-radius:14px;
-  padding:12px 18px;padding-bottom:10px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:14px;
-  transform:translateY(0);
-  transition:transform .12s var(--spring), box-shadow .12s var(--spring), border-bottom-width .1s ease;
-}
-.btn-primary:disabled{opacity:.45;cursor:default;}
-.btn-primary:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(212,175,90,.3);}
-.btn-primary:not(:disabled):active{transform:translateY(3px);border-bottom-width:0;}
-.btn-secondary{
-  background:transparent;color:var(--cream);border:1px solid rgba(250,244,230,.3);border-bottom:3px solid rgba(250,244,230,.25);border-radius:14px;
-  padding:10px 16px;padding-bottom:8px;font-size:13.5px;cursor:pointer;width:100%;margin-top:10px;
-  transform:translateY(0);
-  transition:border-color .15s ease, transform .12s var(--spring), border-bottom-width .1s ease;
-}
-.btn-secondary:hover{border-color:var(--gold-bright);}
-.btn-secondary:active{transform:translateY(3px);border-bottom-width:0;}
-@media (prefers-reduced-motion: reduce){
-  .btn-primary, .btn-secondary{transition:box-shadow .15s ease;}
-  .btn-primary:active, .btn-secondary:active{transform:none;}
-}
-/* Rematch is a distinct action from "another round" (which keeps score running) — it fully
-   resets the match while staying in the same room/seats. Styled as its own prominent, gold-
-   bordered pill (not the plain .btn-secondary look) so it doesn't read as an afterthought
-   next to "סבב נוסף", per the "בולט" (prominent) ask. */
-.rematch-btn{
-  background:rgba(212,175,90,.12);border:1.5px solid var(--gold-bright);color:var(--gold-bright);
-  font-weight:800;flex:1 1 auto;
-}
-.rematch-btn:hover{background:rgba(212,175,90,.22);box-shadow:0 0 14px rgba(240,216,150,.3);}
-.online-actions-row{display:flex;gap:10px;margin-top:8px;}
-.online-actions-row .btn-primary{margin-top:0;flex:1 1 0;width:auto;}
-@media(max-width:420px){.online-actions-row{flex-direction:column;}}
-
-.field{margin-top:14px;text-align:right;}
-.field label{display:block;font-size:12.5px;color:rgba(250,244,230,.8);margin-bottom:6px;}
-.field input{
-  width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(212,175,90,.35);
-  background:rgba(0,0,0,.3);color:var(--cream);font-size:15px;text-align:center;
-}
-.field input:focus{outline:none;border-color:var(--gold-bright);}
-.join-row{display:flex;gap:8px;}
-.join-row input{flex:1;}
-.join-row .btn-primary{width:auto;margin-top:0;padding:11px 16px;}
-/* Deep-link join mode (?room=CODE — see applyRoomDeepLink()): the code field + join button
-   stack full-width and the button gets extra visual weight, since at that point it's the one
-   and only action the screen is asking for — no "create room" button beside it competing for
-   attention. */
-.join-row.deep-link-mode{flex-direction:column;}
-.join-row .btn-primary.deep-link-primary{width:100%;padding:13px 16px;font-size:16px;box-shadow:0 6px 18px rgba(212,175,90,.35);}
-.online-box,.setup-box,.waiting-box{max-width:480px;width:100%;padding:20px;text-align:center;border-radius:16px;}
-.online-box h2,.waiting-box h2{margin-bottom:2px;}
-.sub{color:rgba(250,244,230,.8);font-size:13px;margin:0 0 10px;}
-.firebase-status{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border:1px solid rgba(212,175,90,.2);
-  border-radius:10px;padding:8px 12px;font-size:12.5px;margin-bottom:6px;}
-.dot{width:9px;height:9px;border-radius:50%;background:#888;}
-.dot.ok{background:#4caf50;box-shadow:0 0 6px #4caf50;}
-.dot.err{background:#e05555;}
-.room-code-display{font-size:34px;font-weight:800;letter-spacing:8px;color:var(--gold-bright);margin:14px 0 4px;cursor:pointer;font-family:'Rubik',sans-serif;border-radius:14px;animation:codePulse 2.6s ease-in-out infinite;}
-.room-code-hint{font-size:11.5px;color:rgba(250,244,230,.8);margin-bottom:14px;}
-.whatsapp-share-btn{
-  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;
-  border-radius:10px;margin-bottom:14px;border:none;cursor:pointer;
-  background:#25D366;color:#0b3b21;font-weight:800;font-size:14.5px;
-  box-shadow:0 4px 14px rgba(37,211,102,.3);transition:.15s;
-}
-.whatsapp-share-btn:hover{filter:brightness(1.06);transform:translateY(-1px);}
-.whatsapp-share-btn svg{width:20px;height:20px;flex-shrink:0;}
-.players-list{background:rgba(0,0,0,.25);border-radius:12px;padding:14px;margin:14px 0;text-align:right;}
-.players-list .pl-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;}
-.players-list .pl-row:last-child{border-bottom:none;}
-
-/* ---------- TABLE ---------- */
-#screen-game{justify-content:flex-start;padding:8px;}
-.game-header{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 0;flex-wrap:wrap;}
-#final-round-banner{display:none;text-align:center;font-size:13px;font-weight:700;color:#fff;
-  background:linear-gradient(160deg,#c0272d,#8a1f2b);border:1px solid var(--gold-bright);border-radius:10px;
-  padding:5px 12px;margin:0 12px 4px;box-shadow:0 2px 10px rgba(0,0,0,.35);}
-#final-round-banner.show{display:block;}
-.pill{padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700;letter-spacing:.3px;border:1px solid rgba(255,255,255,.25);white-space:nowrap;}
-button.pill{font-family:'Heebo',sans-serif;color:var(--gold-bright);background:rgba(212,175,90,.16);}
-.pill.status{background:rgba(0,0,0,.55);color:var(--gold-bright);}
-button.pill.attn{background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;animation:codePulse 1.4s ease-in-out infinite;}
-#table-wrap{width:100%;max-width:520px;flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding-bottom:10px;min-height:0;overflow-y:auto;}
-@media(min-width:700px){ #table-wrap{max-width:640px;} }
-@media(min-width:1000px){ #table-wrap{max-width:760px;} }
-#felt{position:relative;width:100%;flex:1;min-height:440px;
-  background:
-    repeating-linear-gradient(135deg, rgba(255,255,255,.02) 0px, rgba(255,255,255,.02) 1px, transparent 1px, transparent 6px),
-    radial-gradient(ellipse at center, #145840 0%, #0a2a1e 100%);
-  border-radius:20px;border:4px solid var(--gold);border-image:linear-gradient(160deg,#8a6a2e,#d4af5a,#3a2a14) 1;
-  box-shadow:inset 0 0 40px rgba(0,0,0,.5), inset 0 0 0 2px rgba(212,175,90,.12);overflow:visible;}
-@media(max-width:480px){ #felt{min-height:400px;} }
-.pgrid-wrap{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;}
-/* pos-0 (the player's OWN hand) is position:absolute WITHIN #felt (like every other seat) —
-   NOT position:fixed to the viewport. An earlier fix made it position:fixed to stop it jumping
-   when .action-bar-wrap showed/hid, but position:fixed anchors to the viewport rather than to
-   the green felt itself, so the hand could end up rendering below/outside the table's own visual
-   bounds instead of looking like part of it. The actual fix for the original jump bug is having
-   .action-bar-wrap ALSO be position:absolute inside #felt (see its own rule below) rather than a
-   flex sibling of #table-wrap — an absolutely-positioned element is taken out of flow entirely,
-   so toggling its display can never resize #felt or move anything else absolutely positioned
-   inside it, pos-0 included. */
-/* pos-0 is now a plain flex child of #bottom-bar (see its own rule below), not absolutely
-   positioned itself — #bottom-bar is the one absolutely-positioned/centered element, anchored at
-   the exact spot pos-0 used to occupy alone (bottom:10px, centered). Keeping z-index here since
-   siblings inside #felt (opponent grids, center pot) still rely on it. */
-.pgrid-wrap.pos-0{position:static;z-index:20;}
-/* Side players (pos-1/pos-3): fixed-pixel corner pin, NOT percentage/translateY-centered.
-   whist.html hit this exact bug earlier — a vertically-centered side badge+card stack still
-   visually drifted toward the table center on narrow phones. Pinning to a true top corner
-   with a fixed max-width cap (tightened further at the breakpoints below) is what actually
-   held up under mobile verification there, so the same pattern is used here. */
-/* All three opponent positions share the exact same top offset (4px) so their name badges —
-   and therefore their card grids right below — start at precisely the same height. pos-2 used
-   to sit 4px lower than pos-1/pos-3, which is exactly the kind of small baked-in mismatch that
-   reads as a misaligned row on a real device even though it's "only a few pixels" in a desktop
-   inspector. A shared --opp-top custom property keeps all three locked together going forward
-   instead of relying on three separate literals staying in sync by coincidence. */
-.pgrid-wrap.pos-1{left:2px;top:var(--opp-top,4px);transform:none;z-index:20;max-width:104px;}
-.pgrid-wrap.pos-2{top:var(--opp-top,4px);left:50%;transform:translateX(-50%);z-index:20;}
-.pgrid-wrap.pos-3{right:2px;top:var(--opp-top,4px);transform:none;z-index:20;max-width:104px;}
-/* Desktop overflow fix: .pgrid.small's transform:scale() only shrinks the cards VISUALLY —
-   the grid's actual layout box stays at its full pre-scale size (3 cards x 50px + 2x4px gaps
-   = 158px). At the desktop breakpoints below, that scale factor grows toward 1 (near-full-size)
-   while pos-1/pos-3 stayed pinned flush (left/right:2px) against the felt's own edge with no
-   room to spare — so the visually-scaled-up cards poked straight out past the gold border, cut
-   off by the felt's overflow:visible. Padding the felt on the sides and pulling pos-1/pos-3
-   inward (instead of flush against the edge) at each breakpoint keeps the full grid — at
-   whatever size .pgrid.small is actually rendering it at that width — inside the felt. */
-@media(min-width:700px){
-  #felt{padding:0 28px;}
-  .pgrid-wrap.pos-1{left:28px;max-width:150px;}
-  .pgrid-wrap.pos-3{right:28px;max-width:150px;}
-}
-@media(min-width:1000px){
-  #felt{padding:0 32px;}
-  .pgrid-wrap.pos-1{left:32px;max-width:170px;}
-  .pgrid-wrap.pos-3{right:32px;max-width:170px;}
-}
-.p-name{font-size:12.5px;font-weight:700;background:rgba(0,0,0,.6);border:1px solid rgba(212,175,90,.4);border-radius:14px;
-  padding:3px 12px;white-space:nowrap;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;
-  /* Fixed line-height (not just font-size) so the badge is always exactly the same height
-     regardless of which characters/emoji it happens to contain (e.g. the "📣 ... — סיימתי!"
-     declared-finish text) — a varying badge height was the other half of the row-misalignment
-     bug, since .pgrid-inner stacks the grid directly below the badge in normal flow. */
-  line-height:16px;}
-.p-name.active{border-color:var(--gold-bright);box-shadow:0 0 10px rgba(240,216,150,.5);color:var(--gold-bright);animation:codePulse 1.3s ease-in-out infinite;}
-/* Whole-panel version of the active-turn cue — see renderAll()'s own comment for why the name
-   badge alone (already handled by .p-name.active above, kept as-is) wasn't prominent enough on
-   a real phone: a glow around the entire name+board panel, plus visibly dimming every OTHER
-   panel at the same moment, is what makes "whose turn is it" legible at a glance instead of
-   something you have to go hunting for in a small badge. transition on opacity/filter (not just
-   an instant toggle) is what makes the HANDOFF between two players' turns itself read as a
-   distinct event rather than a jump-cut. will-change:transform,opacity here doubles as the same
-   Safari-composited-layer hint used on the ghost-flight overlay's own CSS (see its comment) —
-   this panel transitions on every single turn change, all game, so it benefits from being
-   pre-promoted to its own layer the same way. */
-.pgrid-wrap{transition:opacity .35s ease, filter .35s ease; will-change:opacity;}
-.pgrid-wrap.turn-active{
-  animation:turnActiveGlow 1.4s ease-in-out infinite;
-  border-radius:14px;
-}
-.pgrid-wrap.turn-inactive{opacity:.55; filter:grayscale(.25);}
-@keyframes turnActiveGlow{
-  0%,100%{ box-shadow:0 0 0 0 rgba(240,216,150,0), 0 0 14px 2px rgba(240,216,150,.25); }
-  50%{ box-shadow:0 0 0 3px rgba(240,216,150,.55), 0 0 26px 8px rgba(240,216,150,.6); }
-}
-@media (prefers-reduced-motion: reduce){
-  .pgrid-wrap.turn-active{animation:none; box-shadow:0 0 0 3px rgba(240,216,150,.55), 0 0 20px 4px rgba(240,216,150,.5);}
-}
-.p-name.declared-finish{background:rgba(192,39,45,.85);border-color:#f0d896;color:#fff;font-weight:800;}
-/* Round-end name badges (.magnify-target) hold BOTH the name/score text and the 🔍 tap hint —
-   the badge's own text-overflow:ellipsis above is exactly what was clipping the icon off on the
-   narrow side-seat badges (max-width:84-104px, see .side-badge/.pgrid-wrap.pos-1/pos-3 rules)
-   whenever the name+score text alone was already close to that width. Splitting into a flex row
-   with a separately-truncating text span and a flex:none icon span means the icon can never be
-   clipped — only the name/score text shrinks/ellipsizes, which is the one part that's fine to
-   lose characters from if space is tight. */
-.p-name.magnify-target{display:flex;align-items:center;gap:0;overflow:hidden;}
-/* Was white-space:nowrap + text-overflow:ellipsis, matching every other .p-name state — but for
-   the round-end badges specifically (name + score together, e.g. "אנדרטה • 12 נק'"), that combo
-   was silently truncating BOTH the name and the score down to just "..." on the two side seats,
-   whose whole grid (name badge included) is capped to 72-104px on narrow phones — there was
-   nothing left to read at all except an ellipsis. Wrapping onto up to 2 lines instead of
-   truncating to one keeps every player's name and score fully legible even in that width. */
-.p-name.magnify-target .pn-text{overflow:hidden;white-space:normal;overflow-wrap:break-word;text-overflow:clip;min-width:0;font-size:11px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;}
-.p-name.magnify-target{white-space:normal;line-height:12px;align-items:flex-start;padding-top:4px;padding-bottom:4px;}
-.p-name.magnify-target .magnify-hint{flex:none;}
-.pgrid-inner{display:flex;flex-direction:column;align-items:center;gap:1px;}
-.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}
-/* Marks the 3 cards that are actually still in play once a player graduates (only the top row
-   remains open at that point) — replaces a small arrow icon that used to sit under the name
-   badge, which read as unclear/decorative rather than as "this is the live row". A visible gold
-   glow directly on the relevant cells is unambiguous at a glance, and adds no extra layout height
-   the way a separate arrow element did (which also helped cause uneven row-start heights across
-   the three opponent grids). */
-.pcell.row-active{box-shadow:0 0 0 2px var(--gold-bright), 0 0 10px 2px rgba(240,216,150,.55);}
-
-/* ---- Tap-to-magnify a hand at round end -----------------------------------------------------
-   Once every hand is revealed face-up on the felt (S.phase==='ended'), the three opponent grids
-   render quite small (.pgrid.small) even with the round-end legibility boost further below — for
-   someone who wants to actually verify a specific hand (not just glance at rank/suit), tapping
-   that player's name/🔍 hint opens a centered overlay card showing their 6 cards at a large,
-   clearly readable size — dead center over the felt/piles, not scaled up in place at the side.
-   Deliberately a SEPARATE overlay element (#magnify-overlay) rather than scaling the in-place
-   .pgrid-wrap: opening/closing/switching seats only ever touches this one element's own content
-   and display/opacity (see openMagnifyOverlay()/closeMagnifyOverlay() in the JS) — it never calls
-   renderAll() or rebuilds the board DOM, so every other card on the felt stays completely static
-   with zero flicker while the overlay opens, switches seats, or closes. */
-#magnify-overlay{
-  position:absolute;inset:0;z-index:700;
-  display:none;align-items:center;justify-content:center;
-  background:rgba(4,14,10,.55);
-  opacity:0;transition:opacity .18s ease;
-  border-radius:20px; /* matches #felt's own radius so the dim layer doesn't poke past its corners */
-}
-#magnify-overlay.show{display:flex;opacity:1;}
-@media (prefers-reduced-motion: reduce){
-  #magnify-overlay{transition:none;}
-}
-.magnify-card{
-  position:relative;
-  background:linear-gradient(160deg, rgba(20,60,44,.96), rgba(10,30,22,.97));
-  border:2px solid var(--gold-bright);border-radius:18px;
-  box-shadow:0 14px 38px rgba(0,0,0,.55), 0 0 30px rgba(240,216,150,.3);
-  padding:16px 18px 14px;max-width:min(88%,360px);
-  display:flex;flex-direction:column;align-items:center;gap:10px;
-  transform:scale(.85);opacity:0;
-  transition:transform .22s var(--spring), opacity .18s ease;
-}
-#magnify-overlay.show .magnify-card{transform:scale(1);opacity:1;}
-@media (prefers-reduced-motion: reduce){
-  .magnify-card{transition:none;}
-}
-.magnify-card-name{color:var(--gold-bright);font-weight:800;font-size:15px;text-align:center;}
-.magnify-card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
-.magnify-card-grid .pcell{width:62px;height:86px;font-size:24px;}
-.magnify-card-grid .pcell .r{font-size:15px;}
-/* The breakdown line (e.g. "3+3 = 0   •   K = 0   •   Q+Q+Q = 0") plus the final total right
-   below the enlarged cards — see openMagnifyOverlay() for why this needed adding: previously
-   the overlay showed the 6 cards and nothing else, so a player had no way to actually verify
-   the "• X נק'" total already shown on their small name badge against their own hand without
-   doing the math themselves from scratch. */
-.magnify-card-breakdown{color:#e8ddc0;font-size:12px;text-align:center;opacity:.85;max-width:280px;line-height:1.5;}
-.magnify-card-adjustment{color:#f0c98f;font-size:12px;text-align:center;opacity:.9;}
-.magnify-card-total{color:var(--gold-bright);font-weight:800;font-size:17px;text-align:center;}
-.magnify-card-close{
-  position:absolute;top:-10px;right:-10px;
-  width:28px;height:28px;border-radius:50%;
-  background:var(--gold-bright);color:#241a05;border:none;
-  font-size:15px;font-weight:800;cursor:pointer;line-height:1;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 3px 8px rgba(0,0,0,.4);
-}
-/* Small "you can tap to zoom" affordance, shown next to every name badge only once the round has
-   actually ended (see the JS render — this element only ever gets created at that point) — makes
-   the tap target and its purpose obvious without relying on a hover state mobile doesn't have. */
-.magnify-hint{font-size:11px;opacity:.8;margin-inline-start:4px;flex:none;}
-.p-name.magnify-target{cursor:pointer;}
-/* One-time attention pulse on the 🔍 hint right when a round ends, so a player who's never seen
-   this feature notices it's tappable instead of reading it as decoration — see renderAll()'s own
-   comment on roundJustEnded for when this class actually gets added/removed. Runs a few times
-   then stops on its own (the class is removed after a timeout in the JS) rather than pulsing
-   forever, which would just become visual noise for the rest of the round-end screen. */
-@keyframes magnifyHintPulse{
-  0%,100%{ transform:scale(1); opacity:.8; }
-  50%{ transform:scale(1.45); opacity:1; }
-}
-.magnify-hint.hint-pulse{animation:magnifyHintPulse 0.9s ease-in-out 3;}
-@media (prefers-reduced-motion: reduce){
-  .magnify-hint.hint-pulse{animation:none;}
-}
-.pgrid.small{transform:scale(.62);}
-@media(min-width:700px){
-  /* On wider screens there's plenty of room — don't shrink the other players' cards
-     so much that their ranks/suits become unreadable. */
-  .pgrid.small{transform:scale(.85);}
-}
-@media(min-width:1000px){
-  .pgrid.small{transform:scale(1);}
-}
-/* Round-end legibility fix: at the narrower breakpoints (see .pgrid.small .pcell/.r rules
-   further down), opponents' rank/suit shrink small enough to become genuinely hard to read —
-   fine while play is moving fast and glancing at an opponent's exact rank rarely matters, but
-   once the round ends and everyone is meant to actually READ every hand (that's the whole point
-   of the reveal), that's the wrong moment to also be squinting. #felt.round-ended (toggled by
-   renderAll() whenever S.phase==='ended') boosts every opponent grid back up to a fully legible
-   scale regardless of viewport width — overriding the narrow-screen rules below it in source
-   order via the more specific #felt.round-ended selector. */
-/* Scale tiers here now track the SAME width breakpoints .pgrid-wrap.pos-1/pos-3's own max-width
-   already uses (360px/480px/700px — see those rules further down) instead of one flat value up
-   to 480px. That flat value was the actual bug reported: at a narrow-but-not-360px width (e.g.
-   340px) the wrap's max-width was already down to 72px, but this rule still boosted the grid to
-   scale(.78) — a scale tuned for the WIDER 480px tier's more generous wrap box. transform:scale()
-   grows a grid outward from its own center regardless of its wrap's max-width, so an
-   oversized-for-its-tier scale pushes the grid's rendered edges past the wrap AND past the felt's
-   own left/right border — exactly the clipped/overflowing cards seen in that report. Each tier
-   below is sized to the smallest scale that still fits inside its matching wrap width, verified
-   via getBoundingClientRect() at 340/390/480/700px. */
-#felt.round-ended .pgrid.small{transform:scale(.58);}
-@media(min-width:360px){
-  #felt.round-ended .pgrid.small{transform:scale(.7);}
-}
-@media(min-width:480px){
-  #felt.round-ended .pgrid.small{transform:scale(.92);}
-}
-@media(min-width:700px){
-  #felt.round-ended .pgrid.small{transform:scale(1);}
-}
-/* On short viewports (wide window but little vertical room), the width-based rules
-   above stop shrinking the opponents' card grids even though there isn't enough
-   height for them — leaving almost no gap between the top player's row and the
-   center piles. Scale back down whenever height is tight, regardless of width. */
-.pcell{
-  width:50px;height:70px;border-radius:11px;position:relative;cursor:default;
-  background:repeating-linear-gradient(45deg, #8a1f2b, #8a1f2b 6px, #5c1219 6px, #5c1219 12px);
-  border:1px solid rgba(240,216,150,.4);box-shadow:inset 0 0 0 2px rgba(240,216,150,.12);
-  display:flex;align-items:center;justify-content:center;font-size:20px;color:rgba(255,255,255,.15);
-  transition:transform .12s, box-shadow .12s;
-}
-/* 3D flip reveal: since each render cycle rebuilds these cells fresh from HTML (see the render
-   functions below), a class of "face" or "back" newly present on a freshly-created element always
-   plays its animation once from the start — no JS changes needed to trigger this per peek/deal.
-   perspective on the wrapping .pgrid/.pgrid-inner (added below) gives the rotateY real depth
-   instead of a flat squash. */
-.pcell.face{
-  background:linear-gradient(160deg, rgba(255,255,255,.6) 0%, transparent 30%), #fdfaf1;color:#222;
-  box-shadow:0 2px 3px rgba(0,0,0,.2), 0 5px 10px rgba(0,0,0,.25);
-  animation:flipReveal .4s var(--spring);
-  backface-visibility:hidden;
-}
-@keyframes flipReveal{
-  0%{transform:rotateY(90deg) scale(.94);}
-  60%{transform:rotateY(0deg) scale(1.03);}
-  100%{transform:rotateY(0deg) scale(1);}
-}
-.pgrid, .pgrid-inner{perspective:600px;}
-@media (prefers-reduced-motion: reduce){
-  .pcell.face{animation:none;}
-}
-/* Base safeguard: the rank digit/letter must always actually be visible on every face-up card,
-   everywhere cardHTML() is used (the board, the peek view, results/modals, magnified hands) — no
-   code path should ever leave it hidden or transparent. The more specific rules below (per
-   breakpoint, per context) only ever adjust font-size/position from here, never display/opacity/
-   color, so this base rule is the floor every one of them inherits from. */
-.r{display:block;opacity:1;}
-.pcell.face .r{position:absolute;top:2px;right:3px;font-size:11px;font-weight:800;line-height:1;}
-/* .sym now holds an inline vector <svg> (see symHTML()) instead of a plain unicode glyph — a
-   real font-rendered ♣/♠/♥/♦ character varies wildly in visual weight/size across OS/browser
-   font sets, which is what let one suit symbol render enormous relative to the rank on a
-   reported device. Capping the icon at a fixed fraction of the card box (not a font-size) keeps
-   it proportional to the rank text no matter how the card itself gets resized at any breakpoint. */
-.pcell.face .sym{width:45%;height:45%;display:flex;align-items:center;justify-content:center;}
-.pcell.face .sym svg{width:100%;height:100%;overflow:visible;}
-.pcell.red{color:#c0272d;}
-.pcell.black{color:#1a1a1a;}
-.pcell.empty{visibility:hidden;}
-.pcell{transition:transform .22s var(--spring), box-shadow .22s var(--spring), opacity .18s ease;}
-/* Selectable (legal-to-play-into) cells get the same soft breathing glow as whist.html's
-   .card.legal — the "you can place/swap here" affordance, most useful the moment a card is
-   drawn/held and the player needs to see at a glance where it can land. */
-.pcell.selectable{
-  cursor:pointer;transform:translateY(-8px);
-  box-shadow:0 6px 14px rgba(0,0,0,.3),0 0 0 2px var(--gold-bright),0 0 10px rgba(240,216,150,.35);
-  animation:pulseGlow 2.2s ease-in-out infinite;
-}
-.pcell.selectable:hover{transform:translateY(-14px) scale(1.04);box-shadow:0 10px 18px rgba(0,0,0,.4),0 0 0 2px var(--gold-bright),0 0 16px rgba(240,216,150,.5);animation-play-state:paused;}
-/* .clickable is for a cell that's legally tappable right now but should NOT get the pulse-glow
-   "tap here" push — the pre-graduation top row while a drawn card is pending, specifically. That
-   row IS a legal place to swap the drawn card into (doing so graduates the player on the spot),
-   so it still needs a plain pointer cursor to signal it responds to a tap — but pulsing it with
-   the same glow as the bottom row would visually invite a significant, one-way decision the
-   player hasn't chosen to make, every single time they do an ordinary bottom-row swap. No glow,
-   no lift, just a cursor — the deliberate, still-available-but-quiet middle ground between
-   .selectable (glowing) and .not-actionable (dimmed, truly unavailable). */
-.pcell.clickable{cursor:pointer;}
-/* Own face-up cells that are NOT currently actionable (e.g. the graduated-out bottom row while
-   waiting to place a drawn card) are dimmed, matching whist.html's .card.illegal treatment — a
-   quiet visual cue for "not clickable right now" without a separate disabled-looking overlay. */
-.pcell.not-actionable{opacity:.7;filter:saturate(.75);}
-.pcell.justswapped{box-shadow:0 0 0 3px var(--teal);}
-@media (prefers-reduced-motion: reduce){
-  .pcell.selectable{animation:none;}
-}
-.pcell.reorderable{cursor:grab;touch-action:none;}
-.pcell.reorderable:active{cursor:grabbing;}
-.pcell.drag-target{box-shadow:0 0 0 3px var(--teal);}
-#reveal-results-overlay{position:absolute;left:50%;top:50%;transform:translate(-50%, -108px);z-index:80;display:none;text-align:center;}
-#reveal-results-overlay.show{display:block;}
-
-/* ---- Results / Scoreboard modal ----------------------------------------------------------
-   Replaces the old draggable 38vh-max bottom-sheet: on a small phone screen, 4 players' names
-   and per-round scores in one narrow table were unreadably cramped, and there was no way to
-   actually see anyone's cards. This is now a proper centered modal (reusing .modal-bg/.modal)
-   sized generously (min(94vw), tall max-height with internal scroll for the rankings, and a
-   dedicated non-scrolling zone for the per-player card carousel so the 6 cards always render
-   at a legible, consistent size regardless of how many rounds are in the history table above). */
-.results-modal{max-width:640px;width:94vw;max-height:92vh;padding:20px 18px;animation:modalPopIn .45s var(--spring);box-shadow:0 20px 60px rgba(0,0,0,.55), 0 0 40px rgba(240,216,150,.1);}
-.rp-close{position:absolute;top:10px;left:12px;background:rgba(255,255,255,.1);border:1px solid rgba(212,175,90,.4);
-  color:var(--cream);border-radius:8px;width:28px;height:28px;font-size:14px;cursor:pointer;z-index:2;}
-.rp-standings{display:flex;flex-direction:column;gap:8px;margin:14px 0 18px;}
-.rp-standing-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;
-  background:rgba(255,255,255,.04);border:1px solid rgba(212,175,90,.15);}
-.rp-standing-row.first{background:linear-gradient(90deg, rgba(212,175,90,.22), rgba(212,175,90,.05));
-  border-color:var(--gold-bright);box-shadow:0 0 18px rgba(240,216,150,.15);}
-.rp-standing-rank{font-family:'Rubik',sans-serif;font-weight:800;font-size:15px;color:var(--gold-bright);
-  width:28px;height:28px;line-height:28px;text-align:center;flex-shrink:0;
-  background:rgba(0,0,0,.25);border-radius:50%;border:1px solid rgba(212,175,90,.25);}
-.rp-standing-row.first .rp-standing-rank{
-  background:radial-gradient(circle at 35% 30%, #fff7d8, var(--gold-bright) 55%, var(--gold) 100%);
-  color:#241a05;box-shadow:0 0 10px rgba(240,216,150,.6);border-color:transparent;
-}
-.rp-standing-name{flex:1;font-size:14px;font-weight:700;color:var(--cream);}
-.rp-standing-score{font-family:'Rubik',sans-serif;font-variant-numeric:tabular-nums;font-weight:800;font-size:16px;color:var(--gold-bright);}
-/* overflow-x:auto (new) lets the table scroll horizontally instead of being crushed to fit —
-   with 4 players' names plus a round-label column, a 94vw modal on a narrow phone has no room
-   to show every column at a readable width, and width:100% on .score-table (below) used to force
-   exactly that: columns silently shrunk/clipped rather than the table just scrolling. Table now
-   gets its own natural width (min-width on .score-table below) and this wrapper handles the
-   scroll, so nothing gets cut off on the left (this is an RTL page — the cut-off columns were the
-   ones scrolled furthest, not necessarily the visual left) — it just becomes reachable by swipe. */
-.rp-rounds-wrap{max-height:20vh;overflow-y:auto;overflow-x:auto;margin-bottom:16px;border-radius:10px;-webkit-overflow-scrolling:touch;}
-.rp-carousel{border-top:1px solid rgba(212,175,90,.25);padding-top:14px;}
-.rp-carousel-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px;}
-.rp-carousel-tab{padding:6px 14px;border-radius:20px;border:1px solid rgba(212,175,90,.35);background:rgba(255,255,255,.05);
-  color:var(--cream);font-size:12.5px;font-weight:700;cursor:pointer;}
-.rp-carousel-tab.active{background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border-color:transparent;}
-.rp-carousel-body{display:flex;flex-direction:column;align-items:center;gap:10px;}
-/* Was display:flex + flex-wrap — flex-wrap fits as many cards as the row's actual width allows
-   before wrapping, which is NOT the same as "exactly 3 per row": on a wide enough modal
-   (.results-modal goes up to 640-680px, see its own rule) 4 of these 48px cards plus gap fit
-   comfortably in one line before wrapping, showing 4+2 instead of the real 3-top/3-bottom hand
-   shape every other view of a hand (.pgrid itself, #magnify-overlay's .magnify-card-grid) already
-   gets right via CSS Grid with a fixed repeat(3,1fr). Grid here forces exactly 3 columns
-   regardless of how much width is available, matching what the cards actually represent — slots
-   0-2 on top, 3-5 below — consistently with the rest of the app. */
-.rp-carousel-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;justify-content:center;justify-items:center;}
-/* Root cause of the vanishing rank digit: position:static here overrode .pcell's own base
-   position:relative, breaking the containing block .pcell.face .r's position:absolute relies on
-   to anchor "top:2px;right:3px" INSIDE the card. Without a positioned ancestor, that absolute .r
-   escapes to the nearest ancestor that DOES have position set (the modal, or higher) and renders
-   there instead — nowhere near the card, reading as "the rank disappeared". position:relative
-   !important (plus locking out animation/transform, so nothing here can ever re-trigger a flip
-   that briefly re-lays things out) keeps every rank digit anchored inside its own card, always.
-   #magnify-overlay's own .magnify-card-grid .pcell never set position:static in the first place
-   (so it was never actually affected by this bug) — it keeps its own larger 62x86 sizing; only
-   the position/animation/transform lockdown is shared defensively with it here. */
-.rp-carousel-cards .pcell, #magnify-overlay .pcell{
-  position:relative !important;animation:none !important;transform:none !important;
-}
-.rp-carousel-cards .pcell{width:48px !important;height:68px !important;}
-.rp-carousel-cards .pcell .r, #magnify-overlay .pcell .r{
-  position:absolute !important;top:2px !important;right:3px !important;
-  display:block !important;opacity:1 !important;visibility:visible !important;
-  font-weight:800 !important;z-index:10 !important;
-}
-.rp-carousel-cards .pcell .r{font-size:13px !important;}
-@media(min-width:400px){ .rp-carousel-cards{gap:8px;} }
-.rp-carousel-score{font-family:'Rubik',sans-serif;font-size:14px;color:var(--gold-bright);font-weight:700;}
-.rp-carousel-nav{display:flex;align-items:center;gap:14px;}
-.rp-carousel-nav button{background:rgba(255,255,255,.08);border:1px solid rgba(212,175,90,.4);color:var(--cream);
-  border-radius:50%;width:32px;height:32px;font-size:15px;cursor:pointer;}
-@media(min-width:700px){ .results-modal{max-width:680px;} }
-
-.center-pot{display:flex;align-items:center;gap:18px;}
-.pile{width:58px;height:82px;border-radius:7px;position:relative;display:flex;align-items:center;justify-content:center;}
-.pile.closed{background:repeating-linear-gradient(45deg, #8a1f2b, #8a1f2b 6px, #5c1219 6px, #5c1219 12px);border:1px solid rgba(240,216,150,.4);cursor:pointer;font-size:22px;color:rgba(255,255,255,.2);}
-.pile.closed:hover{transform:translateY(-2px);}
-.pile.closed.disabled{cursor:default;opacity:.5;}
-.pile.open{background:linear-gradient(160deg, rgba(255,255,255,.6) 0%, transparent 30%), #fdfaf1;color:#222;border:1px solid rgba(0,0,0,.2);cursor:pointer;}
-/* The white background/border above are hardcoded onto .pile.open ITSELF, not onto any card
-   content inside it — so even with the slot's innerHTML correctly cleared to '' for a genuinely
-   empty discard pile (see revealPileFace()'s and renderAll()'s own "genuinely empty" branches),
-   the empty DIV still rendered as a solid blank white card-shaped rectangle sitting on the felt,
-   which is exactly the "ghost card" reported: a static card outline visible before the first
-   card is ever dealt to the pile, with the real first card then drawn ON TOP of it once
-   openInitialDiscard() actually runs. .empty strips the card-like background/border down to
-   nothing (plain transparent felt) so an empty pile slot looks like empty felt, not an empty
-   card — the fix belongs at the container level because the container itself is what was
-   visible, independent of whatever was or wasn't inside it. */
-.pile.open.empty{background:transparent;border:none;cursor:default;box-shadow:none;}
-.pile.open:hover{transform:translateY(-2px);}
-.pile.open.disabled{cursor:default;opacity:.6;}
-.pile .r{position:absolute;top:3px;right:4px;font-size:11px;font-weight:800;line-height:1;}
-.pile .sym{width:45%;height:45%;display:flex;align-items:center;justify-content:center;}
-.pile .sym svg{width:100%;height:100%;overflow:visible;}
-/* Drawing a card from either pile (closed or open) reveals it face-up in the SAME element in
-   place — there's no second element for a ghost-clone flight (flyGhostCard's mechanism) to travel
-   between, since "draw" isn't a move from A to B so much as a reveal at a fixed spot. This is the
-   card-flight ask's "hovers up out of the pile" half: a brief lift+scale pop timed to the reveal
-   itself (.drawn is added in the same renderAll() call that swaps the pile's innerHTML from the
-   closed-back/previous-discard look to the newly-drawn card's face), so the moment of drawing
-   still reads as physical motion rather than the art just instantly changing underneath the
-   player's cursor. */
-.pile.drawn{animation:pileDrawPop .32s cubic-bezier(.2,.8,.2,1);}
-/* .pile.face-pop is the SAME pop keyframe, deliberately on its own class instead of reusing
-   .pile.drawn — 'drawn' also carries real styling (white background, gold border, disabled
-   cursor: see .pile.closed.drawn's own rule) that means "you're currently holding this as a
-   decision", which is semantically wrong for the open/discard pile's ordinary top-card display
-   — the open pile updates constantly as every player's turn discards a new card, and it should
-   never look "held"/disabled. revealPileFace() (see its own JS comment) toggles THIS class via
-   the same remove+reflow+re-add cycle it uses for 'face', independent of whether 'drawn' is
-   ever present — which is also what fixes the closed pile's own case where a SECOND consecutive
-   reveal (a different card while 'drawn' was already sitting there from the first one) used to
-   silently not replay the pop at all, since adding an already-present class is a no-op. */
-.pile.face-pop{animation:pileLand .22s ease-out;}
-@keyframes pileDrawPop{
-  /* translateY REMOVED from this keyframe — this used to swing the card ±14-22px vertically
-     (on top of a .7-1.16 scale range) to make the reveal genuinely noticeable after an earlier
-     version proved imperceptible on real video (see the .55s-duration comment above this rule).
-     That fixed the "can't see it happened at all" complaint, but overshot into a NEW one:
-     measuring the pile's own on-screen position mid-animation (getBoundingClientRect() sampled a
-     few hundred ms after a draw) showed it visiting several different Y coordinates before
-     settling back — which is exactly this keyframe's OWN intentional vertical travel, working as
-     designed, but reading as "the discard pile is jittering/relocating" rather than "a card is
-     popping in place". A reveal pop and a layout jitter look identical to anything measuring
-     position without also checking WHY it moved — the fix isn't to remove the pop (that
-     reintroduces the original invisible-reveal problem), it's to keep all the same
-     attention-grabbing scale+rotate punch while dropping the one axis (vertical position) that
-     reads as "this element relocated" instead of "this element popped". */
-  0%{transform:scale(.88);}
-  60%{transform:scale(1.05);}
-  100%{transform:scale(1);}
-}
-@keyframes pileLand{0%{transform:scale(.94);}100%{transform:scale(1);}}
-@media (prefers-reduced-motion: reduce){
-  .pile.drawn{animation:none;}
-  .pile.face-pop{animation:none;}
-}
-
-/* ---- "Your turn" affordance ------------------------------------------------------------------
-   Two matching cues shown together the moment it's the human player's own turn, so the signal
-   reaches whichever part of the screen they're actually looking at: a bold banner right above
-   the draw/discard piles (center of the table) and a pulsing gold border around their own hand
-   at the bottom (.pgrid-wrap.pos-0.my-turn). Both are toggled from the same myTurnNow check in
-   renderAll() so they always appear/disappear in lockstep. */
-#my-turn-banner{
-  /* visibility:hidden (not display:none) — this is what actually fixes the jitter: display:none
-     removes the element from the flex column it sits in above the piles (see the HTML comment on
-     this element for that layout), so every time this toggled off (the instant a draw actually
-     happens — see renderAll()'s own myTurnNow toggle), the piles row physically slid UP to fill
-     the space, then back down again the next time it's genuinely this player's turn to draw —
-     directly reproduced and measured: the open pile's own on-screen position visibly differed
-     across 4 distinct spots through a single draw-then-decide cycle before this fix, always
-     settling back to its original position once the cycle completed. visibility:hidden keeps the
-     element's layout box (and therefore its height + margin-bottom) permanently reserved whether
-     or not it's actually shown, so nothing below it ever needs to move when it appears/disappears
-     — only opacity/visibility change, which never affects layout. */
-  visibility:hidden;
-  opacity:0;
-  background:linear-gradient(160deg,var(--gold-bright),var(--gold));
-  color:#241a05;font-weight:800;font-size:14px;
-  padding:7px 18px;border-radius:20px;
-  box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 16px rgba(240,216,150,.5);
-  white-space:nowrap;
-  transition:opacity .15s ease;
-  /* Floats just above the piles instead of taking space in the column: on shorter phone screens the
-     reserved banner height pushed the piles down BEHIND the player's own hand ("where is the pile?"). */
-  position:absolute;bottom:100%;left:-100px;right:-100px;margin:0 auto 10px;width:max-content;
-}
-#my-turn-banner.show{
-  visibility:visible;
-  opacity:1;
-  animation:myTurnPop .4s var(--spring), myTurnGlow 1.6s ease-in-out infinite .4s;
-}
-@keyframes myTurnPop{
-  0%{opacity:0;transform:scale(.7) translateY(8px);}
-  60%{opacity:1;transform:scale(1.06) translateY(-2px);}
-  100%{opacity:1;transform:scale(1) translateY(0);}
-}
-@keyframes myTurnGlow{
-  0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 16px rgba(240,216,150,.5);}
-  50%{box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 26px rgba(240,216,150,.85);}
-}
-.pgrid-wrap.pos-0.my-turn .pgrid-inner{
-  border-radius:14px;
-  box-shadow:0 0 0 3px var(--gold-bright);
-  animation:myTurnBorderPulse 1.6s ease-in-out infinite;
-}
-@keyframes myTurnBorderPulse{
-  0%,100%{box-shadow:0 0 0 3px var(--gold-bright), 0 0 10px 2px rgba(240,216,150,.35);}
-  50%{box-shadow:0 0 0 3px var(--gold-bright), 0 0 22px 6px rgba(240,216,150,.7);}
-}
-@media (prefers-reduced-motion: reduce){
-  #my-turn-banner.show{animation:none;}
-  .pgrid-wrap.pos-0.my-turn .pgrid-inner{animation:none;box-shadow:0 0 0 3px var(--gold-bright);}
-}
-.pile.closed.drawn{background:#fdfaf1;color:#222;cursor:default;box-shadow:0 0 0 3px var(--gold-bright);}
-.pile.closed.drawn.disabled{opacity:1;}
-@keyframes pileTurnPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,216,150,.55);}50%{box-shadow:0 0 0 8px rgba(240,216,150,0);}}
-/* "קח קלף" — the your-turn hint pulse on both piles (see renderAll()'s pile-rendering block).
-   Layered on top of whatever background/border the pile already has (closed pattern or open
-   face) rather than replacing it, so the card art stays legible while it pulses. */
-.pile.turn-hint{animation:pileTurnPulse 1.4s ease-in-out infinite;}
-@media (prefers-reduced-motion: reduce){
-  .pile.turn-hint{animation:none;box-shadow:0 0 0 3px rgba(240,216,150,.55);}
-}
-
-/* Symmetric bottom bar around the player's own hand (#pw-0): a single centered flexbox ROW —
-   [button column] — [#pw-0] — [hint block] — instead of three independently absolutely-positioned
-   pieces kept in sync only by matching calc() arithmetic at every breakpoint. #bottom-bar is the
-   one absolutely-positioned/centered element (anchored at the exact spot #pw-0 used to occupy
-   alone: bottom:10px, centered), and #pw-0/#action-side-left/.action-bar-hint are now its plain
-   flex children with a flat 12px gap between them — real flexbox centering guarantees they stay
-   tight and symmetric on every viewport by construction, not by three formulas that have to be
-   kept in lockstep by hand. Being absolutely-positioned as a WHOLE (not each piece separately)
-   still means toggling any child's visibility can never resize #felt or shift the opponent seats/
-   center pot, which are unrelated absolute siblings inside #felt. Nothing here ever sits above
-   the six cards — the row is a single horizontal band, #pw-0 always front and center in it. */
-#bottom-bar{
-  position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:20;
-  display:flex;align-items:center;justify-content:center;gap:12px;
-  /* Page is dir="rtl" (see <html>), where a plain flex row lays out children starting from the
-     PHYSICAL right — so DOM order [buttons, hand, hint] would render as [hint][hand][buttons]
-     left-to-right, i.e. buttons on the physical right and the hint on the physical left, the
-     mirror of what's wanted (buttons LEFT, hint RIGHT). row-reverse flips just the visual order
-     back to [buttons][hand][hint] while keeping DOM/reading order (buttons markup first, matching
-     "top-to-bottom = first-mentioned" in the spec) unchanged. */
-  flex-direction:row-reverse;
-}
-#action-side-left{
-  display:flex;flex-direction:column;gap:8px;
-}
-#btn-endturn, #btn-finish{
-  display:none; /* toggled to flex by renderAll() */
-  flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  width:60px;height:60px;border-radius:50%;
-  border:1px solid rgba(212,175,90,.4);background:rgba(0,0,0,.55);
-  color:var(--cream);font-size:10px;font-weight:700;line-height:1.15;cursor:pointer;
-  padding:4px;text-align:center;
-  box-shadow:0 4px 14px rgba(0,0,0,.4);
-}
-#btn-endturn.show, #btn-finish.show{display:flex;}
-#btn-endturn.hot{background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border:none;}
-/* "הכרז סיום!" is a significant, hard-to-take-back declaration (starts the final round for
-   everyone) — styled with its own bold/alert accent so it visually stands apart from the
-   plain "העבר תור" button above it, rather than the two reading as equally routine. */
-#btn-finish{background:linear-gradient(160deg,#e0554a,#a8342b);color:#fff;border:none;font-weight:800;}
-#btn-finish:not(:disabled):hover{box-shadow:0 0 14px rgba(224,85,74,.45);}
-#btn-endturn:disabled, #btn-finish:disabled{opacity:.4;cursor:default;}
-/* Right-side hint block — the visual counterweight to the button column on the left, a plain
-   flex child at the same height as the hand/buttons, never above anything. box-sizing:border-box
-   so `width` includes the border/padding. */
-.action-bar-hint{
-  box-sizing:border-box;
-  width:88px;min-height:60px;
-  display:none;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;font-size:9.5px;line-height:1.3;color:rgba(250,244,230,.9);
-  background:rgba(0,0,0,.5);border:1px solid rgba(212,175,90,.35);border-radius:14px;
-  padding:6px 7px;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);
-}
-.action-bar-hint.show{display:flex;}
-@media(min-width:480px){ .action-bar-hint{width:112px;font-size:10.5px;} }
-@media(min-width:700px){ .action-bar-hint{width:130px;} }
-/* Matches the #pw-0 .pcell shrink breakpoint (max-width:360px, see its own CSS) exactly — the
-   hand itself gets visibly narrower at this width, so the hint/buttons shrink at the SAME
-   boundary. The flex row's own 12px gap needs no adjustment here — it stays constant across every
-   tier, tight against #pw-0's actual (breakpoint-dependent) rendered width automatically. */
-@media(max-width:360px){
-  .action-bar-hint{width:72px;font-size:8.5px;padding:5px 6px;}
-  #btn-endturn, #btn-finish{width:52px;height:52px;font-size:9px;}
-}
-
-/* ---- Round-end summary bar ------------------------------------------------------------------
-   Non-blocking replacement for the old auto-opening full-screen results modal: the felt stays
-   fully visible underneath (cards already reveal there via renderPlayerGrid's revealAll), and
-   this bar is the only thing layered on top — a one-line outcome summary plus the three actions
-   a player actually needs right after a round ends. Reuses the same chunky-3D button treatment
-   (.btn-primary/.btn-secondary/.tb-btn) as the rest of the page so it doesn't read as a bolted-on
-   component. */
-.round-end-bar{
-  width:100%;max-width:520px;flex-direction:column;align-items:center;gap:10px;
-  margin-top:8px;z-index:200;flex-shrink:0;
-  background:rgba(0,0,0,.4);border:1px solid rgba(212,175,90,.35);border-radius:16px;
-  padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);
-  animation:cardIn .4s var(--spring);
-}
-@media(min-width:700px){ .round-end-bar{max-width:640px;} }
-@media(min-width:1000px){ .round-end-bar{max-width:760px;} }
-.reb-line{width:100%;text-align:center;font-size:13.5px;font-weight:700;color:var(--gold-bright);line-height:1.5;}
-.reb-actions{width:100%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
-.reb-actions .btn-primary, .reb-actions .btn-secondary{width:auto;flex:1 1 160px;margin-top:0;}
-.reb-actions .reb-full-table{flex:0 0 auto;padding:9px 14px;}
-
-.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:var(--cream);
-  padding:10px 18px;border-radius:20px;font-size:13.5px;z-index:900;opacity:0;transition:opacity .25s;pointer-events:none;}
-.toast.show{opacity:1;}
-
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:800;padding:20px;}
-.modal-bg.show{display:flex;}
-.modal{background:#0d3327;border:1px solid rgba(212,175,90,.4);border-radius:18px;padding:24px;max-width:520px;width:100%;
-  max-height:85vh;overflow-y:auto;animation:modalIn .25s cubic-bezier(.2,.7,.3,1);}
-/* Celebration pop-in: overshoots past 100% then settles, for the results/scoreboard modal
-   specifically (see .results-modal below) — a bigger, more rewarding moment than a plain utility
-   modal (instructions, confirm boxes), which keep the calmer modalIn above. */
-@keyframes modalPopIn{
-  0%{opacity:0;transform:scale(.7) translateY(10px);}
-  60%{opacity:1;transform:scale(1.04) translateY(-2px);}
-  100%{opacity:1;transform:scale(1) translateY(0);}
-}
-.modal h2{color:var(--gold-bright);margin-top:0;}
-.modal p{font-size:13.5px;line-height:1.7;color:rgba(250,244,230,.85);}
-.close-btn{margin-top:14px;}
-.score-table{width:100%;min-width:340px;border-collapse:collapse;margin:14px 0;font-size:13.5px;font-family:'Rubik',sans-serif;}
-.score-table th,.score-table td{padding:7px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap;}
-@media(max-width:420px){
-  .score-table{min-width:0;}
-  .score-table th,.score-table td{padding:6px 5px;font-size:12.5px;}
-}
-.score-table th{color:var(--gold-bright);font-family:'Heebo',sans-serif;}
-.score-table tr.winner td{color:var(--gold-bright);font-weight:800;}
-
-@media(max-width:480px){
-  /* The active/own player's own cards (pos-0, #pg-0) are NOT covered by this rule — see the
-     #pw-0 .pcell override just below, which sizes them independently and noticeably larger.
-     This base .pcell size now only really applies to the opponent grids, which additionally
-     get scaled down further by .pgrid.small right after. */
-  .pcell{width:44px;height:62px;}
-  .pile{width:46px;height:65px;}
-  /* Side players' card grids were visually overlapping the center piles on narrow
-     phones — .pgrid.small only scales the cards visually, the layout box itself stays
-     full width, so it needs to shrink AND sit further out for the piles to have room.
-     Scaled down a bit further than before (.5 -> .44) specifically to buy back the extra
-     room the player's own bigger cards below now need on the same short screen. */
-  .pgrid.small{transform:scale(.44);}
-  .pgrid-wrap.pos-1{max-width:84px;}
-  .pgrid-wrap.pos-3{max-width:84px;}
-  .center-pot > div{gap:10px !important;}
-  /* Own cards, mobile only: ~53x74 vs the 44x62 base .pcell above is +42% surface area —
-     comfortably clears the "at least 20% more area" ask, since this is the hand the player
-     is actually reading and acting on every turn, while the three opponent grids (already
-     just face-down backs or, at round end, reference-only) can afford to shrink further to
-     make room. */
-  #pw-0 .pcell{width:53px;height:74px;}
-  #pw-0 .pcell .r{font-size:13px;}
-}
-@media(max-width:360px){
-  .pgrid-wrap.pos-1{max-width:72px;}
-  .pgrid-wrap.pos-3{max-width:72px;}
-  #pw-0 .pcell{width:48px;height:67px;}
-}
-/* Wide-but-short windows (e.g. a browser resized short rather than a narrow phone)
-   don't match the max-width rules above, yet the felt still doesn't have enough
-   vertical room. .pgrid.small's transform:scale() only shrinks the cards visually —
-   it does NOT shrink the box they reserve in the layout — so the top player's row
-   can end up almost touching the center piles. Shrinking the opponents' actual card
-   size (not just visually scaling it) and the pile size reclaims real vertical space. */
-@media(max-height:640px){
-  .pgrid.small .pcell{width:34px;height:48px;font-size:15px;}
-  .pgrid.small .pcell .r{font-size:12px;}
-  /* .sym is sized as a % of .pcell (see the base rule) so it auto-scales with the card here —
-     no font-size override needed now that it's an SVG rather than a text glyph. */
-  .pile{width:46px;height:64px;}
-}
-@media(max-height:520px){
-  .pgrid.small .pcell{width:27px;height:38px;font-size:12px;}
-  .pgrid.small .pcell .r{font-size:12px;}
-  .pile{width:40px;height:56px;}
-}
-/* Round-end legibility fix, continued (see the #felt.round-ended rules further up): these two
-   max-height rules shrink the opponent card BOX itself (not just a visual transform:scale, like
-   .pgrid.small alone does), so at round end they need their own override too — otherwise a short-
-   viewport phone would still show unreadable 8-9px rank text on every revealed opponent hand,
-   even with the scale boost above already applied. #felt.round-ended wins here on selector
-   specificity (an id-qualified compound selector beats a plain class one), regardless of source
-   order, so this can safely sit right after the rules it's overriding rather than needing !important. */
-#felt.round-ended .pgrid.small .pcell{width:44px;height:62px;font-size:20px;}
-#felt.round-ended .pgrid.small .pcell .r{font-size:12px;}
-
-/* ---------- Top bar, phone fit (Dec 2026) ----------
-   Each top-bar button is an icon + a label. On phones only the icons show, so all four
-   buttons always fit without cutting "לובי" off or making the page scroll sideways.
-   The "new game" button only shows while a game table is on screen (body.in-game), and its
-   label says "באותו חדר" only in an online room (body.is-online). */
-.tb-btns .tb-btn .tb-ic{display:none;}
-.rematch-tb-btn{display:none !important;}
-body.in-game .rematch-tb-btn{display:inline-flex !important;align-items:center;gap:4px;}
-.rematch-tb-room{display:none;}
-body.is-online .rematch-tb-room{display:inline;}
-@media(max-width:600px){
-  .tb-btns{gap:5px !important;flex-shrink:0 !important;}
-  .tb-btns .tb-btn{padding:0 !important;width:38px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:17px !important;line-height:1;}
-  body.in-game .rematch-tb-btn{display:inline-flex !important;}
-  .tb-btns .tb-btn .tb-ic{display:inline;}
-  .tb-btns .tb-btn .tb-lbl{display:none;}
-}
-/* The side players' card grids are scaled down visually but keep their full-size layout box,
-   which made the whole table scroll sideways on phones. The cards themselves fit; hide the
-   phantom overflow instead of letting the table wobble left and right. */
-#table-wrap{overflow-x:hidden;}
-
-/* ---------- Bigger own cards (Dec 2026) ----------
-   The player's own six cards (#pw-0) are the ones read and acted on every turn, so they are
-   now clearly bigger than the opponents' at every width. Widths are capped so the bottom row
-   [buttons][hand][hint] still fits inside the felt on each phone size. */
-#pw-0 .pcell{width:72px;height:101px;border-radius:12px;}
-#pw-0 .pcell.face .r{font-size:16px;top:4px;right:5px;}
-@media(min-width:700px){
-  #pw-0 .pcell{width:84px;height:118px;}
-  #pw-0 .pcell.face .r{font-size:18px;}
-}
-@media(max-width:480px){
-  #pw-0 .pcell{width:60px;height:84px;border-radius:10px;}
-  #pw-0 .pcell.face .r{font-size:14px;top:3px;right:4px;}
-}
-@media(max-width:360px){
-  #pw-0 .pcell{width:54px;height:76px;}
-  #pw-0 .pcell.face .r{font-size:13px;}
-}
-@media(max-height:640px) and (min-width:481px){
-  #pw-0 .pcell{width:60px;height:84px;}
-  #pw-0 .pcell.face .r{font-size:14px;}
-}
-/* Unified look with Whist (Dec 2026): the same card back as whist.html's .card.back (burgundy
-   stripes, a fine gold lattice and a gold frame) on every face-down card and the closed draw pile. */
-.pcell:not(.face), .pile.closed:not(.face):not(.drawn){
-  background:
-    repeating-linear-gradient(45deg, transparent 0px, transparent 5px, rgba(240,216,150,.10) 5px, rgba(240,216,150,.10) 6px),
-    repeating-linear-gradient(-45deg, transparent 0px, transparent 5px, rgba(240,216,150,.10) 5px, rgba(240,216,150,.10) 6px),
-    repeating-linear-gradient(45deg, #7a1f2b, #7a1f2b 6px, #5c1620 6px, #5c1620 12px);
-  border:1.5px solid var(--gold);
-  box-shadow:inset 0 0 0 2px rgba(240,216,150,.18), 0 3px 8px rgba(0,0,0,.35);
-}
-.pcell.empty{background:none;border:none;box-shadow:none;}
-
-/* ---------- Phone layout (Dec 2026) ----------
-   The two action buttons and the instruction line sit in a bar UNDER the table instead of beside
-   the hand, where they were cut off by the screen edges. The bar keeps its height for the whole
-   round, so the table never jumps between turns. */
-#bottom-bar{display:block;}
-#screen-online-setup, #screen-waiting{padding:16px;}
-#action-dock{width:100%;max-width:520px;flex-shrink:0;display:none;flex-direction:column;gap:8px;padding:8px 2px calc(4px + env(safe-area-inset-bottom));}
-#action-dock.show{display:flex;}
-#action-dock .action-bar-hint{display:flex;width:100%;min-height:44px;font-size:14px;font-weight:600;line-height:1.35;padding:5px 12px;border-radius:12px;
-  flex-direction:column;background:rgba(0,0,0,.5);color:var(--cream);}
-#action-dock .action-bar-hint.mine{border-color:var(--gold-bright);color:var(--gold-bright);}
-#action-side-left{flex-direction:row;gap:10px;}
-#btn-endturn, #btn-finish{display:flex;flex-direction:row;gap:6px;flex:1 1 0;width:auto;height:46px;border-radius:14px;font-size:15.5px;font-weight:800;white-space:nowrap;}
-#btn-endturn.off, #btn-finish.off{opacity:.55;filter:saturate(.4);box-shadow:none;}
-.pill.status{white-space:normal;text-align:center;max-width:calc(100vw - 24px);line-height:1.35;}
-#final-round-banner{max-width:calc(100vw - 24px);font-size:14px;}
-.p-name{max-width:100%;}
-.center-pot{top:calc(50% + (var(--opp-h,150px) - var(--hand-h,260px))/2 + 14px) !important;}
-.pcell.locked{opacity:.5;filter:saturate(.5);}
-.pile.closed.bot-reveal{color:transparent;}
-.p-name.magnify-target{flex-direction:column;align-items:center;gap:1px;line-height:15px;padding:3px 8px;border-radius:12px;}
-.p-name.magnify-target .pn-text{display:block;white-space:nowrap;text-overflow:ellipsis;max-width:100%;font-size:12px;unicode-bidi:plaintext;}
-.p-name .pn-score{white-space:nowrap;font-size:12px;color:var(--gold-bright);}
-.p-name.declared-finish .pn-score{color:#fff;}
-@media(max-width:699px){
-  :root{--opp-h:96px;--hand-h:212px;}
-  /* Opponents' cards get their real small size instead of being shrunk visually, so each of the
-     three seats takes exactly a third of the table and nothing sticks out. */
-  .pgrid.small, #felt.round-ended .pgrid.small{transform:none;gap:3px;}
-  .pgrid.small .pcell{width:21px;height:30px;border-radius:4px;}
-  .pgrid-wrap.pos-1, .pgrid-wrap.pos-2, .pgrid-wrap.pos-3{max-width:32%;top:6px;}
-  .pgrid-wrap.pos-1{left:4px;} .pgrid-wrap.pos-3{right:4px;}
-  .p-name{padding:3px 9px;}
-  #felt{min-height:402px;}
-  #felt.round-ended .pgrid.small .pcell{width:min(calc((100vw - 74px)/9), 44px);height:min(calc((100vw - 74px)/6.4), 62px);border-radius:6px;font-size:14px;}
-  #felt.round-ended .pgrid.small .pcell .r{font-size:12px;top:1px;right:2px;}
-  #felt.round-ended .center-pot{visibility:hidden;}
-  .round-end-bar{padding:9px 12px;gap:7px;}
-}
-@media(max-width:360px){ :root{--hand-h:196px;} #felt{min-height:386px;} }
-@media(max-width:699px) and (max-height:700px){
-  :root{--hand-h:184px;} #felt{min-height:372px;}
-  #pw-0 .pcell{width:50px;height:70px;}
-  .game-header{padding:4px 0;}
-}
-@media(max-width:699px) and (max-height:600px){
-  :root{--opp-h:92px;--hand-h:158px;} #felt{min-height:316px;}
-  .center-pot{top:calc(50% + (var(--opp-h) - var(--hand-h))/2) !important;}
-  #my-turn-banner{display:none;} /* no room: the line under the table says the same */
-  #pw-0 .pcell{width:42px;height:58px;}
-  .pile{width:40px;height:56px;}
-  #btn-endturn, #btn-finish{height:42px;}
-}
-/* Laptop screens: wide but not tall. */
-@media(min-width:700px) and (max-height:900px){
-  :root{--opp-h:146px;--hand-h:222px;}
-  .pgrid.small, #felt.round-ended .pgrid.small{transform:none;}
-  .pgrid.small .pcell, #felt.round-ended .pgrid.small .pcell{width:40px;height:56px;}
-  #pw-0 .pcell{width:62px;height:87px;}
-  .pile{width:50px;height:70px;}
-  #felt.round-ended .center-pot{visibility:hidden;}
-}
-/* Round end: cards of a cancelled pair / triple share a coloured frame and a "0" tag. */
-.pcell.pair{outline:2.5px solid var(--pc);outline-offset:-1px;}
-.pcell.pair::after{content:'0';position:absolute;left:1px;bottom:1px;min-width:14px;height:14px;border-radius:7px;background:var(--pc);color:#fff;font:800 10px/14px 'Rubik',sans-serif;text-align:center;}
-.pcell.pair-0{--pc:#137a6a;} .pcell.pair-1{--pc:#7a3fa8;} .pcell.pair-2{--pc:#b3560e;}
-.pair-legend{font-size:13px;font-weight:600;color:var(--cream);}
-.pair-legend b{display:inline-block;min-width:16px;border-radius:8px;background:#137a6a;color:#fff;font-size:11px;text-align:center;}
-
-/* ---------- Fixed table layout (Dec 2026) ----------
-   Two message lines, the table and the button row always take the same space, in every phase and
-   on every turn. Inside the table, layoutTable() (JS) places the opponents, the piles and the own
-   hand from the table's size alone, so nothing moves or changes size during a game. */
-#screen-game{padding:6px 8px;}
-#screen-game .game-header{flex:0 0 30px;height:30px;padding:0;margin:0;width:100%;flex-wrap:nowrap;}
-#screen-game .pill.status{padding:4px 14px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
-#final-round-banner{margin:0;padding:3px 10px;line-height:22px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.game-header.last-round .pill.status{display:none;}
-#final-round-banner.flash{animation:finishFlash .8s ease-in-out 4;}
-@keyframes finishFlash{0%,100%{filter:none;}50%{filter:brightness(1.6);}}
-.table-line{flex:0 0 44px;height:44px;width:100%;max-width:520px;margin:5px 0;padding:0 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;font-size:14px;font-weight:600;line-height:1.3;color:var(--cream);background:rgba(0,0,0,.55);border:1px solid rgba(212,175,90,.35);border-radius:12px;overflow:hidden;}
-.table-line b{font-weight:800;} .table-line small{font-size:12px;font-weight:600;opacity:.9;}
-.table-line.mine{background:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#241a05;border-color:var(--gold-bright);}
-.table-line.note{background:#0a1410;color:var(--gold-bright);border-color:var(--gold-bright);font-weight:700;}
-#table-wrap{padding-bottom:0;}
-#felt, #felt.round-ended{min-height:312px;}
-.pgrid-wrap.pos-1, .pgrid-wrap.pos-2, .pgrid-wrap.pos-3{top:6px;width:var(--seat-w,32%);max-width:none;gap:4px;}
-.pgrid-wrap.pos-1{left:var(--seat-x,6px);} .pgrid-wrap.pos-3{right:var(--seat-x,6px);}
-.pgrid.small, #felt.round-ended .pgrid.small{transform:none;gap:3px;}
-.pgrid.small .pcell, #felt.round-ended .pgrid.small .pcell{width:var(--oc-w,28px);height:var(--oc-h,40px);border-radius:5px;font-size:14px;}
-.pgrid.small .pcell .r, #felt.round-ended .pgrid.small .pcell .r{font-size:12px;top:1px;right:2px;}
-@media(max-width:480px), (max-height:480px){ .pgrid.small .pcell.pair::after{min-width:11px;height:11px;border-radius:6px;font-size:8px;line-height:11px;left:0;bottom:0;} } /* the "0" tag stays off the suit */
-/* Name badges: one line, one size, also when the score joins the name at the end of a round. */
-.p-name, .p-name.magnify-target{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;width:100%;max-width:170px;height:24px;line-height:16px;padding:0 6px;border-radius:12px;font-size:12.5px;}
-#pn-0{width:170px;}
-.p-name .pn-text{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;}
-.p-name .pn-score{flex:none;display:flex;align-items:center;gap:3px;font-size:12px;} .magnify-hint{margin:0;font-size:10px;}
-@media(max-width:480px){ .p-name:not(#pn-0) .pn-unit{display:none;} }
-@media(max-width:359px){ .reb-long{display:none;} .p-name:not(#pn-0) .pn-text, .p-name:not(#pn-0) .pn-score{font-size:11px;} .p-name:not(#pn-0){padding:0 3px;gap:2px;} .p-name .magnify-hint{font-size:8px;}
-  #action-dock .reb-full-table, #action-dock .btn-primary{font-size:13px;padding:0 5px;} #btn-endturn, #btn-finish{font-size:14px;} }
-#bottom-bar{bottom:8px;}
-.pcell.selectable, .pcell.selectable:hover, .pile.closed:hover, .pile.open:hover{transform:none;} /* they glow in place: a lifted row would cover the row above it */
-.center-pot, #felt.round-ended .center-pot{top:var(--pot-y,46%) !important;transform:translateX(-50%) !important;visibility:visible;}
-.center-pot > div{gap:20px !important;}
-.pile.bot-reveal{transform:scale(var(--reveal,1.15)) !important;}
-#action-dock, #action-dock.show{display:flex;flex-direction:row;gap:10px;box-sizing:content-box;padding-bottom:calc(4px + env(safe-area-inset-bottom));height:46px;}
-#action-side-left{flex:1 1 auto;min-width:0;} #btn-endturn, #btn-finish, #action-dock .btn-primary, #action-dock .reb-full-table{height:46px;margin:0;}
-#action-dock .btn-primary, #action-dock .reb-full-table{flex:1 1 0;width:auto;padding:0 8px;font-size:15px;white-space:nowrap;}
-#action-dock.peek #action-side-left, #action-dock.ended #action-side-left, #action-dock:not(.peek) #peek-go-btn{display:none;}
-#peek-go-btn.needs-peek{opacity:.45;cursor:not-allowed;filter:grayscale(.3);}
-.round-end-bar{flex:1 1 auto;flex-direction:row;gap:10px;margin:0;padding:0;background:none;border:none;box-shadow:none;animation:none;max-width:none;}
-@media(min-width:700px){ .table-line, #action-dock{max-width:640px;} }
-@media(min-width:1000px){ .table-line, #action-dock{max-width:760px;} }
-@media(max-height:600px){
-  #screen-game .game-header{flex-basis:26px;height:26px;} #screen-game .pill.status, #final-round-banner{padding-top:1px;padding-bottom:1px;}
-  .table-line{flex-basis:40px;height:40px;margin:3px 0;line-height:1.22;}
-}
-/* A phone on its side: the two message lines share one row and the buttons stand beside the table. */
-@media (orientation:landscape) and (max-height:480px){
-  #screen-game.active{display:grid;grid-template-columns:minmax(0,1fr) 150px;grid-template-rows:40px minmax(0,1fr);gap:4px 8px;align-items:stretch;overflow:hidden;}
-  .reb-long{display:none;}
-  #screen-game .game-header{grid-column:2;grid-row:1;height:40px;} .table-line{grid-column:1;grid-row:1;margin:0;max-width:none;}
-  #screen-game .pill.status, #final-round-banner{white-space:normal;font-size:11px !important;line-height:1.25;padding:3px 6px;max-height:40px;}
-  #table-wrap{grid-column:1;grid-row:2;max-width:none;} #felt, #felt.round-ended{min-height:0;}
-  #action-dock, #action-dock.show{grid-column:2;grid-row:2;height:auto;flex-direction:column;justify-content:center;padding:0;}
-  #action-side-left, .round-end-bar{flex-direction:column;flex:0 0 auto;width:100%;} #action-dock button{flex:0 0 46px !important;width:100% !important;}
-  #pw-0 .pcell{width:42px;height:58px;} .pile{width:42px;height:59px;}
-  .center-pot{left:var(--pot-x,50%) !important;}
-}
-</style>
-<link rel="stylesheet" href="js/ui/common.css">
+<link rel="stylesheet" href="js/ui/salon.css">
+<link rel="stylesheet" href="js/ui/sheshiyot.css">
+<script src="js/ui/salon.js"></script>
 <script src="js/ui/common.js"></script>
 </head>
 <body>
-<!-- Splash / loading screen: shown immediately (no flash of unstyled content while fonts/
-     Firebase/etc are still settling), then faded out once the real page is ready. See the
-     SplashScreen driver script near the end of this file for the progress-stage logic. -->
 <div id="splash-screen">
-  <div class="splash-emblem">
-    <svg viewBox="0 0 40 34" aria-hidden="true">
-      <rect x="2" y="4" width="20" height="26" rx="3" fill="#faf4e6" stroke="#211a10" stroke-width="1.5" transform="rotate(-8 12 17)"/>
-      <rect x="18" y="4" width="20" height="26" rx="3" fill="#faf4e6" stroke="#211a10" stroke-width="1.5" transform="rotate(8 28 17)"/>
-    </svg>
-  </div>
+  <div class="splash-back" id="splash-back"></div>
   <h1 class="splash-title">שישיות</h1>
-  <div class="splash-sub">שישה קלפים, כמה שפחות נקודות</div>
   <div class="splash-bar-track"><div class="splash-bar-fill" id="splash-bar-fill"></div></div>
   <div class="splash-status" id="splash-status">מערבבים את החפיסה...</div>
 </div>
+<div id="app">
+  <header id="topbar">
+    <h1>שישיות</h1>
+    <div class="g-info"><span id="tb-round"></span><span class="chip last" id="final-round-banner" style="display:none">תור אחרון</span></div>
+  </header>
 
-<div class="topbar">
-  <div class="brand"><svg viewBox="0 0 40 34" aria-hidden="true" style="width:26px;height:auto;">
-        <rect x="2" y="4" width="20" height="26" rx="3" fill="#faf4e6" stroke="#211a10" stroke-width="1.5" transform="rotate(-8 12 17)"/>
-        <rect x="18" y="4" width="20" height="26" rx="3" fill="#faf4e6" stroke="#211a10" stroke-width="1.5" transform="rotate(8 28 17)"/>
-      </svg><span class="brand-text"> שישיות</span></div>
-  <div class="tb-btns">
-    <button class="tb-btn rematch-tb-btn" onclick="newGame()" title="מתחיל משחק חדש: חלוקה חדשה וניקוד מאופס" aria-label="משחק חדש"><span class="tb-ic" aria-hidden="true">🔄</span><span class="tb-lbl">🔄 משחק חדש<span class="rematch-tb-room"> באותו חדר</span></span></button>
-      <button class="tb-btn" onclick="openScoreboard()" title="לוח התוצאות" aria-label="לוח תוצאות"><span class="tb-ic" aria-hidden="true">🏆</span><span class="tb-lbl">🏆 לוח תוצאות</span></button>
-      <button class="tb-btn" onclick="openInstructions()" title="הוראות המשחק" aria-label="הוראות"><span class="tb-ic" aria-hidden="true">📖</span><span class="tb-lbl">הוראות</span></button>
-      <button class="tb-btn" onclick="goHub()" title="חזרה ללובי המשחקים" aria-label="לובי"><span class="tb-ic" aria-hidden="true">🏠</span><span class="tb-lbl">לובי</span></button>
-  </div>
-</div>
-
-<!-- LOBBY -->
-<div class="screen active" id="screen-lobby">
-  <div class="lobby-card">
-    <svg class="hero-svg" viewBox="0 0 150 70" aria-hidden="true" style="width:clamp(110px,26vw,170px);height:auto;margin-bottom:10px;">
-        <!-- Six face-up cards with polished vector suit glyphs (paths, not emoji/text glyphs —
-             those render inconsistently across OS/browser font sets; these paths render
-             identically everywhere, matching the pattern already used in index.html). -->
-        <defs>
-          <g id="she-suit-heart"><path d="M0,3.2 C0,-1 -4.6,-1 -4.6,2 C-4.6,5 0,8.4 0,10.5 C0,8.4 4.6,5 4.6,2 C4.6,-1 0,-1 0,3.2 Z"/></g>
-          <g id="she-suit-spade"><path d="M0,-6.5 C3.4,-3 5.2,-0.6 5.2,2.2 A3.4,3.4 0 0 1 0.6,5.4 A2.2,2.2 0 0 0 2.8,7.6 H-2.8 A2.2,2.2 0 0 0 -0.6,5.4 A3.4,3.4 0 0 1 -5.2,2.2 C-5.2,-0.6 -3.4,-3 0,-6.5 Z"/></g>
-          <g id="she-suit-diamond"><path d="M0,-6.6 L4.6,0 L0,6.6 L-4.6,0 Z"/></g>
-          <g id="she-suit-club"><path d="M0,-2 A2.7,2.7 0 1 1 2.4,2.1 A2.7,2.7 0 1 1 0.6,-1.4 A2.7,2.7 0 1 1 -2.4,2.1 A2.7,2.7 0 1 1 -0.6,-1.4 C-1,0.5 -1.6,2.4 -3,5.2 H3 C1.6,2.4 1,0.5 0,-2 Z"/></g>
-        </defs>
-        <g stroke="#211a10" stroke-width="1.5">
-            <rect x="4"  y="2"  width="26" height="30" rx="3" fill="#faf4e6"/>
-            <rect x="62" y="2"  width="26" height="30" rx="3" fill="#faf4e6"/>
-            <rect x="120" y="2" width="26" height="30" rx="3" fill="#faf4e6"/>
-            <rect x="4"  y="38" width="26" height="30" rx="3" fill="#faf4e6"/>
-            <rect x="62" y="38" width="26" height="30" rx="3" fill="#faf4e6"/>
-            <rect x="120" y="38" width="26" height="30" rx="3" fill="#faf4e6"/>
-          </g>
-          <use href="#she-suit-heart"   x="17"  y="17" fill="#c0272d"/>
-          <use href="#she-suit-spade"   x="75"  y="17" fill="#1a1a1a"/>
-          <use href="#she-suit-diamond" x="133" y="17" fill="#c0272d"/>
-          <use href="#she-suit-club"    x="17"  y="53" fill="#1a1a1a"/>
-          <use href="#she-suit-heart"   x="75"  y="53" fill="#c0272d"/>
-          <use href="#she-suit-spade"   x="133" y="53" fill="#1a1a1a"/>
-      </svg>
-    <div class="hero-title">שישיות</div>
-    <div class="hero-sub">שישה קלפים, כמה שפחות נקודות — משחק הקלפים הישראלי</div>
-    <div class="mode-grid">
-      <div class="mode-card luxury-card" role="button" tabindex="0" onclick="chooseMode('computer')">
-        <div class="ic">
-          <!-- vs computer: a player card facing off against three bot silhouettes -->
-          <svg viewBox="0 0 90 60" aria-hidden="true" style="width:52px;height:auto;">
-            <defs><g id="she-mc-heart"><path d="M0,3.2 C0,-1 -4.6,-1 -4.6,2 C-4.6,5 0,8.4 0,10.5 C0,8.4 4.6,5 4.6,2 C4.6,-1 0,-1 0,3.2 Z"/></g></defs>
-            <rect x="4" y="16" width="26" height="36" rx="4" fill="#faf4e6" stroke="#211a10" stroke-width="1.5"/>
-            <use href="#she-mc-heart" x="17" y="34" fill="#c0272d"/>
-            <g stroke="#d4af5a" stroke-width="1.6" fill="none">
-              <path d="M40 30h10" stroke-dasharray="2 3"/>
-            </g>
-            <g fill="none" stroke="#d4af5a" stroke-width="1.8">
-              <rect x="56" y="10" width="16" height="14" rx="3"/>
-              <circle cx="61.5" cy="17" r="1.6" fill="#f0d896" stroke="none"/>
-              <circle cx="66.5" cy="17" r="1.6" fill="#f0d896" stroke="none"/>
-              <path d="M64 4v6M60 4l1.5 3M68 4l-1.5 3" stroke-linecap="round"/>
-              <rect x="52" y="28" width="14" height="12" rx="3"/>
-              <circle cx="56.5" cy="34" r="1.4" fill="#f0d896" stroke="none"/>
-              <circle cx="61.5" cy="34" r="1.4" fill="#f0d896" stroke="none"/>
-              <rect x="70" y="28" width="14" height="12" rx="3"/>
-              <circle cx="74.5" cy="34" r="1.4" fill="#f0d896" stroke="none"/>
-              <circle cx="79.5" cy="34" r="1.4" fill="#f0d896" stroke="none"/>
-            </g>
-          </svg>
-        </div>
-        <h3>מול המחשב</h3>
-        <p>משחק מול בוט אחד, שניים או שלושה.</p>
+  <!-- how to play: alone or with friends -->
+  <div class="screen active" id="screen-lobby">
+    <div class="lobby-card">
+      <div id="hero"></div>
+      <div class="hero-title">שישיות</div>
+      <div class="hero-sub">שישה קלפים הפוכים, וצריך לסיים עם הכי מעט נקודות</div>
+      <div class="mode-grid">
+        <div class="mode-card" role="button" tabindex="0" onclick="chooseMode('online')"><h3>עם חברים</h3><p>שניים עד ארבעה, כל אחד מהטלפון שלו</p></div>
+        <div class="mode-card" role="button" tabindex="0" onclick="chooseMode('computer')"><h3>מול המחשב</h3><p>אתם ועוד שחקן אחד, שניים או שלושה של המחשב</p></div>
       </div>
-      <div class="mode-card online-card luxury-card" role="button" tabindex="0" onclick="chooseMode('online')">
-        <div class="ic">
-          <!-- online with friends: four connected player dots around a signal pulse -->
-          <svg viewBox="0 0 70 60" aria-hidden="true" style="width:44px;height:auto;">
-            <g stroke="#d4af5a" stroke-width="1.4" fill="none" opacity="0.75">
-              <path d="M35 30 L35 10 M35 30 L15 42 M35 30 L55 42 M35 30 L15 18 M35 30 L55 18"/>
-            </g>
-            <circle cx="35" cy="30" r="7" fill="#f0d896" stroke="#211a10" stroke-width="1"/>
-            <circle cx="35" cy="10" r="5.5" fill="#faf4e6" stroke="#211a10" stroke-width="1"/>
-            <circle cx="15" cy="18" r="5.5" fill="#faf4e6" stroke="#211a10" stroke-width="1"/>
-            <circle cx="55" cy="18" r="5.5" fill="#faf4e6" stroke="#211a10" stroke-width="1"/>
-            <circle cx="15" cy="42" r="5.5" fill="#faf4e6" stroke="#211a10" stroke-width="1"/>
-            <circle cx="55" cy="42" r="5.5" fill="#faf4e6" stroke="#211a10" stroke-width="1"/>
-          </svg>
-        </div>
-        <h3>אונליין עם חברים</h3>
-        <p>כל אחד מהמכשיר שלו, בזמן אמת. אפשר לשחק גם עם 2 או 3 חברים בלבד — בלי בוטים.</p>
+      <button class="btn-secondary" onclick="openInstructions()">איך משחקים?</button>
+      <button class="btn-secondary" onclick="goHub()">חזרה לסלון קלפים</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-setup"><div class="setup-box" id="setup-box"></div></div>
+
+  <div class="screen" id="screen-online-setup">
+    <div class="online-box">
+      <h2>משחק עם חברים</h2>
+      <p class="sub">כל אחד מהטלפון שלו. אפשר להציג את השולחן בטלוויזיה.</p>
+      <div class="field"><label for="online-name">השם שלכם</label><input id="online-name" maxlength="12" placeholder="כתבו שם" autocomplete="off" name="sheshiyot-online-name-nofill" oninput="saveMyName(this.value.trim())"></div>
+      <div class="online-actions-row" id="online-actions-row">
+        <button class="btn-primary" id="create-room-btn" onclick="createRoom()">פותחים חדר</button>
+        <button class="btn-primary" id="show-join-btn" onclick="toggleJoinRow()">יש לי קוד</button>
       </div>
-    </div>
-    <button class="btn-secondary" onclick="goHub()">חזרה לבחירת משחק</button>
-  </div>
-</div>
-
-<!-- ONLINE SETUP -->
-<div class="screen" id="screen-setup" style="justify-content:center;padding:20px;">
-  <div class="setup-box luxury-card" id="setup-box"></div>
-</div>
-<div class="screen" id="screen-online-setup">
-  <div class="online-box luxury-card">
-    <h2 style="display:flex;align-items:center;justify-content:center;gap:10px;">
-      <svg viewBox="0 0 70 60" aria-hidden="true" style="width:32px;height:auto;">
-        <g stroke="#d4af5a" stroke-width="1.4" fill="none" opacity="0.75">
-          <path d="M35 30 L35 10 M35 30 L15 42 M35 30 L55 42 M35 30 L15 18 M35 30 L55 18"/>
-        </g>
-        <circle cx="35" cy="30" r="7" fill="#f0d896" stroke="#211a10" stroke-width="1"/>
-        <circle cx="35" cy="10" r="5.5" fill="#faf4e6" stroke="#211a10" stroke-width="1"/>
-        <circle cx="15" cy="18" r="5.5" fill="#faf4e6" stroke="#211a10" stroke-width="1"/>
-        <circle cx="55" cy="18" r="5.5" fill="#faf4e6" stroke="#211a10" stroke-width="1"/>
-        <circle cx="15" cy="42" r="5.5" fill="#faf4e6" stroke="#211a10" stroke-width="1"/>
-        <circle cx="55" cy="42" r="5.5" fill="#faf4e6" stroke="#211a10" stroke-width="1"/>
-      </svg>
-      משחק אונליין
-    </h2>
-    <p class="sub">כל אחד מהמכשיר שלו, מחוברים בזמן אמת</p>
-
-    <!-- Technical Firebase connection status is intentionally hidden from players — it's
-         internal plumbing, not something a friend joining a game needs to see or think about.
-         The dot/text still exist and stay functionally wired up (create-room-btn's disabled
-         state still tracks connection status via updateFirebaseStatus()), just not shown. -->
-    <div class="firebase-status" id="fb-status" style="display:none;">
-      <span class="dot err" id="fb-dot"></span>
-      <span id="fb-status-text">Firebase לא מוגדר</span>
-    </div>
-
-    <div class="field"><label for="online-name">השם שלכם</label><input id="online-name" maxlength="12" placeholder="כתבו שם..." autocomplete="off" name="sheshiyot-online-name-nofill" oninput="saveMyName(this.value.trim())"></div>
-
-    <div class="online-actions-row" id="online-actions-row">
-      <button class="btn-primary" id="create-room-btn" onclick="createRoom()">פתיחת חדר חדש</button>
-      <button class="btn-primary" id="show-join-btn" onclick="toggleJoinRow()">הצטרפות לחדר קיים</button>
-    </div>
-
-    <div class="field" id="join-row-wrap" style="display:none;">
-      <div class="join-row">
-        <input id="join-code" aria-label="קוד חדר" autocomplete="off" dir="ltr" style="text-align:center;" placeholder="קוד חדר (6 תווים)" maxlength="6" oninput="this.value=this.value.toUpperCase()">
-        <button class="btn-primary" id="join-room-btn" onclick="joinRoom()">הצטרפות</button>
-      </div>
-    </div>
-    <div class="online-msg" id="online-msg" role="status" aria-live="polite"></div>
-    <!-- Shown only via a WhatsApp deep-link (?room=CODE) — see applyRoomDeepLink() — as a
-         low-emphasis fallback for "I actually wanted to host, not join" instead of a full
-         second prominent button competing with the join action the link was clearly meant
-         to trigger. -->
-    <button class="btn-secondary" id="create-room-link" onclick="createRoom()" style="display:none;">פתיחת חדר חדש במקום</button>
-
-    <button class="btn-secondary" onclick="goLobby()">חזרה לבחירת סוג משחק</button>
-  </div>
-</div>
-
-<!-- WAITING ROOM -->
-<div class="screen" id="screen-waiting">
-  <div class="waiting-box luxury-card">
-    <h2>🎴 ממתינים לשחקנים</h2>
-    <p style="color:rgba(250,244,230,.8);font-size:13px;margin:4px 0 0;">שלחו את קוד החדר לחברים:</p>
-    <div class="room-code-display" id="waiting-code" onclick="copyRoomCode()" title="העתקת הקוד" role="button" tabindex="0" dir="ltr">------</div>
-    <div class="room-code-hint">הקישו להעתקה • כל אחד מקליד את הקוד ומצטרף</div>
-    <button class="whatsapp-share-btn" onclick="shareRoomWhatsapp()">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.43 1.32 4.94L2.05 22l5.28-1.38a9.87 9.87 0 0 0 4.71 1.2h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm5.85 14.05c-.25.7-1.44 1.35-1.98 1.42-.5.07-1.15.1-1.85-.12-.43-.13-.98-.31-1.68-.61-2.96-1.28-4.89-4.26-5.04-4.46-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.68.51.25.6.85 2.07.93 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.48.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.68-.15.28.1 1.77.84 2.08 .99.3.15.5.23.58.35.08.13.08.75-.17 1.45z"/></svg>
-      שיתוף בוואטסאפ
-    </button>
-    <div class="players-list" id="waiting-players"></div>
-    <button class="btn-primary" id="start-room-btn" onclick="hostStartGame()" style="display:none;">מתחילים לשחק</button>
-    <button class="btn-secondary" onclick="leaveRoom()">יציאה מהחדר</button>
-  </div>
-</div>
-
-<!-- GAME -->
-<div class="screen" id="screen-game">
-  <!-- Everything the game says is in these two fixed lines above the table: the round (or, in the
-       last round, the red "finished" notice), and whose turn it is / what just happened. -->
-  <div class="game-header">
-    <div class="pill status" id="pill-status">מכינים משחק...</div>
-    <div id="final-round-banner" role="status"></div>
-  </div>
-  <div class="table-line" id="action-bar-hint" role="status" aria-live="polite"></div>
-  <div id="table-wrap">
-    <div id="felt">
-      <div class="pgrid-wrap pos-1" id="pw-1"><div class="p-name" id="pn-1"></div><div class="pgrid-inner"><div class="pgrid small" id="pg-1"></div></div></div>
-      <div class="pgrid-wrap pos-2" id="pw-2"><div class="p-name" id="pn-2"></div><div class="pgrid-inner"><div class="pgrid small" id="pg-2"></div></div></div>
-      <div class="pgrid-wrap pos-3" id="pw-3"><div class="p-name" id="pn-3"></div><div class="pgrid-inner"><div class="pgrid small" id="pg-3"></div></div></div>
-      <div class="center-pot" style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:10;flex-direction:column;align-items:center;">
-        <div style="display:flex;gap:18px;align-items:flex-start;">
-          <div class="pile closed" id="pile-closed" onclick="onDrawClosed()"></div>
-          <div class="pile open empty" id="pile-open" onclick="onTakeOpen()"></div>
+      <div class="field" id="join-row-wrap" style="display:none;">
+        <div class="join-row">
+          <input id="join-code" aria-label="קוד חדר" autocomplete="off" dir="ltr" style="text-align:center;" placeholder="קוד חדר, 6 תווים" maxlength="6" oninput="this.value=this.value.toUpperCase()">
+          <button class="btn-primary" id="join-room-btn" onclick="joinRoom()">נכנסים</button>
         </div>
       </div>
-      <div id="reveal-results-overlay">
-        <button class="btn-primary" onclick="showRoundEndModal()">הצגת התוצאות</button>
-      </div>
-      <!-- Tap-to-magnify overlay (round end only) — see openMagnifyOverlay()/closeMagnifyOverlay()
-           in the JS. A single dedicated element, centered over the felt/piles, whose content and
-           show/hide is updated directly rather than through renderAll()/the board's own DOM, so
-           opening it, switching seats, or closing it never touches (or flickers) any other card
-           on the table. Clicking the dimmed background itself (not the card) closes it. -->
-      <div id="magnify-overlay" onclick="if(event.target===this) closeMagnifyOverlay();">
-        <div class="magnify-card">
-          <button class="magnify-card-close" aria-label="סגירה" onclick="closeMagnifyOverlay()">✕</button>
-          <div class="magnify-card-name" id="magnify-card-name"></div>
-          <div class="magnify-card-grid" id="magnify-card-grid"></div>
-          <div class="magnify-card-score" id="magnify-card-score"></div>
-        </div>
-      </div>
-      <!-- Single centered flex row: [button column] — [#pw-0, the player's own hand] — [hint
-           block]. Deliberately INSIDE #felt (not a sibling of #table-wrap) and itself
-           position:absolute relative to it, at the exact spot #pw-0 used to occupy alone
-           (bottom:10px, centered) — being absolutely positioned as a WHOLE means toggling any
-           child's visibility can never change #felt's own box size or push/shift the opponent
-           seats/center pot, which are unrelated absolute siblings inside #felt. See #bottom-bar's
-           own CSS for why this replaced three independently-positioned pieces kept in sync only
-           by matching calc() formulas. -->
-      <div id="bottom-bar">
-        <div class="pgrid-wrap pos-0" id="pw-0"><div class="p-name" id="pn-0"></div><div class="pgrid-inner"><div class="pgrid" id="pg-0"></div></div></div>
-      </div>
+      <div class="online-msg" id="online-msg" role="status" aria-live="polite"></div>
+      <!-- Shown only after opening a shared link (?room=CODE), for someone who wanted to open a room instead -->
+      <button class="btn-secondary" id="create-room-link" onclick="createRoom()" style="display:none;">פתיחת חדר חדש במקום</button>
+      <button class="btn-secondary" onclick="goLobby()">חזרה</button>
     </div>
   </div>
-  <div id="action-dock">
-    <button class="btn-primary" id="peek-go-btn" onclick="startFromPeek()">מתחילים</button>
-    <div id="action-side-left">
-      <button id="btn-endturn" class="hot" onclick="endMyTurn()">העברת התור ◀</button>
-      <button id="btn-finish" onclick="declareFinished()">🔔 הכרזת סיום</button>
+
+  <div class="screen" id="screen-waiting">
+    <div class="waiting-box">
+      <h2>מחכים לחברים</h2>
+      <div class="room-code-display" id="waiting-code" onclick="copyRoomCode()" title="העתקת הקוד" role="button" tabindex="0" dir="ltr">------</div>
+      <div class="room-code-hint">זה קוד החדר. נגיעה בו מעתיקה אותו.</div>
+      <button class="whatsapp-share-btn" onclick="shareRoomWhatsapp()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.43 1.32 4.94L2.05 22l5.28-1.38a9.87 9.87 0 0 0 4.71 1.2h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2z"/></svg>שליחת קישור לחברים</button>
+      <div class="players-list" id="waiting-players"></div>
+      <button class="btn-secondary" onclick="changeMyLook()">להחליף דמות</button>
+      <div class="tv-hint"><b>רוצים שולחן בטלוויזיה?</b> פותחים בה את salongames.co.il, נכנסים לסלון קלפים, בוחרים "שולחן בטלוויזיה" ומקלידים את הקוד. הקלפים שביד נשארים רק בטלפון.</div>
+      <div class="waiting-status" id="waiting-status"></div>
+      <button class="btn-primary" id="start-room-btn" onclick="hostStartGame()" style="display:none;">מתחילים</button>
+      <button class="btn-secondary" onclick="leaveRoom()">יציאה מהחדר</button>
     </div>
-    <!-- Round end: cards and scores are shown on the table itself; these take the buttons' place. -->
-    <div class="round-end-bar" id="round-end-bar" style="display:none;">
-      <button class="btn-primary reb-next" onclick="onClickNextRound()">הסבב הבא ◀</button>
-      <button class="tb-btn reb-full-table" onclick="showRoundEndModal()">📊 טבלת ניקוד<span class="reb-long"> מלאה</span></button>
+  </div>
+
+  <!-- the game. The places depend only on the size of the screen, see salon.css -->
+  <div class="screen" id="screen-game">
+    <div class="table-line" id="action-bar-hint" role="status" aria-live="polite"></div>
+    <div id="seats">
+      <div class="oseat" id="pw-1"><div class="p-name" id="pn-1"></div><div class="pgrid" id="pg-1"></div></div>
+      <div class="oseat" id="pw-2"><div class="p-name" id="pn-2"></div><div class="pgrid" id="pg-2"></div></div>
+      <div class="oseat" id="pw-3"><div class="p-name" id="pn-3"></div><div class="pgrid" id="pg-3"></div></div>
+    </div>
+    <div id="mid">
+      <div class="pile-col"><button class="pile" id="pile-closed" aria-label="הקופה הסגורה"></button><span id="lbl-closed">קופה</span></div>
+      <div class="pile-col"><button class="pile empty" id="pile-open" aria-label="הערימה הפתוחה"></button><span>ערימה פתוחה</span></div>
+      <!-- my own result, in place of the piles, when a round ends -->
+      <div class="p-name" id="pn-0"></div>
+    </div>
+    <div id="hand"><div id="pw-0"><div class="own-box"><div class="pgrid" id="pg-0"></div></div></div></div>
+    <div id="actions">
+      <button class="main" id="main-btn" onclick="pressMain()"></button>
+      <button class="second" id="btn-finish" onclick="declareFinished()">סיימתי!</button>
+      <button onclick="openScoreboard()">ניקוד</button>
+      <button onclick="openMenu()">עוד</button>
+    </div>
+    <!-- one player's cards, large, after a round -->
+    <div id="magnify-overlay" onclick="closeMagnifyOverlay()">
+      <div class="magnify-card"><div id="magnify-card-name"></div><div id="magnify-card-grid"></div><div id="magnify-card-score"></div></div>
     </div>
   </div>
 </div>
 
-<!-- Mutual-consent "start new game?" vote — shown to every OTHER online player when someone
-     proposes a restart; see proposeNewGame()/listenForResetVote() further down this file. -->
+<!-- everything that is needed once in a while -->
+<div class="modal-bg" id="menu-modal" onclick="if(event.target===this) closeMenu()">
+  <div class="modal small">
+    <h2>שישיות</h2>
+    <p id="menu-room"></p>
+    <div class="menu-list">
+      <button class="btn-secondary" onclick="closeMenu(); openInstructions()">איך משחקים?</button>
+      <button class="btn-secondary" onclick="closeMenu(); newGame()">משחק חדש</button>
+      <button class="btn-secondary" onclick="closeMenu(); goHub()">יציאה לסלון קלפים</button>
+      <button class="btn-primary" onclick="closeMenu()">סגירה</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="resume-modal">
+  <div class="modal small">
+    <h2>יש משחק באמצע</h2>
+    <p id="resume-modal-sub"></p>
+    <button class="btn-primary" id="resume-yes-btn">ממשיכים לשחק</button>
+    <button class="btn-secondary" id="resume-no-btn">משחק חדש</button>
+  </div>
+</div>
+<!-- shown to the other players when someone asks for a new game -->
 <div class="modal-bg" id="reset-vote-modal">
-  <div class="modal" style="max-width:400px;text-align:center;">
-    <h2 style="font-size:19px;">🔄 בקשה להתחלת משחק חדש</h2>
-    <p id="reset-vote-msg" style="margin:10px 0 20px;"></p>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-      <button class="btn-primary" id="reset-vote-yes" style="max-width:160px;">מסכימים</button>
-      <button class="tb-btn close-btn" id="reset-vote-no" style="padding:11px 22px;">לא עכשיו</button>
-    </div>
+  <div class="modal small">
+    <h2>משחק חדש?</h2>
+    <p id="reset-vote-msg"></p>
+    <button class="btn-primary" id="reset-vote-yes">מסכימים</button>
+    <button class="btn-secondary" id="reset-vote-no">לא עכשיו</button>
   </div>
 </div>
-
-<!-- INSTRUCTIONS -->
 <div class="modal-bg" id="instr-modal">
   <div class="modal">
-    <h2>הוראות משחק שישיות</h2>
+    <h2>איך משחקים שישיות</h2>
     <p><b>מטרה:</b> לסיים עם כמה שפחות נקודות. אס שווה 1, קלפים <bdi dir="ltr">2–10</bdi> לפי המספר, נסיך או מלכה שווים 10, מלך שווה 0.</p>
     <p><b>קלפים זהים מתבטלים:</b> שניים או יותר מאותו ערך (למשל שתי מלכות) שווים ביחד 0. הם יכולים להיות בכל מקום ביד, גם בשורות ובעמודות שונות. בסוף הסבב הם מסומנים במסגרת צבעונית ובסימן 0.</p>
     <p><b>התחלה:</b> כולם מקבלים 6 קלפים הפוכים (2 שורות של 3). לפני שמתחילים מציצים בשורה התחתונה בלבד, וזוכרים אותה.</p>
@@ -1505,35 +160,19 @@ body.is-online .rematch-tb-room{display:inline;}
     <p><b>מעבר שורה:</b> ברגע שמחליפים קלף בשורה העליונה (שלא ראיתם מעולם), ממשיכים לשחק רק איתה. השורה התחתונה ננעלת ואי אפשר לחזור אליה.</p>
     <p><b>סיום:</b> כשחושבים שיש לכם הכי מעט נקודות, מכריזים "סיימתי!" (רק בתורכם, אחרי שביצעתם פעולה). לכל שאר השחקנים יש תור אחרון אחד, ואז סופרים נקודות.</p>
     <p><b>ניקוד סופי:</b> מי שהכריז ויש לו 0 נקודות מקבל בונוס של <bdi dir="ltr">-10</bdi>. מי שהכריז בלי להגיע ל־0, ולמישהו אחר יש פחות נקודות, מקבל קנס של <bdi dir="ltr">+10</bdi>.</p>
-    <button class="tb-btn close-btn" onclick="closeInstructions()">סגירה</button>
+    <div class="sticky-actions"><button class="btn-primary" onclick="closeInstructions()">סגירה</button></div>
   </div>
 </div>
-
-<!-- ROUND END — a full-screen scoreboard modal. Replaced the old cramped bottom-sheet table
-     (unreadable once 4 players' names/scores all had to fit across one ~380px-wide strip) with
-     a clear ranked scoreboard plus a per-player tab/carousel that shows each player's actual 6
-     cards at full size, one player at a time, instead of trying to cram everyone's hand into the
-     same tiny view. See showRoundEndModal() further down this file. -->
-<div class="modal-bg" id="results-panel">
-  <div class="modal results-modal">
-    <button class="rp-close" aria-label="סגירה" onclick="document.getElementById('results-panel').classList.remove('show')">✕</button>
-    <div id="round-end-content"></div>
-  </div>
-</div>
-
-<!-- A game against the computer that was left in the middle -->
-<div class="modal-bg" id="resume-modal">
-  <div class="modal" style="max-width:400px;text-align:center;">
-    <h2 style="font-size:20px;">נמצא משחק קודם שלא הסתיים</h2>
-    <p id="resume-modal-sub" style="margin:8px 0 20px;"></p>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-      <button class="btn-primary" id="resume-yes-btn" style="width:auto;margin:0;padding:10px 20px;">ממשיכים לשחק</button>
-      <button class="tb-btn close-btn" id="resume-no-btn" style="margin:0;padding:10px 20px;">משחק חדש</button>
-    </div>
-  </div>
-</div>
+<div class="modal-bg" id="results-panel"><div class="round-end-card" id="round-end-content"></div></div>
 <div class="toast" id="toast" role="status"></div>
-
+<script>
+document.getElementById('splash-back').innerHTML = Salon.cardBack;
+document.getElementById('hero').innerHTML = Salon.hero('six');
+document.querySelectorAll('#hand').forEach(el=>el.insertAdjacentHTML('afterbegin', Salon.edge+Salon.edge));
+function openMenu(){ const c = isOnline && roomCode ? roomCode : ''; document.getElementById('menu-room').innerHTML = c ? 'קוד החדר, גם לטלוויזיה: <b dir="ltr">'+c+'</b>' : ''; document.getElementById('menu-modal').classList.add('show'); }
+function closeMenu(){ document.getElementById('menu-modal').classList.remove('show'); }
+</script>
+<script src="js/ui/sheshiyot-view.js"></script>
 <script>
 /* ============================= DECK / SCORING ============================= */
 const SUITS_INFO = { h:{sym:'♥',color:'red'}, d:{sym:'♦',color:'red'}, c:{sym:'♣',color:'black'}, s:{sym:'♠',color:'black'} };
@@ -1544,34 +183,6 @@ const SUITS_INFO = { h:{sym:'♥',color:'red'}, d:{sym:'♦',color:'red'}, c:{sy
 // to render enormous relative to the rank on a reported device). Each path is centered at its
 // own local (0,0) origin sized to roughly a -7..7 box, then scaled via the viewBox below to
 // whatever pixel size .sym ends up being rendered at.
-const SUIT_PATH = {
-  h: '<path d="M0,3.2 C0,-1 -4.6,-1 -4.6,2 C-4.6,5 0,8.4 0,10.5 C0,8.4 4.6,5 4.6,2 C4.6,-1 0,-1 0,3.2 Z"/>',
-  s: '<path d="M0,-6.5 C3.4,-3 5.2,-0.6 5.2,2.2 A3.4,3.4 0 0 1 0.6,5.4 A2.2,2.2 0 0 0 2.8,7.6 H-2.8 A2.2,2.2 0 0 0 -0.6,5.4 A3.4,3.4 0 0 1 -5.2,2.2 C-5.2,-0.6 -3.4,-3 0,-6.5 Z"/>',
-  d: '<path d="M0,-6.6 L4.6,0 L0,6.6 L-4.6,0 Z"/>',
-  // Was three <circle> elements (radius 2.9, centers -2.4/-1.9, 2.4/-1.9, 0/1.6) plus a stem —
-  // an improvement over the original single-arc-path blob, but the bottom circle's center sat
-  // too close to the top pair's, so at small sizes (opponent hand grids render at .pgrid.small's
-  // 0.58-0.62 scale — see that rule's own comment, working out to roughly 14-20px symbols) the
-  // bottom lobe visually disappeared behind the two top ones, reading as "two fused lobes,
-  // resembling a continuous 8" instead of three. Verified directly: rendered standalone at 14px,
-  // 20px, and 40px, the old proportions collapsed into a two-bump silhouette at every one of
-  // those sizes, not just the smallest. Fixed by pulling the bottom circle further down (cy 1.6
-  // -> 2.0) and slightly enlarging it relative to the top pair (r 2.9 -> 2.9 for bottom, 2.9 ->
-  // 2.5 for the top two) so its own top edge clears the top pair's bottom edge with a real gap —
-  // re-verified standalone at all three of those same sizes (14/20/40px) plus at full card size,
-  // and next to the other three suits at matching scale, before applying here.
-  // Classic club: one lobe on top, two lower lobes, a small filler circle so they fuse into one shape,
-  // and a curved stem. (The previous version had two lobes on TOP and one below, which read as an
-  // upside-down "Mickey Mouse" head rather than a club.)
-  c: '<circle cx="0" cy="-3.6" r="3"/><circle cx="-3.5" cy="1.4" r="3"/><circle cx="3.5" cy="1.4" r="3"/><circle cx="0" cy="0.2" r="2.2"/><path d="M-0.7,1 C-0.5,4.6 -1.2,6.2 -3.2,7.4 H3.2 C1.2,6.2 0.5,4.6 0.7,1 Z"/>',
-};
-// Returns the <div class="sym"> markup for a suit, as an inline vector icon instead of a plain
-// unicode character. viewBox is centered on the path data's own origin (an 18x18 box, -9..9 on
-// each axis) so the icon is naturally centered regardless of what size .sym is rendered at —
-// actual on-screen size is controlled purely by CSS (.sym width/height), see point 4's fix.
-function symHTML(suit){
-  return `<div class="sym"><svg viewBox="-9 -9 18 18" fill="${SUITS_INFO[suit].color==='red'?'#c0272d':'#1a1a1a'}">${SUIT_PATH[suit]}</svg></div>`;
-}
 // Bot display names — a little royal court instead of "בוט 1/2/3", indexed 0-2 by the bot's
 // relative slot (never by seat position, since that shifts depending on how many humans join).
 const BOT_NAMES = ['ארתור','ויקטוריה',"צ'רצ'יל",'אליזבט'];
@@ -1603,13 +214,6 @@ function shuffle(arr){
     [arr[i],arr[j]]=[arr[j],arr[i]];
   }
   return arr;
-}
-function cardHTML(c, extraClass){
-  const info = SUITS_INFO[c.suit];
-  return `<div class="pcell face ${info.color} ${extraClass||''}">
-    <div class="r">${rankLabel(c.rank)}</div>
-    ${symHTML(c.suit)}
-  </div>`;
 }
 
 /* ============================= STATE ============================= */
@@ -1653,7 +257,6 @@ function buildRoundState(names, isHuman, matchHistory, roundNum, starter, active
   _turnSerial = (_turnSerial||0)+1;
   _botBusy = false;
   botRevealedDraw = null; pendingDraw = null;
-  resultsShownThisRound = false;
   peekedCards = [false,false,false];
   closeMagnifyOverlay();
   const deck = shuffle(buildDeck());
@@ -1769,10 +372,10 @@ function ensureDrawPile(){
 async function chooseMode(m){
   mode = m;
   if(m==='computer'){
-    document.getElementById('setup-box').innerHTML = `<h2>משחק מול המחשב</h2>
+    document.getElementById('setup-box').innerHTML = `<h2>מול המחשב</h2>
       ${UI.setupFields({name:getSavedNameSync(), bots:true})}
-      <button class="btn-primary" onclick="startComputerGame()">מתחילים לשחק</button>
-      <button class="btn-secondary" onclick="goLobby()">חזרה לבחירת סוג משחק</button>`;
+      <button class="btn-primary" onclick="startComputerGame()">מתחילים</button>
+      <button class="btn-secondary" onclick="goLobby()">חזרה</button>`;
     showScreen('screen-setup');
   } else if(m==='online'){
     // Returned so callers that need to act after the online-setup screen is ready — e.g.
@@ -1782,6 +385,7 @@ async function chooseMode(m){
   }
 }
 function startComputerGame(){
+  LOOKS = {0: Salon.myLook()};
   const setup = UI.readSetup();
   if(setup.name) saveMyName(setup.name);
   botLevel = setup.level;
@@ -1810,6 +414,7 @@ function loadSavedGame(){
 }
 function clearSavedGame(){ try{ localStorage.removeItem(SAVED_GAME_KEY); }catch(e){} }
 function resumeSavedGame(g){
+  LOOKS = {0: Salon.myLook()};
   isOnline=false; isHost=false; myOnlineSeat=0; mode='computer';
   S = g.state;
   botLevel = S.level||'normal';
@@ -1840,7 +445,6 @@ function showResumeGamePrompt(){
 // during their peek window — each card can be flipped face-up/down independently,
 // any number of times, in any order, right up until they click "התחל".
 let peekedCards = [false,false,false];
-let resultsShownThisRound = false; // local-only: hides "הצג תוצאות" once this player has opened it, so it stops covering their cards
 function togglePeekCard(slotIdx){
   const myActual = seatFor(0);
   if(S.phase!=='peek' || S.peeked[myActual]) return;
@@ -1903,36 +507,6 @@ function animF(){ return 1; }
 // ---- The message line above the table ----
 // A short notice (a bot's move, a hint, an error) replaces the line for a moment; then it goes back
 // to whose turn it is and what to do. Nothing is ever shown over cards, badges or buttons.
-let _note = null, _noteTimer = null, _line = {text:''}, _lineMine = false;
-function setTableLine(line){
-  // The player moved on to the next step: an older hint about the previous one is out of date.
-  if(_note && !_note.isCaption && line.mine && _lineMine && line.text!==_line.text && Date.now()-_note.at>400){ clearTimeout(_noteTimer); _note = null; }
-  if(line.mine && !_lineMine && _note){ clearTimeout(_noteTimer); _noteTimer = setTimeout(clearTableNote, 900); }
-  _line = line; _lineMine = !!line.mine;
-  paintTableLine();
-}
-function tableNote(text, ms, isCaption){
-  clearTimeout(_noteTimer);
-  _note = {text, isCaption, at:Date.now()};
-  if(ms) _noteTimer = setTimeout(clearTableNote, ms);
-  paintTableLine();
-}
-function clearTableNote(){ clearTimeout(_noteTimer); _note = null; paintTableLine(); }
-function paintTableLine(){
-  const el = document.getElementById('action-bar-hint');
-  const m = _note || _line;
-  const sig = JSON.stringify([m, !!_note]);
-  if(el.dataset.sig===sig) return;
-  el.dataset.sig = sig;
-  el.className = 'table-line' + (_note ? ' note' : m.mine ? ' mine' : '');
-  el.innerHTML = '<div>'+(m.head ? '<b>'+escapeHTML(m.head)+'</b> ' : '')+escapeHTML(m.text||'')+'</div>'+(m.sub ? '<small>'+escapeHTML(m.sub)+'</small>' : '');
-  fitText(el, 14);
-}
-// Long names or a very narrow phone: a slightly smaller font rather than cut text.
-function fitText(el, size){
-  el.style.fontSize = '';
-  while(size>11 && (el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1)) el.style.fontSize = (size -= .5)+'px';
-}
 // What a bot is doing ("ארתור · זורק: J♣").
 function showBotCaption(text, ms){ tableNote(text, ms, true); }
 function hideBotCaption(){ if(_note && _note.isCaption) clearTableNote(); }
@@ -2012,20 +586,6 @@ function _launchGhost(ghost, fromRect, toRect, duration, onLand){
   anim.onfinish = finish;
   setTimeout(finish, duration+250); // backstop in case onfinish is ever missed
 }
-// Show a card (or nothing) on a pile without the pop, or with a short soft pop on landing.
-function setPileFace(el, card, pop){
-  if(!el) return;
-  if(el.id==='pile-open' && !card){
-    el.dataset.faceSig = '';
-    el.innerHTML = '';
-    el.style.color = '';
-    el.classList.remove('face','red','black','face-pop');
-    el.classList.add('empty');
-    return;
-  }
-  revealPileFace(el, card);
-  if(!pop) el.classList.remove('face-pop');
-}
 function _landHighlight(toEl, long){
   if(!toEl) return;
   toEl.classList.remove('land-highlight','long');
@@ -2055,10 +615,9 @@ function flyGhostCard(card, fromRect, toRect, toEl, onComplete, opts){
     if(onComplete) onComplete();
     return;
   }
-  const info = SUITS_INFO[card.suit];
   const ghost = document.createElement('div');
-  ghost.className = 'pcell face ' + info.color + ' ghost-flight';
-  ghost.innerHTML = `<div class="r">${rankLabel(card.rank)}</div>${symHTML(card.suit)}`;
+  ghost.className = 'pcell face ghost-flight';
+  ghost.innerHTML = cardInner(card);
   _prepTarget(toEl, opts);
   _launchGhost(ghost, fromRect, toRect, opts.duration || 380, ()=>{
     _landTarget(toEl, opts, card);
@@ -2076,6 +635,7 @@ function flyGhostBack(fromRect, toRect, toEl, onComplete, opts){
   }
   const ghost = document.createElement('div');
   ghost.className = 'pcell ghost-flight';
+  ghost.innerHTML = Salon.cardBack;
   _prepTarget(toEl, opts);
   _launchGhost(ghost, fromRect, toRect, opts.duration || 380, ()=>{
     _landTarget(toEl, opts, opts.landCard);
@@ -2319,14 +879,6 @@ function doDeclareFinished(p){
   // correct place to fire a one-time announcement from without needing any extra guard here.
   announceFinishCalled(p);
 }
-// The red line above the table (shown by renderAll for the rest of the round) flashes when someone,
-// human or bot, declares "finished".
-function announceFinishCalled(p){
-  hideBotCaption();
-  const banner = document.getElementById('final-round-banner');
-  banner.classList.remove('flash'); void banner.offsetWidth; banner.classList.add('flash');
-  setTimeout(()=>banner.classList.remove('flash'), 3400);
-}
 function finishTurnAction(){
   S.turnActed = true;
   renderAll();
@@ -2503,7 +1055,7 @@ function botTakeTurn(p){
     try{
       const revEl = document.getElementById(useOpen && top ? 'pile-open' : 'pile-closed');
       if(revEl) revEl.classList.add('bot-reveal');
-      showBotCaption(UI.iso(S.names[p]||'בוט')+' · '+(useOpen && top ? 'לקיחה מהערימה הפתוחה: '+cardText(drawn) : 'משיכה מהקופה'));
+      showBotCaption(UI.iso(S.names[p]||'בוט')+': '+(useOpen && top ? 'הקלף הפתוח, '+cardText(drawn) : 'קלף מהקופה'));
     }catch(e){}
     // 800ms "thinking" delay — matches the exact spec given for this pacing: long enough to
     // register that a card was just revealed, short enough to keep the bot's decision reading as
@@ -2619,7 +1171,7 @@ function botResolveTurn(p, ctx){
       // Beat 1: the drawn card glides into the slot. Beat 2: as soon as it lands, the card it
       // replaced glides out of that slot onto the open pile.
       // A card from the closed pile stays secret; only what goes to the open pile is said.
-      showBotCaption(nm+' · החלפה. לערימה: '+cardText(old));
+      showBotCaption(nm+': החלפה. לערימה '+cardText(old));
       ringTarget(slotEl, pre+120);
       setTimeout(()=>{
         if(stale()) return;
@@ -2644,7 +1196,7 @@ function botResolveTurn(p, ctx){
         }, {duration:DUR, long:true});
       }, pre);
     } else {
-      showBotCaption(nm+' · זריקה לערימה: '+cardText(drawn));
+      showBotCaption(nm+': לערימה '+cardText(drawn));
       ringTarget(document.getElementById('pile-open'), pre+120);
       setTimeout(()=>{
         if(stale()) return;
@@ -2696,20 +1248,6 @@ function pairClasses(hand){
   return (hand||[]).map(c=>{ const g = groups.indexOf(String(c.rank)); return g<0 ? '' : 'pair pair-'+g; });
 }
 function handHTML(hand){ const pc = pairClasses(hand); return (hand||[]).map((c,i)=>cardHTML(c, pc[i])).join(''); }
-function computeScoreBreakdown(hand){
-  const groups = {};
-  hand.forEach(c=>{ (groups[c.rank]=groups[c.rank]||[]).push(c); });
-  const terms = [];
-  Object.values(groups).forEach(g=>{
-    const labels = g.map(c=>rankLabel(c.rank)).join('+');
-    if(g.length>=2){
-      terms.push(UI.ltr(`${labels} = 0`));
-    } else {
-      terms.push(UI.ltr(`${labels} = ${cardValue(g[0].rank)}`));
-    }
-  });
-  return terms.join('   •   ');
-}
 function endRound(){
   S.phase='ended';
   const raw = S.hands.map(computeRawScore);
@@ -2749,587 +1287,21 @@ function endRound(){
 // Which seat's cards the carousel is currently showing — reset every time the modal opens
 // (see showRoundEndModal()) so it always starts on the round's own lowest-score (leading)
 // player rather than remembering whatever seat was last viewed from a previous round.
-let rpCarouselSeat = 0;
 // Which seat (actual, not disp) has its hand tap-magnified on the felt right now, at round end —
 // null when nothing is magnified. Seat-based (not disp-based) like everything else keyed by
 // player identity, since which DOM position ("disp") a seat renders into can change between
 // renders in a 2-player game (see layoutSlotFor()). Reset to null on every new round/game so a
 // magnified hand from a previous round never carries over onto a fresh, still-hidden one.
-let magnifiedSeat = null;
 // Whether the one-time attention pulse (see .magnify-hint.hint-pulse in the CSS) has already
 // played for the CURRENT round-end screen — reset to false the moment the round is no longer
 // 'ended' (see renderAll()) so the very next round-end shows the pulse again fresh, but it only
 // plays once per round-end rather than re-triggering on every renderAll() call while ended.
-let magnifyHintPulsed = false;
-// Opens/updates the centered magnify overlay for `actual`'s hand, or closes it if that seat is
-// already the one showing. Deliberately does NOT call renderAll() or touch any other element on
-// the felt — it only writes #magnify-overlay's own content and toggles its own .show class, so
-// every other card on the table stays completely static (no re-render, no flicker) while this
-// opens, switches seats, or closes. Bound directly from each name badge's onclick in renderAll().
-function toggleMagnifiedSeat(actual){
-  if(S.phase!=='ended') return;
-  if(magnifiedSeat===actual){ closeMagnifyOverlay(); return; }
-  magnifiedSeat = actual;
-  openMagnifyOverlay(actual);
-}
-function openMagnifyOverlay(actual){
-  const overlay = document.getElementById('magnify-overlay');
-  if(!overlay) return;
-  const nameEl = document.getElementById('magnify-card-name');
-  const gridEl = document.getElementById('magnify-card-grid');
-  const scoreEl = document.getElementById('magnify-card-score');
-  if(nameEl) nameEl.textContent = S.names[actual] || '';
-  if(gridEl) gridEl.innerHTML = handHTML(S.hands[actual]);
-  // Breakdown (computeScoreBreakdown — same matched-pair-or-better-groups-are-worth-0 grouping as
-  // the actual scoring, just spelled out per-group so a player can check it against their own
-  // hand) plus the final total actually applied to this round, from the same S.matchHistory
-  // record the small name-badge score already reads (see renderAll()'s own lastRoundScores) —
-  // NOT just the raw hand total, since a caller-declaration bonus/penalty (see endRound()) can
-  // make final differ from raw, and showing raw here would silently disagree with the badge.
-  if(scoreEl){
-    const hand = S.hands[actual]||[];
-    const breakdown = computeScoreBreakdown(hand);
-    const raw = computeRawScore(hand);
-    const history = S.matchHistory;
-    const final = (history && history.length) ? history[history.length-1].final[actual] : raw;
-    // When final differs from the hand's own raw total, it's because of the "סיימתי" caller
-    // bonus/penalty (see endRound()) — showing the breakdown (which only ever sums to raw)
-    // right next to a DIFFERENT final total with no explanation would look like the two numbers
-    // just don't agree. Spelling out the adjustment here is what actually answers "why do I have
-    // 10 when my cards clearly add up to 0".
-    let adjustmentNote = '';
-    if(final !== raw){
-      const diff = final - raw;
-      adjustmentNote = diff < 0
-        ? `<div class="magnify-card-adjustment">בונוס על הכרזה עם 0 נקודות: ${UI.ltr(`${raw} - 10 = ${final}`)}</div>`
-        : `<div class="magnify-card-adjustment">קנס: הוכרז סיום, ולמישהו אחר היו פחות נקודות: ${UI.ltr(`${raw} + 10 = ${final}`)}</div>`;
-    }
-    scoreEl.innerHTML = `<div class="magnify-card-breakdown">${escapeHTML(breakdown)}</div>${adjustmentNote}<div class="magnify-card-total">סה"כ: ${UI.ltr(final)} נק'</div>`;
-  }
-  overlay.classList.add('show');
-}
-function closeMagnifyOverlay(){
-  magnifiedSeat = null;
-  document.getElementById('magnify-overlay')?.classList.remove('show');
-}
 
-function renderRpCarousel(activeSeats){
-  const history = S.matchHistory || [];
-  const lastRound = history[history.length-1];
-  const idx = activeSeats.indexOf(rpCarouselSeat)>=0 ? rpCarouselSeat : activeSeats[0];
-  rpCarouselSeat = idx;
 
-  const tabs = activeSeats.map(seat=>
-    `<button class="rp-carousel-tab ${seat===idx?'active':''}" onclick="rpCarouselSeat=${seat};renderRpCarouselOnly();">${UI.esc(UI.iso(S.names[seat]))}</button>`
-  ).join('');
-
-  const hand = lastRound && lastRound.hands ? lastRound.hands[idx] : (S.hands ? S.hands[idx] : []);
-  const cardsHTML = handHTML(hand);
-  const roundScore = lastRound ? lastRound.final[idx] : 0;
-
-  const pos = activeSeats.indexOf(idx);
-  const prevSeat = activeSeats[(pos-1+activeSeats.length)%activeSeats.length];
-  const nextSeat = activeSeats[(pos+1)%activeSeats.length];
-
-  document.getElementById('rp-carousel-content').innerHTML = `
-    <div class="rp-carousel-tabs">${tabs}</div>
-    <div class="rp-carousel-body">
-      <div class="rp-carousel-cards">${cardsHTML}</div>
-      <div class="rp-carousel-score">${UI.esc(UI.iso(S.names[idx]))}: ${UI.ltr(roundScore)} נק' בסבב הזה</div>
-      <div class="rp-carousel-nav">
-        <button aria-label="השחקן הקודם" onclick="rpCarouselSeat=${prevSeat};renderRpCarouselOnly();">›</button>
-        <button aria-label="השחקן הבא" onclick="rpCarouselSeat=${nextSeat};renderRpCarouselOnly();">‹</button>
-      </div>
-    </div>
-  `;
-}
-// Re-renders only the carousel section (tab click / prev-next nav) without rebuilding the
-// whole scoreboard modal from scratch.
-function renderRpCarouselOnly(){
-  const activeSeats = [0,1,2,3].filter(p => !S.active || S.active[p]);
-  renderRpCarousel(activeSeats);
-}
-
-function openScoreboard(){
-  if(!S || !S.names){ showToast('לוח התוצאות יופיע ברגע שהמשחק יתחיל'); return; }
-  showRoundEndModal(true);
-}
-function showRoundEndModal(viewOnly){
-  const history = S.matchHistory || [];
-  const activeSeats = [0,1,2,3].filter(p => !S.active || S.active[p]);
-  const totals = [0,0,0,0];
-  history.forEach(r=>{ activeSeats.forEach(i=>totals[i]+=r.final[i]); });
-
-  // Rank standings low-to-high (lowest total = 1st place, matching the game's scoring —
-  // see computeRawScore/endRound where lower is better).
-  const ranked = activeSeats.slice().sort((a,b)=>totals[a]-totals[b]);
-  const place = ['🥇','🥈','🥉','4'];
-  const standingsHTML = ranked.map((seat,i)=>`
-    <div class="rp-standing-row ${i===0?'first':''}">
-      <div class="rp-standing-rank">${place[i]||(i+1)}</div>
-      <div class="rp-standing-name">${UI.esc(S.names[seat])}</div>
-      <div class="rp-standing-score" dir="ltr">${totals[seat]}</div>
-    </div>
-  `).join('');
-
-  let headerCells = activeSeats.map(i=>`<th>${UI.esc(S.names[i])}</th>`).join('');
-  let rows = history.map((r,idx)=>{
-    const roundLabel = 'סבב '+(idx+1);
-    const roundMin = Math.min(...activeSeats.map(i=>r.final[i]));
-    const cells = activeSeats.map(i=>{
-      const v = r.final[i];
-      return v===roundMin
-        ? `<td><span style="display:inline-block;border:2px solid var(--gold-bright);border-radius:13px;min-width:26px;padding:0 3px;height:26px;line-height:22px;" dir="ltr">${v}</span></td>`
-        : `<td dir="ltr">${v}</td>`;
-    }).join('');
-    return `<tr><td>${roundLabel}</td>${cells}</tr>`;
-  }).join('');
-
-  const box = document.getElementById('round-end-content');
-  box.innerHTML = `
-    <h2>${viewOnly ? '🏆 לוח תוצאות' : '🏆 טבלת דירוג — סוף סבב '+(S.roundNum||1)}</h2>
-    ${viewOnly && !history.length ? '<p style="color:rgba(250,244,230,.7);margin:10px 0;">עדיין לא הסתיים אף סבב. הניקוד יופיע כאן אחרי הסבב הראשון.</p>' : ''}
-    <div class="rp-standings">${standingsHTML}</div>
-    <div class="rp-rounds-wrap">
-      <table class="score-table">
-        <tr><th>סבב</th>${headerCells}</tr>
-        ${rows}
-      </table>
-    </div>
-    <div class="rp-carousel">
-      <div id="rp-carousel-content"></div>
-    </div>
-    <div class="sticky-actions" style="display:flex;gap:8px;">
-      ${viewOnly
-        ? `<button class="btn-primary" onclick="document.getElementById('results-panel').classList.remove('show')">סגירה</button>`
-        : `<button class="btn-primary" onclick="onClickNextRound()">הסבב הבא ◀</button>
-      <button class="btn-secondary" onclick="if(!isOnline) clearSavedGame(); goHub();">חזרה ללובי</button>`}
-    </div>
-  `;
-  rpCarouselSeat = ranked[0];
-  renderRpCarousel(activeSeats);
-  document.getElementById('results-panel').classList.add('show');
-  if(viewOnly) return;
-  resultsShownThisRound = true;
-  renderAll();
-}
 
 /* ============================= RENDER ============================= */
-// Plays the SAME .pcell.face flipReveal keyframe (see its own CSS comment) that already fires
-// correctly for hand-grid cards and the ghost-flight overlay — but pile-closed/pile-open are
-// PERSISTENT elements (renderAll() mutates their innerHTML in place every call, it never
-// recreates them), and per that CSS comment the animation only plays "on a freshly-created
-// element". Toggling the 'face' class onto an element that already exists in the DOM does NOT
-// restart a CSS animation on its own — which is exactly why the pile reveal used to just
-// instantly swap from 🎴 to the drawn card's face with no motion at all, even though the flip
-// mechanism itself was already built and working everywhere else. The standard fix: explicitly
-// remove the class, force a reflow (void el.offsetWidth — reading a layout property flushes
-// pending style changes, which is what actually resets the animation's internal state), then add
-// the class back so the browser treats it as a new run. Guarded by a signature (the specific
-// card, or '' for face-down) so this only replays when the face ACTUALLY changes — not on every
-// one of renderAll()'s frequent, often no-op-for-this-cell calls (a Firebase tick, the
-// visibility-resume repaint, etc.), which would otherwise flip the same already-revealed card
-// over and over on every unrelated re-render.
-//
-// ALSO drives .pile.face-pop (see its own CSS comment) the exact same remove+reflow+re-add way,
-// for the same reason — this used to piggyback on the 'drawn' class already being added right
-// after this function returns, which happened to work ONCE (drawn wasn't present yet on the very
-// first reveal, so adding it was a genuine change) but silently did nothing for every OTHER case:
-// a second consecutive reveal while 'drawn' was already sitting there from the first one (adding
-// an already-present class is a no-op), and — far more commonly during real play — the open/
-// discard pile, which never gets 'drawn' added AT ALL (that class means "you're holding this as a
-// pending decision", which the open pile's ordinary top-card display never is) and therefore had
-// ZERO pop animation on every single discard, from every player, for the entire game — the single
-// most frequent visible change on the whole board.
-//
-// Promoted to top-level (was previously nested inside renderAll() itself) — it never actually
-// depended on anything local to renderAll(), only the global SUITS_INFO/rankLabel/symHTML helpers
-// already used elsewhere in this file, so this was just an accident of where it happened to be
-// written rather than a real scoping need. botResolveTurn()'s own sequential swap animation (see
-// its own comment on why the two legs are chained rather than parallel) needs to call this
-// directly, right when the depart-flight finishes, to put the departed card's real face onto the
-// open pile immediately — not wait for the NEXT full renderAll(), which wouldn't happen until the
-// arrive-flight (the swap's second beat) has also finished, by which point the open pile would be
-// showing nothing at all for the entire arrive-flight instead of the card that just landed there.
-function revealPileFace(el, card){
-  const sig = card ? (card.suit+card.rank) : '';
-  if(el.dataset.faceSig === sig) return;
-  el.dataset.faceSig = sig;
-  el.classList.remove('face','face-pop');
-  void el.offsetWidth;
-  if(card){
-    const info = SUITS_INFO[card.suit];
-    el.innerHTML = `<div class="r">${rankLabel(card.rank)}</div>${symHTML(card.suit)}`;
-    el.style.color = info.color==='red' ? '#c0272d' : '#1a1a1a';
-    el.classList.add('face', 'face-pop', info.color);
-    // 'empty' only ever matters for .pile.open (see its own CSS comment) — removing it
-    // unconditionally here is a harmless no-op on the closed pile (which never has that class in
-    // the first place), and is the one place that's guaranteed to run for EVERY caller that ever
-    // shows a real card on the open pile, including botResolveTurn()'s own direct call at the
-    // moment its depart-flight finishes — a call site that (before this fix lived inside this
-    // shared function rather than only alongside the OTHER, "genuinely empty" branch elsewhere)
-    // would otherwise have left a stale 'empty' class in place while a real card was showing.
-    el.classList.remove('empty');
-  } else {
-    el.innerHTML = '';
-    el.style.color = '';
-    el.classList.remove('red','black');
-  }
-}
-function renderAll(){
-  if(!S) return;
-  const myActual = seatFor(0);
-  // status pill
-  const pill = document.getElementById('pill-status');
-  const roundPrefix = 'סבב '+(S.roundNum||1)+' — ';
-  if(S.phase==='peek'){
-    if(allPeeked()){
-      pill.textContent = roundPrefix + 'מתחילים...';
-    } else if(S.peeked[myActual]){
-      // This player already confirmed — name whoever's still deciding, so waiting doesn't
-      // feel like the game stalled with no explanation.
-      const waitingOn = [0,1,2,3].filter(p=>(!S.active || S.active[p]) && !S.peeked[p]).map(p=>S.names[p]);
-      pill.textContent = roundPrefix + 'מחכים שיסיימו להציץ (' + waitingOn.map(UI.iso).join(', ') + ')';
-    } else {
-      pill.textContent = roundPrefix + 'הציצו בשלושת הקלפים התחתונים';
-    }
-  } else if(S.phase==='playing'){
-    const turnName = S.names[S.turn];
-    // (the red banner below already says who declared "finished" — keeping it out of this pill keeps the row short)
-    pill.textContent = roundPrefix + (hasFinishCaller() ? 'סבב אחרון — ' : '') + 'תור: ' + (S.turn===myActual?'שלכם':UI.iso(turnName));
-  } else if(S.phase==='ended'){
-    pill.textContent = roundPrefix + 'הסתיים';
-  }
 
-  // Persistent (not auto-hiding) banner naming who declared "finished" and reminding
-  // everyone this is the last round — state-driven off S.finishCaller so it's always
-  // correct no matter when a player looks, unlike a transient toast that can be missed.
-  const banner = document.getElementById('final-round-banner');
-  if(S.phase==='playing' && hasFinishCaller()){
-    const callerName = UI.iso(finishCallerName());
-    const callerIsMe = S.finishCaller===myActual;
-    const turnIsMine = S.turn===myActual;
-    banner.textContent = callerIsMe
-      ? '📣 הכרזתם סיום. לכל השאר עוד תור אחד'
-      : (turnIsMine ? `📣 ${callerName}: "סיימתי". זה התור האחרון שלכם!` : `📣 ${callerName}: "סיימתי". לכל השאר עוד תור אחד`);
-    banner.classList.add('show');
-    fitText(banner, 14);
-  } else {
-    banner.classList.remove('show');
-  }
-  banner.parentElement.classList.toggle('last-round', banner.classList.contains('show'));
 
-  // See layoutSlotFor() (top of file) for why disp and "which DOM position this seat
-  // renders into" aren't always the same thing in a 2-player game.
-  const activeDisps = [0,1,2,3].filter(d => !S.active || S.active[seatFor(d)]);
-  // Hide every position slot not actually used this match (recomputed each render since
-  // the active-seat count is fixed for a whole match, but this is cheap and keeps the
-  // logic in one place rather than special-casing it at game-start time too).
-  const usedSlots = new Set(activeDisps.map(layoutSlotFor));
-  for(let slot=0; slot<4; slot++){
-    const wrapEl = document.getElementById('pw-'+slot);
-    if(wrapEl) wrapEl.style.display = usedSlots.has(slot) ? '' : 'none';
-  }
-
-  // Once the round has ended, each player's name badge also shows their computed score for
-  // THIS round (see endRound()'s S.matchHistory push) — requested so a player can look straight
-  // at the felt (where every hand is now revealed face-up in place) and immediately see both
-  // whose cards are whose AND what each of them scored, without opening any modal at all.
-  const roundEnded = S.phase==='ended';
-  const lastRoundScores = (roundEnded && S.matchHistory && S.matchHistory.length)
-    ? S.matchHistory[S.matchHistory.length-1].final : null;
-  // The magnify overlay itself is intentionally NOT driven from here — see toggleMagnifiedSeat()/
-  // openMagnifyOverlay() in the state section above. It only closes automatically when the round
-  // itself is no longer 'ended' (a new round started), so a leftover magnified seat from a
-  // previous round never silently reappears wrong on a fresh one.
-  if(!roundEnded && magnifiedSeat!==null) closeMagnifyOverlay();
-  if(!roundEnded) magnifyHintPulsed = false;
-  for(const disp of activeDisps){
-    const actual = seatFor(disp);
-    const slot = layoutSlotFor(disp);
-    const nameEl = document.getElementById('pn-'+slot);
-    const declared = S.finishCaller===actual;
-    // Once the round has ended, EVERY player (including whoever declared "סיימתי") gets the
-    // exact same standard label — name plus this round's score, full stop. The "📣 ... סיימתי!"
-    // announcement text is only meaningful while the final round is still being played out; once
-    // scores are actually revealed, showing that same text on a name badge (in place of a score)
-    // was a leftover from `declared` being reused for both jobs — this is where it splits.
-    let label = roundEnded
-      ? S.names[actual]
-      : (declared ? '📣 ' : '') + S.names[actual];
-    if(roundEnded){
-      // Tap-to-magnify (round end only): the name badge itself is the tap target, plus a small
-      // 🔍 hint so it's obvious at a glance — without hover, mobile has no other way to discover
-      // this. onclick set directly (not addEventListener) since nameEl.textContent above already
-      // implied a fresh element isn't being reused across renders in a way that would double up
-      // listeners — but this file's own convention throughout is plain .onclick=, kept consistent
-      // here too.
-      nameEl.innerHTML = `<span class="pn-text">${escapeHTML(label)}</span><span class="pn-score">${lastRoundScores ? UI.ltr(lastRoundScores[actual])+"<span class=\"pn-unit\"> נק'</span>" : ''}<span class="magnify-hint${magnifyHintPulsed?'':' hint-pulse'}">🔍</span></span>`;
-      nameEl.classList.add('magnify-target');
-      nameEl.onclick = ()=>toggleMagnifiedSeat(actual);
-    } else {
-      nameEl.innerHTML = `<span class="pn-text">${escapeHTML(label)}</span>`;
-      nameEl.classList.remove('magnify-target');
-      nameEl.onclick = null;
-    }
-    const isActiveTurn = S.phase==='playing' && S.turn===actual;
-    nameEl.classList.toggle('active', isActiveTurn);
-    nameEl.classList.toggle('declared-finish', declared);
-    // Highlight the WHOLE player panel (name + 6-card board), not just the name text — a border
-    // pulse on a 13px-font badge is easy to miss on a real phone; the full board glowing is not.
-    // Dim every OTHER player's panel at the same time so the active one reads as obviously
-    // singled-out rather than just "also lit up a bit" — the two together (glow here, dim
-    // everywhere else) are what make whose turn it is unambiguous at a glance, not either alone.
-    const wrapEl = document.getElementById('pw-'+slot);
-    if(wrapEl){
-      wrapEl.classList.toggle('turn-active', isActiveTurn);
-      wrapEl.classList.toggle('turn-inactive', S.phase==='playing' && !isActiveTurn);
-    }
-    renderPlayerGrid(slot, actual);
-  }
-  if(roundEnded) magnifyHintPulsed = true;
-  layoutTable();
-
-  // piles
-  const closedEl = document.getElementById('pile-closed');
-  const openEl = document.getElementById('pile-open');
-  // revealPileFace() itself is now defined at top level, right before this function — see its
-  // own comment for why (botResolveTurn()'s sequential swap animation needs to call it directly).
-  if(pendingDraw){
-    // Show the drawn card face-up in place of the closed-pile back — this is the
-    // player's own private decision, so it's only ever populated on their own screen.
-    revealPileFace(closedEl, pendingDraw.card);
-    closedEl.classList.add('drawn','disabled');
-    closedEl.classList.remove('turn-hint');
-    document.getElementById('pile-open').classList.remove('turn-hint');
-    closedEl.onclick = null;
-  } else if(botRevealedDraw && botRevealedDraw.source==='closed'){
-    // Face down: what a bot drew from the closed pile is its secret.
-    revealPileFace(closedEl, null);
-    closedEl.classList.remove('drawn'); closedEl.classList.add('disabled');
-    closedEl.classList.remove('turn-hint');
-    document.getElementById('pile-open').classList.remove('turn-hint');
-    closedEl.onclick = null;
-  } else {
-    revealPileFace(closedEl, null);
-    closedEl.classList.remove('drawn');
-    const myTurnNow = isMyTurnLocal();
-    closedEl.classList.toggle('disabled', !myTurnNow);
-    // "קח קלף" turn hint: a soft pulse/glow on both piles the moment it's actually this
-    // player's turn to draw — same idea as a casual mobile game nudging you toward the one
-    // thing you can do right now, rather than leaving the player to notice the status pill.
-    closedEl.classList.toggle('turn-hint', myTurnNow);
-    document.getElementById('pile-open').classList.toggle('turn-hint', myTurnNow);
-    closedEl.onclick = onDrawClosed;
-  }
-  if(botRevealedDraw && botRevealedDraw.source==='open'){
-    // A bot took the open pile's top card — keep showing that same card face-up in the
-    // open-pile slot during the pause (it hasn't gone anywhere yet from the viewer's
-    // perspective), instead of jumping straight to whatever's now underneath it.
-    openEl.classList.remove('empty');
-    revealPileFace(openEl, botRevealedDraw.card);
-  } else {
-    const top = S.discardPile[S.discardPile.length-1];
-    if(top){
-      openEl.classList.remove('empty');
-      revealPileFace(openEl, top);
-    } else {
-      // Genuinely empty discard pile — not "a card, hidden" (revealPileFace's null case shows
-      // a 🎴 back, appropriate for the closed draw pile which always has cards underneath it),
-      // so this bypasses the helper entirely and clears the slot instead of flipping to a back.
-      // 'empty' (see its own CSS comment) is what actually removes the card-shaped white
-      // background/border from the SLOT ITSELF — clearing innerHTML alone left a blank white
-      // card-outline visible on the felt before the first card was ever dealt to this pile.
-      openEl.dataset.faceSig = '';
-      openEl.innerHTML = '';
-      openEl.style.color = '';
-      openEl.classList.remove('face','red','black');
-      openEl.classList.add('empty');
-    }
-  }
-  if(pendingDraw){
-    // With a card pending: only a closed-pile draw can be declined by tapping the open
-    // pile (throwing it there); a mandatory open-pile draw has nowhere else to go.
-    openEl.classList.toggle('disabled', pendingDraw.source!=='closed');
-  } else {
-    openEl.classList.toggle('disabled', !isMyTurnLocal());
-  }
-  openEl.onclick = onTakeOpen;
-
-  // peek prompt: a hint plus a single "התחל" button. The button stays disabled until the
-  // player has peeked at at least one of their three bottom cards — starting the round having
-  // looked at literally nothing defeats the point of the peek window, and a disabled button
-  // (rather than just letting the click through) makes that obvious before it's too late.
-  const inPeekWindow = S.phase==='peek' && !S.peeked[myActual];
-  const dock = document.getElementById('action-dock');
-  dock.classList.toggle('peek', inPeekWindow);
-  dock.classList.toggle('ended', S.phase==='ended');
-  const peekGoBtn = document.getElementById('peek-go-btn');
-  if(peekGoBtn){
-    const hasPeekedAny = peekedCards.some(Boolean);
-    peekGoBtn.disabled = !hasPeekedAny;
-    peekGoBtn.classList.toggle('needs-peek', !hasPeekedAny);
-  }
-
-  // Once the round ends, hands reveal directly on the felt (renderPlayerGrid's revealAll) and
-  // the compact round-end-bar below takes over as the only overlay — the old floating
-  // "הצג תוצאות" button (which used to sit right on top of the felt, and on short screens ended
-  // up over the player's own cards) and its reopen-pill successor are both gone; the bar's own
-  // "טבלת ניקוד מלאה" button is what opens the full scoreboard now, purely on demand.
-  const revealOverlay = document.getElementById('reveal-results-overlay');
-  revealOverlay.classList.remove('show');
-
-  document.getElementById('felt')?.classList.toggle('round-ended', S.phase==='ended');
-
-  const reb = document.getElementById('round-end-bar');
-  if(S.phase==='ended'){
-    reb.style.display = 'flex';
-    const history = S.matchHistory || [];
-    const activeSeats = [0,1,2,3].filter(p => !S.active || S.active[p]);
-    const totals = [0,0,0,0];
-    history.forEach(r=>{ activeSeats.forEach(i=>totals[i]+=r.final[i]); });
-    const leader = activeSeats.slice().sort((a,b)=>totals[a]-totals[b])[0];
-    setTableLine({text:`🏆 סבב ${S.roundNum||1} הסתיים. בהובלה: ${UI.iso(S.names[leader])}, ${UI.ltr(totals[leader])} נק'`,
-      sub: activeSeats.some(p=>pairClasses(S.hands[p]).some(Boolean)) ? 'מסגרת צבעונית עם 0: קלפים זהים שבוטלו' : ''});
-  } else {
-    reb.style.display = 'none';
-  }
-
-  // action buttons (now two independent circular buttons flanking the hand, not a shared bar —
-  // see their CSS for why) plus the hint strip between the pile and the hand.
-  const finBtn = document.getElementById('btn-finish');
-  const endBtn = document.getElementById('btn-endturn');
-  const myTurnNow = S.phase==='playing' && S.turn===myActual && S.isHuman[myActual];
-  document.getElementById('pw-0')?.classList.toggle('my-turn', myTurnNow);
-  finBtn.classList.toggle('off', !myTurnNow || !S.turnActed || hasFinishCaller() || !!pendingDraw);
-  endBtn.classList.toggle('off', !myTurnNow || !S.turnActed || !!pendingDraw);
-  // One instruction per step of the turn: draw, place or throw, pass the turn.
-  document.getElementById('pile-open').classList.toggle('turn-hint', isMyTurnLocal() || (myTurnNow && !!pendingDraw && pendingDraw.source==='closed'));
-  if(S.phase==='playing'){
-    if(!myTurnNow) setTableLine({text:'עכשיו התור של '+UI.iso(S.names[S.turn])});
-    else if(pendingDraw) setTableLine({mine:true, text: pendingDraw.source==='closed'
-      ? 'הקישו על קלף שלכם כדי להחליף, או על הערימה הפתוחה כדי לזרוק את הקלף שמשכתם'
-      : 'הקישו על קלף שלכם כדי להחליף. קלף מהערימה הפתוחה חייבים להחליף'});
-    else if(!S.turnActed) setTableLine({mine:true, head:'🎯 התור שלכם!', text:'משכו קלף מהקופה הסגורה, או קחו את הקלף מהערימה הפתוחה'});
-    else setTableLine({mine:true, text: hasFinishCaller() ? 'זה היה התור האחרון שלכם. העבירו את התור'
-      : 'העבירו את התור. חושבים שיש לכם הכי מעט נקודות? הכריזו סיום'});
-  } else if(S.phase==='peek'){
-    setTableLine(inPeekWindow ? {mine:true, text:'הקישו על שלושת הקלפים התחתונים שלכם כדי להציץ. אפשר כמה פעמים שרוצים.'}
-      : {text: allPeeked() ? 'מתחילים...' : 'מחכים שכולם יסיימו להציץ'});
-  }
-
-  if(isOnline && isHost) pushStateToFirebase();
-  saveGame();
-}
-
-// Places the opponents, the piles and the own hand. Depends only on the size of the table (and the
-// own cards' size, which is set by the screen), never on the phase or on whose turn it is.
-function layoutTable(){
-  const felt = document.getElementById('felt'), own = document.getElementById('pw-0'), pile = document.getElementById('pile-open');
-  const W = felt.clientWidth, H = felt.clientHeight, ownH = own.offsetHeight, pileH = pile.offsetHeight;
-  if(!W || !H || ownH<60) return;
-  const TOP = 6, BADGE = 24+4, BOTTOM = 8, GAP = 11, SPACE = 8;
-  const side = W>=600 ? 24 : 5, seatW = Math.min(190, (W - 2*side - 2*SPACE)/3);
-  const ownTop = H - BOTTOM - ownH;
-  // A phone on its side has no height for the piles in the middle, so they lie beside the own hand.
-  const low = matchMedia('(orientation:landscape) and (max-height:480px)').matches;
-  let h = Math.min(74, (seatW - 6)/3*1.41, (ownTop - TOP - BADGE - 3 - (low ? GAP : pileH + 2*GAP))/2);
-  h = Math.max(24, Math.floor(h));
-  const oppBottom = TOP + BADGE + 2*h + 3, room = ownTop - oppBottom;
-  const vars = {'--seat-x':side+'px', '--seat-w':seatW.toFixed(1)+'px', '--oc-h':h+'px', '--oc-w':Math.floor(h/1.41)+'px',
-    '--pot-y':(low ? ownTop + (ownH - pileH)/2 : oppBottom + (room - pileH)/2).toFixed(1)+'px', '--pot-x':(low ? (W/2 - 85)/2 : W/2).toFixed(1)+'px',
-    '--reveal':(low ? 1.2 : Math.max(1, Math.min(1.35, (room - 8)/pileH))).toFixed(3)};
-  for(const k in vars) if(felt.style.getPropertyValue(k)!==vars[k]) felt.style.setProperty(k, vars[k]);
-}
-window.addEventListener('resize', ()=>{ if(S) layoutTable(); });
-
-function renderPlayerGrid(disp, actual){
-  const el = document.getElementById('pg-'+disp);
-  if(dragReorder && el.contains(dragReorder.cellEl)){
-    // A render landed while the player has a card actively mid-drag in THIS grid (e.g. a
-    // bot's turn resolving in the background). Rebuilding the DOM now would yank the
-    // dragged element out from under the pointer and silently kill the gesture — so skip
-    // this grid's rebuild entirely; the drag's own renderAll() call afterwards will catch
-    // it up correctly once the gesture finishes.
-    return;
-  }
-  el.innerHTML = '';
-  const myActual = seatFor(0);
-  const isSelf = actual===myActual;
-  // Before graduating, either row can LEGALLY be swapped into (choosing a top-row card
-  // graduates you on the spot, permanently). After graduating, only the top row remains
-  // available. activeRow is the full set of legally-clickable slots for a pending drawn card.
-  const activeRow = S.graduated[actual] ? [0,1,2] : [0,1,2,3,4,5];
-  // glowRow is the NARROWER set that actually gets the pulse-glow "you can tap here" affordance.
-  // Both rows are legal pre-graduation, but lighting up the top row during ordinary bottom-row
-  // play reads as "you should tap here too" for a significant, one-way decision (graduating)
-  // the player hasn't chosen to make yet — so pre-graduation the glow is scoped to the bottom
-  // row only (the row actually in normal use); the top row only starts glowing once the player
-  // has ALREADY graduated onto it (matching the existing .row-active highlight's own meaning).
-  // The top row stays fully clickable throughout (activeRow above is unchanged) — this only
-  // narrows which cells get the pulse-glow/pointer-cursor affordance, never which cells respond
-  // to a tap.
-  const glowRow = S.graduated[actual] ? [0,1,2] : [3,4,5];
-  const bottomRow = [3,4,5];
-  // Cards are always face-down to everyone, with two exceptions: the player's own bottom
-  // row during their initial peek window (each of the 3 cards toggled individually by
-  // clicking it — see peekedCards), and everyone's full hand once the round ends (so the
-  // score breakdown can actually be checked against what people were holding).
-  const revealAll = S.phase==='ended';
-  const pairCls = revealAll ? pairClasses(S.hands[actual]) : [];
-  const inOwnPeekWindow = isSelf && S.phase==='peek' && !S.peeked[actual];
-  // Reordering your own hand (either row, independent of the other) is purely a private
-  // memory aid with no effect on game state, so it's allowed any time it's not mid-decision
-  // on a drawn card — during the peek window, during normal play, even after the round ends.
-  const canReorderOwnHand = isSelf && !pendingDraw;
-  for(let i=0;i<6;i++){
-    const card = S.hands[actual][i];
-    const showFace = revealAll || (inOwnPeekWindow && bottomRow.includes(i) && peekedCards[i-3]);
-    let html;
-    if(showFace){
-      html = cardHTML(card, pairCls[i]);
-    } else {
-      html = `<div class="pcell"></div>`;
-    }
-    const wrap = document.createElement('div');
-    wrap.innerHTML = html;
-    const cellEl = wrap.firstElementChild;
-    cellEl.dataset.slotIdx = i;
-    // Once a player graduates, only their top row (slots 0-2) is still in play — instead of a
-    // separate small arrow icon under the name (which read as unclear/decorative), highlight
-    // the 3 actually-playable cells directly with a gold glow, so it's obvious at a glance
-    // which row is live without having to remember who tapped a top-row card earlier.
-    if(S.graduated[actual] && activeRow.includes(i)) cellEl.classList.add('row-active');
-    if(inOwnPeekWindow && bottomRow.includes(i)){
-      cellEl.classList.add('selectable');
-      // Both interactions apply to these 3 cards at once: a plain tap toggles that
-      // card face-up/down (the peek), while a drag still swaps it with another card
-      // in the same row — reordering shouldn't stop being possible just because the
-      // player hasn't clicked "התחל" yet.
-      attachReorderDrag(cellEl, i, ()=>togglePeekCard(i));
-    } else if(isSelf && S.phase==='playing' && S.turn===myActual && pendingDraw && activeRow.includes(i)){
-      // Legal to tap either way (activeRow) — but only pulse-glow the row actually meant to
-      // draw the eye right now (glowRow, see its own comment above). A legal-but-not-glowing
-      // cell (the pre-graduation top row) still gets .clickable for a plain pointer cursor, so
-      // it never LOOKS unavailable — it just doesn't compete with the bottom row's glow.
-      cellEl.classList.add(glowRow.includes(i) ? 'selectable' : 'clickable');
-      cellEl.onclick = ()=>useDrawnOnSlot(i);
-    } else if(canReorderOwnHand && S.phase!=='ended'){
-      // A drag reorders; a plain tap says what can be done now, so no tap is ever silent.
-      attachReorderDrag(cellEl, i, ()=>{
-        if(S.phase==='playing' && !activeRow.includes(i)){ showToast('השורה התחתונה נעולה אחרי מעבר לעליונה', 3000); return; }
-        showToast(whyNotNow() || 'קודם משכו קלף, ואז בחרו איזה קלף להחליף');
-      });
-    }
-    // While a drawn card is waiting to be placed, cells outside the active row can't take it —
-    // dim them so it's visually obvious where the drawn card actually can (and can't) go.
-    if(isSelf && S.phase==='playing' && !activeRow.includes(i)){
-      cellEl.classList.add('locked');
-      if(pendingDraw) cellEl.onclick = ()=>showToast('השורה התחתונה נעולה אחרי מעבר לעליונה', 3000);
-    }
-    el.appendChild(cellEl);
-  }
-}
 
 /* ============================= DRAG-TO-REORDER (own hand only) ============================= */
 let dragReorder = null; // {slotIdx, cellEl, startX, moved}
@@ -3544,11 +1516,11 @@ function showConfirmBox(title, sub, onYes){
   const bg = document.createElement('div');
   bg.className='modal-bg show';
   bg.style.zIndex=950;
-  bg.innerHTML = `<div class="modal" style="max-width:360px;text-align:center;">
-    <h2 style="font-size:19px;">${title}</h2>
+  bg.innerHTML = `<div class="modal small">
+    <h2>${title}</h2>
     <p>${sub}</p>
     <button class="btn-primary" id="confirm-yes">כן</button>
-    <button class="tb-btn close-btn" id="confirm-no">ביטול</button>
+    <button class="btn-secondary" id="confirm-no">ביטול</button>
   </div>`;
   document.body.appendChild(bg);
   bg.querySelector('#confirm-yes').onclick = ()=>{ document.body.removeChild(bg); onYes(); };
@@ -3699,6 +1671,7 @@ function findRejoinSeat(code, players, myName){
 }
 async function rejoinSeat(code, seat, myName, data){
   const ref = fbDB.ref('sheshiyot_rooms/'+code);
+  LOOKS = UI.looksOf(data.players);
   roomCode = code; myOnlineSeat = seat; isHost = (seat===HostHandoff.readHostSeat(data.meta)); isOnline = true; roomRef = ref;
   await UI.net(ref.child('players/'+seat+'/present').set(true));
   await UI.net(ref.child('meta/lastActive').set(Date.now()));
@@ -3711,20 +1684,15 @@ async function rejoinSeat(code, seat, myName, data){
   if(data.meta.status==='waiting' || !gs || !gs.phase || gs.phase==='idle'){ showWaitingScreen(myName); return; }
   if(isHost) resumeOnlineHostGame(gs, data.players||{});
   else startOnlineClientGame(gs, data.players||{});
-  showToast('חזרתם למשחק 👋', 1800);
+  showToast('חזרתם למשחק', 1800);
 }
 function showOnlineRejoinModal(sess, onYes, onNo){
   let bg = document.getElementById('online-rejoin-modal');
   if(!bg){
     bg = document.createElement('div');
     bg.className = 'modal-bg'; bg.id = 'online-rejoin-modal';
-    bg.innerHTML = '<div class="modal" style="max-width:400px;text-align:center;">'
-      + '<h2 style="font-size:20px;">יש לכם משחק אונליין פתוח</h2>'
-      + '<p id="online-rejoin-sub" style="margin:8px 0 20px;line-height:1.6;"></p>'
-      + '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
-      + '<button type="button" id="online-rejoin-yes" style="font-family:inherit;cursor:pointer;border-radius:10px;padding:10px 20px;font-weight:800;font-size:15px;border:none;color:#241a05;background:linear-gradient(160deg,#f0d896,#d4af5a);">חזרה למשחק</button>'
-      + '<button type="button" id="online-rejoin-no" style="font-family:inherit;cursor:pointer;border-radius:10px;padding:10px 20px;font-weight:700;font-size:15px;background:transparent;color:#f0d896;border:1px solid rgba(212,175,90,.5);">לא עכשיו</button>'
-      + '</div></div>';
+    bg.innerHTML = '<div class="modal small"><h2>יש לכם משחק פתוח</h2><p id="online-rejoin-sub"></p>'
+      + '<button type="button" class="btn-primary" id="online-rejoin-yes">חזרה למשחק</button><button type="button" class="btn-secondary" id="online-rejoin-no">לא עכשיו</button></div>';
     document.body.appendChild(bg);
   }
   bg.querySelector('#online-rejoin-sub').textContent = 'בחדר '+UI.ltr(sess.code)+', בשם '+UI.iso(sess.name)+'. לחזור למקום שלכם בשולחן?';
@@ -3841,7 +1809,7 @@ function createRoom(){
     const ref = fbDB.ref('sheshiyot_rooms/'+code);
     await UI.net(ref.set({
       meta:{status:'waiting', host:0, created:Date.now(), createdAt:Date.now(), lastActive:Date.now()},
-      players:{ 0:{name:myName, joined:true, present:true} }
+      players:{ 0:{name:myName, joined:true, present:true, look:Salon.myLook()} }
     }));
     enterRoom(ref, code, 0, true, myName);
     sendAdminAlert(`🎴 שישיות - חדר חדש נפתח: ${myName}`);
@@ -3865,7 +1833,7 @@ function joinRoom(){
     if(data.meta.status!=='waiting'){ onlineFail('המשחק בחדר הזה כבר התחיל. לחזרה למקום שלכם, היכנסו באותו שם ששיחקתם בו.'); return; }
     // A transaction per seat, so two people joining at the same moment never get the same one.
     for(let seat=1; seat<4; seat++){
-      const res = await UI.net(ref.child('players/'+seat).transaction(cur=> (cur && cur.joined) ? undefined : {name:myName, joined:true, present:true}));
+      const res = await UI.net(ref.child('players/'+seat).transaction(cur=> (cur && cur.joined) ? undefined : {name:myName, joined:true, present:true, look:Salon.myLook()}));
       if(!res.committed) continue;
       ref.child('meta/lastActive').set(Date.now()).catch(()=>{});
       enterRoom(ref, code, seat, false, myName);
@@ -3885,6 +1853,12 @@ function leaveRoom(){
   }
   roomRef = null; // so goLobby() does not write "away" on a seat that was just removed
   goLobby();
+}
+// The other figures at the table are taken.
+function changeMyLook(){
+  if(!roomRef) return;
+  const others = {...LOOKS}; delete others[myOnlineSeat];
+  roomRef.child('players/'+myOnlineSeat+'/look').set(UI.changeLook(Object.values(others))).catch(()=>{});
 }
 function copyRoomCode(){
   if(!roomCode) return;
@@ -3949,15 +1923,11 @@ function showWaitingScreen(myName){
   const playersRef = roomRef.child('players');
   const playersHandler = playersRef.on('value', snap=>{
     const players = snap.val() || {};
-    const wrap = document.getElementById('waiting-players');
-    let html = '';
-    for(let s=0;s<4;s++){
-      const p = players[s] && players[s].joined ? players[s] : null;
-      html += `<div class="pl-row"><span>מושב ${s+1}</span><span>${p ? UI.esc(UI.iso(p.name))+(s===myOnlineSeat?' (אני)':'') : 'פנוי'}</span></div>`;
-    }
-    wrap.innerHTML = html;
+    LOOKS = UI.looksOf(players);
+    document.getElementById('waiting-players').innerHTML = UI.waitingSeats(players, myOnlineSeat, 'פנוי');
     const count = Object.values(players).filter(p=>p&&p.joined).length;
-    if(isHost) document.getElementById('start-room-btn').textContent = count<2 ? 'מחכים לעוד שחקן אחד לפחות' : `מתחילים לשחק (${count} שחקנים)`;
+    document.getElementById('waiting-status').textContent = count<2 ? 'צריך עוד שחקן אחד לפחות' : (count<4 ? 'אפשר להתחיל ב־'+count+', או לחכות לעוד' : 'כולם כאן')+(isHost ? '' : '. מחכים שמי שפתח את החדר יתחיל');
+    document.getElementById('start-room-btn').disabled = count<2;
   });
   _playersListenerOff = ()=>playersRef.off('value', playersHandler);
 
@@ -4430,22 +2400,6 @@ document.addEventListener('visibilitychange', ()=>{
   }
 });
 
-// Keeps the top bar (and therefore the always-available rematch button — see .topbar.above-
-// modals in the stylesheet) above whatever modal happens to be open, in every phase of the
-// game. Watches the WHOLE document rather than one fixed list of modal ids, because
-// showConfirmBox() creates a brand-new .modal-bg element on the fly each time it's called
-// (the "מסרב/ת"/"כן" confirm dialogs) rather than reusing a static one already in the DOM —
-// a fixed id-based listener would miss those entirely. subtree:true so a dynamically-appended
-// .modal-bg (child list changes) and any existing one toggling its "show" class (attribute
-// changes) both get picked up.
-function refreshTopbarStacking(){
-  const anyModalOpen = !!document.querySelector('.modal-bg.show');
-  document.querySelector('.topbar')?.classList.toggle('above-modals', anyModalOpen);
-}
-new MutationObserver(refreshTopbarStacking).observe(document.body, {
-  attributes:true, attributeFilter:['class'], childList:true, subtree:true
-});
-refreshTopbarStacking();
 
 window.addEventListener('load', applyRoomDeepLink);
 // PWA: register the service worker so the app shell can be installed / opened

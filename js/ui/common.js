@@ -69,6 +69,32 @@
   }
   const pref = (k, d)=>{ try{ return localStorage.getItem(k)||d; }catch(e){ return d; } };
   const setPref = (k, v)=>{ try{ localStorage.setItem(k, v); }catch(e){} };
+  // The figure this player sits as. The button moves to the next one.
+  function lookRow(){
+    let v = Salon.myLook(); if(v===null) v = 1;
+    return '<div class="look-row"><div id="my-look">'+Salon.face(v)+'</div><button type="button" class="btn-secondary" onclick="UI.changeLook()">להחליף דמות</button></div>';
+  }
+  function changeLook(taken){
+    const cur = Salon.myLook(), v = Salon.nextLook(cur===null ? 1 : cur, taken);
+    Salon.setMyLook(v);
+    const el = document.getElementById('my-look'); if(el) el.innerHTML = Salon.face(v);
+    return v;
+  }
+  // The four seats of a room that waits for players. empty: what an empty seat will be.
+  function waitingSeats(players, me, empty){
+    let h = '';
+    for(let p=0;p<4;p++){
+      const x = players[p] && players[p].joined ? players[p] : null;
+      h += x ? '<div class="pl">'+Salon.face(Salon.lookFor(p, x.name, true, looksOf(players)))+'<span>'+esc(x.name)+'</span></div>'
+             : '<div class="pl empty"><div class="no-face"></div><span>'+empty+'</span></div>';
+    }
+    return h;
+  }
+  function looksOf(players){
+    const o = {};
+    for(let p=0;p<4;p++) if(players && players[p] && players[p].joined && Number.isInteger(players[p].look)) o[p] = players[p].look;
+    return o;
+  }
   const LEVEL_NOTE = {easy:'הבוטים טועים ומפספסים מדי פעם', normal:'הבוטים משחקים הכי טוב שהם יודעים'};
   function seg(id, label, options, value){
     return '<div class="field"><label id="'+id+'-l">'+label+'</label><div class="seg" id="'+id+'" role="group" aria-labelledby="'+id+'-l" data-value="'+value+'">'
@@ -82,7 +108,7 @@
     if(g.id==='set-level') g.nextElementSibling.textContent = LEVEL_NOTE[btn.dataset.v];
   }
   function setupFields(o){
-    return '<div class="field"><label for="inp-name">השם שלכם</label><input id="inp-name" value="'+esc(o.name)+'" maxlength="12" placeholder="אפשר להשאיר ריק" autocomplete="off"></div>'
+    return lookRow() + '<div class="field"><label for="inp-name">השם שלכם</label><input id="inp-name" value="'+esc(o.name)+'" maxlength="12" placeholder="אפשר להשאיר ריק" autocomplete="off"></div>'
       + (o.bots ? seg('set-bots', 'כמה בוטים?', [['1','1'],['2','2'],['3','3']], pref('cards_bots','3')) : '')
       + seg('set-level', 'רמת הבוטים', [['easy','קלה'],['normal','רגילה']], pref('cards_bot_level','normal'));
   }
@@ -94,5 +120,5 @@
     return {name:document.getElementById('inp-name').value.trim(), bots:bots ? +bots : 3, level};
   }
 
-  window.UI = {savedName, setupFields, readSetup, pick, botLevel:()=>pref('cards_bot_level','normal'), esc, iso, ltr, net, netError, onlineMsg, busy, resetScroll};
+  window.UI = {lookRow, changeLook, waitingSeats, looksOf, savedName, setupFields, readSetup, pick, botLevel:()=>pref('cards_bot_level','normal'), esc, iso, ltr, net, netError, onlineMsg, busy, resetScroll};
 })();

@@ -2,303 +2,53 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>הלובי — משחקי קלפים</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>סלון קלפים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Unified type system (see docs/premium-platform-proposal.md): Rubik carries headings/brand
-     text; Heebo carries body copy. Both loaded at the weights actually used so nothing silently
-     falls back to a system font. -->
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800;900&family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
-<!-- Shared "Luxury Card Club" design tokens — see js/ui/theme.css and
-     docs/premium-platform-proposal.md §1-2. Kept as a separate stylesheet (not inlined) so
-     whist.html/sheshiyot.html can eventually link the same file and the three pages stay
-     visually in sync from one source instead of drifting apart over time. -->
-<link rel="stylesheet" href="js/ui/theme.css">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Heebo:wght@500;600;700;800&display=swap" rel="stylesheet">
 <!-- PWA: lets the site be installed to the home screen as an app -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0d2b22">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#C65A3E">
+<meta name="color-scheme" content="only light">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="קלפים">
+<link rel="stylesheet" href="js/ui/salon.css">
 <style>
-  /* Page-specific styling only lives here — shared color/typography tokens and the .luxury-card
-     component come from js/ui/theme.css above. */
-  *{box-sizing:border-box;}
-  @keyframes emblemGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(240,216,150,.35));}50%{filter:drop-shadow(0 0 16px rgba(240,216,150,.65));}}
-  @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
-  html{min-height:100%;}
-  body{
-    margin:0;min-height:100vh;min-height:100dvh;font-family:'Heebo',sans-serif;color:var(--cream);
-    position:relative;
-    /* All layers in ONE background-image declaration — the dark overlay and photo on top, the
-       original felt gradients kept underneath as a same-declaration fallback so a missing/slow-
-       to-load JPG still shows the felt look instead of a plain gray box (a background-image
-       given as several comma-separated layers paints each independently: an earlier layer whose
-       url() 404s just shows nothing for that layer, not the whole property).
-       Deliberately NO background-attachment:fixed anywhere (desktop included) — on mobile browsers
-       a fixed background combined with the address bar showing/hiding as the page scrolls (which
-       changes the viewport height live) is what was causing the background to visibly vanish or
-       glitch when navigating back to this page; background-attachment defaults to 'scroll', which
-       paints the background against the body's own box instead of the viewport and doesn't have
-       this failure mode. background-size:cover on a min-height:100dvh body covers the same visual
-       ground fixed used to, just without the mobile repaint bug. */
-    background-image:
-      linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)),
-      url('lobby-pc.jpg'),
-      repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0px, rgba(255,255,255,.025) 1px, transparent 1px, transparent 5px),
-      radial-gradient(ellipse at 50% 20%, rgba(255,255,255,.06), transparent 55%),
-      radial-gradient(circle at 50% 50%, var(--felt-3) 0%, var(--felt-2) 55%, var(--felt-1) 100%);
-    background-size:cover, cover, auto, cover, cover;
-    background-position:center;background-repeat:no-repeat;
-    display:flex;flex-direction:column;align-items:center;padding:40px 16px;
-  }
-  @media (max-width:768px){
-    body{
-      background-image:
-        linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)),
-        url('lobby-mobile.jpg'),
-        repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0px, rgba(255,255,255,.025) 1px, transparent 1px, transparent 5px),
-        radial-gradient(ellipse at 50% 20%, rgba(255,255,255,.06), transparent 55%),
-        radial-gradient(circle at 50% 50%, var(--felt-3) 0%, var(--felt-2) 55%, var(--felt-1) 100%);
-    }
-  }
-  body::before{
-    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
-    box-shadow:inset 0 0 160px rgba(0,0,0,.55);
-  }
-  body::after{
-    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
-    background:radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,.35) 100%);
-  }
-  body > *{position:relative;z-index:1;}
-  /* 3D luxury gold title: a layered text-shadow stack gives the letters physical depth (each
-     step offset by ~1px and darkened) topped with the usual soft glow, instead of a flat color. */
-  h1{
-    font-family:'Rubik',sans-serif;font-size:clamp(25px,7.6vw,38px);color:var(--gold-bright);margin:0 0 6px;
-    text-shadow:
-      0 1px 0 #b8933f, 0 2px 0 #a67f34, 0 3px 0 #94702c, 0 4px 0 #826124,
-      0 5px 8px rgba(0,0,0,.5), 0 0 26px rgba(240,216,150,.55);
-  }
-  .sub{color:rgba(250,244,230,.8);margin-bottom:36px;font-size:14px;letter-spacing:.5px;text-shadow:0 1px 4px rgba(0,0,0,.6);}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;max-width:800px;width:100%;}
-
-  /* Game cards reuse .luxury-card from theme.css for the glass/hover treatment, and add only
-     the layout/content styling specific to a lobby tile (padding, the shine sweep, spacing for
-     the icon/title/subtitle stack, and the 3D tilt-on-hover below). Border radius widened to 20px
-     and the hover/rest shadow given a soft layered stack (Travel-Town-style banner look) instead
-     of the previous single flat shadow. */
-  .card{
-    text-decoration:none;color:inherit;
-    padding:28px 20px 22px;text-align:center;
-    position:relative;overflow:hidden;
-    opacity:0;animation:cardIn .55s var(--spring, cubic-bezier(.34,1.56,.64,1)) forwards;
-    display:flex;flex-direction:column;align-items:center;
-    border-radius:20px !important;
-    /* A plain, almost solid panel. The old frosted glass (backdrop-filter) together with the 3D tilt
-       made some phones paint a black diagonal over the lower half of the card, hiding the text. */
-    background:rgba(10,33,25,.93) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
-    border-color:rgba(212,175,90,.45) !important;
-    box-shadow:0 4px 6px rgba(0,0,0,.16), 0 10px 22px rgba(0,0,0,.22);
-    transition:transform .3s var(--spring, cubic-bezier(.34,1.56,.64,1)), box-shadow .3s var(--spring, cubic-bezier(.34,1.56,.64,1)), border-color .22s ease;
-  }
-  .grid .card:nth-child(1){animation-delay:.05s;}
-  .grid .card:nth-child(2){animation-delay:.18s;}
-  .grid .card:nth-child(3){animation-delay:.31s;}
-  /* Hover lift: a slightly bigger, softer shadow stack plus a small physical rise (translateY),
-     read together as the whole banner tile lifting up off the table toward the viewer. */
-  .card:hover{
-    transform:translateY(-6px);
-    box-shadow:0 10px 18px rgba(0,0,0,.28), 0 26px 50px rgba(0,0,0,.4), 0 0 30px rgba(240,216,150,.18);
-  }
-  /* Soft top-down gold sheen inside the glass, on top of theme.css's own frosted background —
-     gives the panel a sense of depth/light-from-above instead of a flat tint. */
-  .card::before{
-    content:'';position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(160deg, rgba(240,216,150,.10), transparent 45%);
-  }
-  /* The hover "shine sweep" — a diagonal light band that travels across the card. Separate
-     layer from ::before (used for the static top-light) since both need to coexist. */
-  .card::after{
-    content:'';position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.14) 50%,transparent 60%);
-    transform:translateX(-120%);transition:transform .6s ease;
-  }
-  .card:hover::after{transform:translateX(120%);}
-  .ic{margin-bottom:12px;display:flex;align-items:center;justify-content:center;height:52px;position:relative;}
-  .ic svg{height:100%;width:auto;overflow:visible;transition:filter .25s, transform .25s;}
-  .card:hover .ic svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.4));transform:scale(1.05);}
-  .card h3{margin:0 0 4px;font-size:22px;color:var(--cream);font-family:'Rubik',sans-serif;font-weight:700;}
-  .card p.tagline{margin:0 0 18px;font-size:14.5px;color:var(--gold-bright);}
-  .card-actions{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:auto;}
-  /* Chunky 3D "gummy" play button: the border-bottom acts as a solid lower lip/ledge giving it
-     real physical thickness, topped with a subtle glossy sheen (::after). On press it sinks by
-     exactly the lip's own height and the lip visually compresses (border-bottom shrinks + the
-     ledge shadow tightens), so releasing/pressing reads as a tactile physical action rather than
-     a flat color change. */
-  .play-btn{
-    display:block;width:100%;padding:13px 14px 11px;border-radius:14px;cursor:pointer;
-    background:linear-gradient(160deg,var(--gold-bright),var(--gold) 55%,#b8933f);color:#241a05;
-    font-family:'Rubik',sans-serif;font-weight:800;font-size:16.5px;
-    text-decoration:none;text-align:center;position:relative;overflow:hidden;
-    border:none;border-bottom:4px solid #8a6d28;
-    box-shadow:0 6px 16px rgba(212,175,90,.3);
-    transition:transform .14s cubic-bezier(.34,1.56,.64,1), box-shadow .14s cubic-bezier(.34,1.56,.64,1), border-bottom-width .1s ease;
-  }
-  .play-btn::after{
-    content:'';position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0) 55%);
-    opacity:.55;
-  }
-  .play-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(212,175,90,.4);}
-  .play-btn:active{
-    transform:translateY(3px);
-    border-bottom-width:0;
-    box-shadow:0 2px 6px rgba(212,175,90,.35);
-  }
-  @media (prefers-reduced-motion: reduce){
-    .play-btn{transition:none;}
-  }
-  .rules-btn{
-    display:block;width:100%;padding:11px 14px;border-radius:12px;
-    border:1px solid rgba(240,216,150,.55);background:transparent;color:var(--gold-bright);
-    font-family:'Heebo',sans-serif;font-size:14.5px;font-weight:600;
-    text-decoration:none;text-align:center;cursor:pointer;
-    transition:border-color .18s ease, color .18s ease, background .18s ease;
-  }
-  .rules-btn:hover{border-color:var(--gold-bright);color:var(--gold-bright);background:rgba(212,175,90,.08);}
-  h1.brand-title{display:flex;align-items:center;gap:12px;justify-content:center;}
-  h1.brand-title svg{height:40px;width:auto;animation:emblemGlow 3.2s ease-in-out infinite;}
-
-  /* Phones: both games, with all their buttons, fit on one screen. */
-  @media (max-width:768px){
-    body{padding:24px 14px;}
-    .sub{margin-bottom:18px;}
-    .grid{gap:14px;}
-    .card{padding:16px 16px 18px;}
-    .ic{height:46px;margin-bottom:8px;}
-    .card p.tagline{margin-bottom:14px;}
-    .card-actions{flex-direction:row;align-items:stretch;gap:10px;}
-    .play-btn{flex:1.4 1 0;width:auto;}
-    .rules-btn{flex:1 1 0;width:auto;display:flex;align-items:center;justify-content:center;padding:8px;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .card{opacity:1;animation:none;transform:none !important;transition:box-shadow .2s ease;}
-    .card:hover{transform:none !important;}
-    .play-btn{transform:none !important;}
-    h1.brand-title svg{animation:none;}
-  }
+body.hub{background:var(--clay);background-image:radial-gradient(circle at 50% 120%,#D06B4E 0 62%,transparent 62.2%);min-height:100vh;}
+.hub-top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 4px;color:var(--cream);max-width:1120px;margin:0 auto;}
+.hub-top h1{font-size:clamp(56px,16vw,96px);}
+.hub-top a{color:var(--cream);font-weight:800;font-size:17px;text-decoration:none;border:3px solid var(--cream);border-radius:12px;padding:9px 16px;}
+.hub main{max-width:1120px;margin:0 auto;padding:10px 16px 28px;display:grid;gap:16px;}
+.game{display:flex;flex-direction:column;background:var(--cream);border:4px solid var(--ink);border-radius:18px;padding:0 20px 18px;overflow:hidden;}
+.game h2{font-size:56px;} .game p{margin:2px 0 6px;font-weight:600;font-size:17px;line-height:1.4;}
+.acts{display:flex;gap:10px;margin-top:auto;} .acts a{flex:1 1 0;text-decoration:none;}
+.tv-link{display:flex;align-items:center;gap:16px;background:var(--sage);border:4px solid var(--ink);border-radius:18px;padding:12px 18px;color:var(--ink);text-decoration:none;}
+.tv-link b{display:block;font-family:var(--display);font-size:34px;line-height:1;} .tv-link small{font-weight:600;font-size:15px;line-height:1.35;display:block;}
+.tv-link svg{flex:none;}
+@media(min-width:760px){.hub main{grid-template-columns:1fr 1fr;} .tv-link{grid-column:1/-1;}}
 </style>
+<script src="js/ui/salon.js"></script>
+<script src="js/ui/common.js"></script>
 </head>
-<body>
-  <h1 class="brand-title">
-    <!-- Lobby emblem: a spade pip resting on a poker chip, gold-on-felt -->
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="34" r="26" fill="none" stroke="#d4af5a" stroke-width="3"/>
-      <circle cx="32" cy="34" r="19" fill="none" stroke="#d4af5a" stroke-width="2" stroke-dasharray="4 5"/>
-      <path d="M32 14c9 8 15 15 15 21a9 9 0 0 1-13 8 6 6 0 0 0 4 6h-12a6 6 0 0 0 4-6 9 9 0 0 1-13-8c0-6 6-13 15-21z"
-        fill="#f0d896" stroke="#211a10" stroke-width="1"/>
-    </svg>
-    לובי משחקי קלפים
-  </h1>
-  <div class="sub">בחרו משחק</div>
-  <div class="grid">
-    <div class="card luxury-card">
-      <div class="ic">
-        <!-- Whist: a fanned hand of 13 card-backs -->
-        <svg viewBox="12 52 176 78" aria-hidden="true">
-          <g stroke="#d4af5a" stroke-width="1">
-            <!-- 13 cards fanned across ~100deg, drawn back-to-front -->
-            <g id="whist-fan"></g>
-          </g>
-        </svg>
-      </div>
-      <h3>וויסט</h3>
-      <p class="tagline">חוזים, שליטים ולקיחות</p>
-      <div class="card-actions">
-        <a class="play-btn" href="whist.html">שחקו עכשיו</a>
-        <a class="rules-btn" href="whist.html?rules=1">חוקי המשחק</a>
-      </div>
-    </div>
-    <div class="card luxury-card">
-      <div class="ic">
-        <!-- Sheshiyot: six face-up cards with polished vector suit glyphs (paths, not emoji —
-             emoji rendering varies wildly across OS/browser font sets, while these paths render
-             identically everywhere and can be recolored/animated like any other vector shape). -->
-        <svg viewBox="0 0 150 70" aria-hidden="true">
-          <defs>
-            <!-- Reusable suit glyphs, each drawn once and instanced via <use> below at whatever
-                 position/color is needed — avoids repeating the same path data six times. -->
-            <g id="suit-heart"><path d="M0,3.2 C0,-1 -4.6,-1 -4.6,2 C-4.6,5 0,8.4 0,10.5 C0,8.4 4.6,5 4.6,2 C4.6,-1 0,-1 0,3.2 Z"/></g>
-            <g id="suit-spade"><path d="M0,-6.5 C3.4,-3 5.2,-0.6 5.2,2.2 A3.4,3.4 0 0 1 0.6,5.4 A2.2,2.2 0 0 0 2.8,7.6 H-2.8 A2.2,2.2 0 0 0 -0.6,5.4 A3.4,3.4 0 0 1 -5.2,2.2 C-5.2,-0.6 -3.4,-3 0,-6.5 Z"/></g>
-            <g id="suit-diamond"><path d="M0,-6.6 L4.6,0 L0,6.6 L-4.6,0 Z"/></g>
-            <g id="suit-club"><path d="M0,-2 A2.7,2.7 0 1 1 2.4,2.1 A2.7,2.7 0 1 1 0.6,-1.4 A2.7,2.7 0 1 1 -2.4,2.1 A2.7,2.7 0 1 1 -0.6,-1.4 C-1,0.5 -1.6,2.4 -3,5.2 H3 C1.6,2.4 1,0.5 0,-2 Z"/></g>
-          </defs>
-          <g stroke="#211a10" stroke-width="1.5">
-            <rect x="4"  y="2"  width="26" height="30" rx="3" fill="#faf4e6"/>
-            <rect x="62" y="2"  width="26" height="30" rx="3" fill="#faf4e6"/>
-            <rect x="120" y="2" width="26" height="30" rx="3" fill="#faf4e6"/>
-            <rect x="4"  y="38" width="26" height="30" rx="3" fill="#faf4e6"/>
-            <rect x="62" y="38" width="26" height="30" rx="3" fill="#faf4e6"/>
-            <rect x="120" y="38" width="26" height="30" rx="3" fill="#faf4e6"/>
-          </g>
-          <use href="#suit-heart"   x="17"  y="17" fill="#c0272d"/>
-          <use href="#suit-spade"   x="75"  y="17" fill="#1a1a1a"/>
-          <use href="#suit-diamond" x="133" y="17" fill="#c0272d"/>
-          <use href="#suit-club"    x="17"  y="53" fill="#1a1a1a"/>
-          <use href="#suit-heart"   x="75"  y="53" fill="#c0272d"/>
-          <use href="#suit-spade"   x="133" y="53" fill="#1a1a1a"/>
-        </svg>
-      </div>
-      <h3>שישיות</h3>
-      <p class="tagline">שישה קלפים, כמה שפחות נקודות</p>
-      <div class="card-actions">
-        <a class="play-btn" href="sheshiyot.html">שחקו עכשיו</a>
-        <a class="rules-btn" href="sheshiyot.html?rules=1">חוקי המשחק</a>
-      </div>
-    </div>
-    <!-- להוספת משחק חדש: פשוט מעתיקים כרטיס כזה (card-actions) ומצביעים ל-html החדש -->
-  </div>
-  <script>
-    // Build the Whist fan programmatically: 13 card-backs rotated evenly across ~100deg,
-    // pivoting from a point below the fan so they spread like a real hand of cards.
-    (function(){
-      const g = document.getElementById('whist-fan');
-      const n = 13, spread = 108, pivotX = 100, pivotY = 150, cardW = 20, cardH = 36;
-      for(let i=0;i<n;i++){
-        const angle = -spread/2 + (spread/(n-1))*i;
-        const wrap = document.createElementNS('http://www.w3.org/2000/svg','g');
-        wrap.setAttribute('transform', `rotate(${angle} ${pivotX} ${pivotY})`);
-        const card = document.createElementNS('http://www.w3.org/2000/svg','rect');
-        card.setAttribute('x', pivotX - cardW/2);
-        card.setAttribute('y', pivotY - cardH - 56);
-        card.setAttribute('width', cardW);
-        card.setAttribute('height', cardH);
-        card.setAttribute('rx', 3);
-        card.setAttribute('fill', i%2===0 ? '#8a1f2b' : '#6e1720');
-        card.setAttribute('stroke', '#f0d896');
-        card.setAttribute('stroke-width', '0.75');
-        wrap.appendChild(card);
-        // a small diamond motif on each card back, like a real card-back pattern
-        const motif = document.createElementNS('http://www.w3.org/2000/svg','circle');
-        motif.setAttribute('cx', pivotX);
-        motif.setAttribute('cy', pivotY - 56 - cardH/2);
-        motif.setAttribute('r', 3.2);
-        motif.setAttribute('fill', '#f0d896');
-        motif.setAttribute('opacity', '0.85');
-        wrap.appendChild(motif);
-        g.appendChild(wrap);
-      }
-    })();
-  </script>
-  <script>
-    // PWA: register the service worker so the app shell can be installed / opened
-    // offline. Safe to skip silently if unsupported (older browsers, non-https, etc).
-    if('serviceWorker' in navigator){
-      window.addEventListener('load', ()=>{
-        navigator.serviceWorker.register('sw.js').catch(()=>{});
-      });
-    }
-  </script>
+<body class="hub">
+<header class="hub-top"><h1>סלון קלפים</h1><a href="https://salongames.co.il/">לסלון</a></header>
+<main>
+  <section class="game"><div id="art-whist"></div><h2>וויסט</h2><p>מכריזים כמה לקיחות תיקחו, וצריך לדייק. ארבעה שחקנים.</p>
+    <div class="acts"><a class="btn-primary" href="whist.html">משחקים</a><a class="btn-secondary" href="whist.html?rules=1">איך משחקים?</a></div></section>
+  <section class="game"><div id="art-six"></div><h2>שישיות</h2><p>שישה קלפים הפוכים, וצריך לסיים עם הכי מעט נקודות. שניים עד ארבעה.</p>
+    <div class="acts"><a class="btn-primary" href="sheshiyot.html">משחקים</a><a class="btn-secondary" href="sheshiyot.html?rules=1">איך משחקים?</a></div></section>
+  <a class="tv-link" href="tv.html"><svg viewBox="0 0 90 70" width="72" height="56" aria-hidden="true"><path d="M30 68L38 56M60 68L52 56" stroke="#3B2318" stroke-width="6" stroke-linecap="round"/><rect x="3" y="3" width="84" height="54" rx="8" fill="#3B2318"/><rect x="10" y="10" width="70" height="40" rx="3" fill="#1F4F55"/><rect x="24" y="17" width="18" height="26" rx="2.5" fill="#FFFAEE"/><rect x="48" y="17" width="18" height="26" rx="2.5" fill="#FFFAEE"/><path d="M33 23L38 30L33 37L28 30z" fill="#B4362A"/><path d="M57 23L62 30L57 37L52 30z" fill="#B4362A"/></svg>
+    <span><b>שולחן בטלוויזיה</b><small>לפתוח מהטלוויזיה, אחרי שפתחתם חדר בטלפון</small></span></a>
+</main>
+<script>
+document.getElementById('art-whist').innerHTML = Salon.hero('whist');
+document.getElementById('art-six').innerHTML = Salon.hero('six');
+// PWA: the pages also open without a connection. Safe to skip where it is not supported.
+if('serviceWorker' in navigator) window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+</script>
 </body>
 </html>
