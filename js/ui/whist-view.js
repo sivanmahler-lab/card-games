@@ -138,6 +138,7 @@ function renderHand(){
   else if(hand.some(c=>!f.rows.has(key(c)))){ f.rows.clear(); hand.forEach((c,i)=>f.rows.set(key(c), i<Math.ceil(n/2) ? 0 : 1)); }
   const arcs = f.rows.size ? [hand.filter(c=>f.rows.get(key(c))===0), hand.filter(c=>f.rows.get(key(c))===1)] : [[], hand];
 
+  fan.parentElement.scrollTop = 0;   // for browsers that do not know overflow: clip
   const legal = getLegalCardsForHuman();
   const mine = S.phase==='playing' && S.currentTrick.length<4 && currentTrickPlayer()===me && S.isHuman[me];
   const ok = c => !legal || legal.some(l=>l.suit===c.suit && l.rank===c.rank);
