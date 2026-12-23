@@ -3,7 +3,7 @@
 #ask .field input{font-size:34px;letter-spacing:8px;text-align:center;text-transform:uppercase;}
 #ask .field input::placeholder{letter-spacing:0;font-size:20px;}
 #tv{position:fixed;inset:0;overflow:hidden;background:linear-gradient(var(--clay) 12%,var(--ink) 12%,var(--ink) 12.8%,#B9CBAA 12.8%);}
-#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;font-weight:800;}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-weight:800;}
 #stage > *{position:absolute;}
 #l-cloth,#l-plates{left:0;top:0;width:0;height:0;}
 .layer{inset:0;width:1920px;height:1080px;}
