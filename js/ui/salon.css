@@ -59,6 +59,8 @@ body.in-game{overflow:hidden;}
 .field input::placeholder{color:#7d6654;font-weight:500;}
 .btn-primary,.btn-secondary,.tb-btn,.whatsapp-share-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin-top:10px;padding:6px 14px;border-radius:12px;border:3px solid var(--ink);background:var(--ink);color:var(--cream);font-weight:800;font-size:18px;line-height:1.15;}
 .btn-secondary,.tb-btn{background:transparent;color:var(--ink);font-size:16px;min-height:48px;}
+/* the two ways out, by their full names */
+.ways-out{display:flex;gap:10px;} .ways-out>*{flex:1 1 0;text-decoration:none;}
 .btn-primary:disabled{opacity:.45;}
 .online-actions-row{display:flex;gap:10px;}
 .online-actions-row .btn-primary{flex:1 1 0;}
