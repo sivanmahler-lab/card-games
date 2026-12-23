@@ -1,13 +1,13 @@
 {
-  "name": "משחקי קלפים — וויסט ושישיות",
+  "name": "סלון קלפים: וויסט ושישיות",
   "short_name": "קלפים",
-  "description": "וויסט ושישיות — משחקי קלפים ישראליים, מול המחשב או אונליין עם חברים",
+  "description": "וויסט ושישיות, מול המחשב או עם חברים",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#0d2b22",
-  "theme_color": "#0d2b22",
+  "orientation": "any",
+  "background_color": "#F5E6C9",
+  "theme_color": "#C65A3E",
   "dir": "rtl",
   "lang": "he",
   "icons": [

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שולחן בטלוויזיה, סלון קלפים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Heebo:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#C65A3E">
+<meta name="color-scheme" content="only light">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<link rel="stylesheet" href="js/ui/salon.css">
+<link rel="stylesheet" href="js/ui/tv.css">
+<script src="js/ui/salon.js"></script>
+<script src="js/ui/common.js"></script>
+</head>
+<body>
+<!-- the television joins a room with its code. It only reads: it never takes a seat and never changes the game. -->
+<div id="ask" class="screen active">
+  <div class="online-box">
+    <h2>שולחן בטלוויזיה</h2>
+    <p class="sub">פותחים חדר של וויסט או של שישיות בטלפון, ומקלידים כאן את הקוד שלו. בטלוויזיה רואים רק את השולחן, הקלפים שביד נשארים בטלפון.</p>
+    <form id="ask-form">
+      <div class="field"><label for="tv-code">קוד החדר</label><input id="tv-code" dir="ltr" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6 תווים"></div>
+      <button class="btn-primary" id="tv-go">מציגים את השולחן</button>
+    </form>
+    <div class="online-msg" id="online-msg" role="status" aria-live="polite"></div>
+    <a class="btn-secondary" href="./index.html" style="text-decoration:none">חזרה לסלון קלפים</a>
+  </div>
+</div>
+<div id="tv" hidden><div id="stage"></div></div>
+<script src="js/ui/tv.js"></script>
+</body>
+</html>
