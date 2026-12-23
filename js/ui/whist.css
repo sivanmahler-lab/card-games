@@ -9,11 +9,14 @@
 .played-card{position:absolute;inset:-3px;border-radius:9% / 6.4%;animation:land .26s ease-out;}
 .played-card.win{outline:5px solid var(--mustard);}
 @keyframes land{from{transform:translateY(-34px) scale(1.06);opacity:.2;}to{transform:none;opacity:1;}}
-#fan-0{position:absolute;inset:11px 8px;}
-#fan-0 .card{position:absolute;left:0;top:0;width:var(--w);height:var(--h);padding:0;border:0;color:inherit;cursor:pointer;transition:transform .28s cubic-bezier(.3,.1,.2,1);animation:deal .3s ease-out backwards;}
+#hand{overflow:hidden;}
+#fan-0{position:absolute;inset:12px 6px 0;}
+#thumbs{position:absolute;inset:auto 0 -6px;display:flex;justify-content:center;gap:19%;z-index:60;pointer-events:none;}
+#thumbs svg{width:var(--thumb,34px);height:auto;} #thumbs svg:first-child{transform:rotate(-24deg);} #thumbs svg:last-child{transform:rotate(24deg);}
+#fan-0 .card{position:absolute;left:0;top:0;width:var(--w);height:var(--h);padding:0;border:0;color:inherit;cursor:pointer;box-shadow:0 0 0 1.5px rgba(59,35,24,.75);transition:transform .28s cubic-bezier(.3,.1,.2,1);animation:deal .3s ease-out backwards;}
 #fan-0 .card:active{scale:none;}
 #fan-0 .card.dim{background:var(--dim);}
-#fan-0 .card.picked{box-shadow:0 0 0 4px var(--mustard),0 6px 0 rgba(27,16,10,.4);z-index:2;}
+#fan-0 .card.picked{box-shadow:0 0 0 5px var(--mustard),0 0 0 6.5px var(--ink);}
 @keyframes deal{from{opacity:0;translate:0 26px;}to{opacity:1;translate:none;}}
 #control-panel{display:none;position:absolute;inset:5px var(--sidepad);}
 #control-panel.show{display:flex;align-items:center;justify-content:center;}
@@ -35,7 +38,15 @@
 @media(min-width:700px) and (min-height:560px){
   #screen-game{--mid:clamp(118px,27vh,280px);}
   .opt-btn{height:clamp(46px,8.5vh,62px);font-size:25px;} #cp-inner{gap:10px;}
-  #fan-0{inset:16px 24px;max-width:1540px;margin:0 auto;}
+  #fan-0{inset:14px 24px 0;max-width:1240px;margin:0 auto;} #thumbs{gap:150px;}
+}
+@media(max-width:699px) and (min-height:760px){#screen-game{--mid:134px;--face:58px;}}
+/* a wide screen: the hand on one side at full height, the table on the other */
+@media(orientation:landscape) and (min-width:900px) and (min-height:560px){
+  #screen-game.active{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"hand line" "hand seats" "hand mid" "hand act";}
+  #hand{border-top:0;border-bottom:0;border-inline-end:5px solid var(--ink);}
+  #mid{height:auto;min-height:0;} #trick-area{align-items:center;} .slot{height:auto;width:min(100%,25vh);}
+  .wide-only{display:none;} .narrow-only{display:inline;}
 }
 @media(orientation:landscape) and (max-height:559px){
   #mid{height:auto;min-height:0;}

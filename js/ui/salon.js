@@ -112,6 +112,10 @@ const suitPath = (s, x, y, k) => '<path transform="translate('+x+' '+y+') scale(
 const suit = (s, cls) => '<svg class="suit-ic '+(cls||'')+'" viewBox="-28 -29 56 58" role="img" aria-label="'+SUIT_NAME[s]+'">'+suitPath(s,0,0,1)+'</svg>';
 // The face of a card, 100 x 142. The paper itself is the element around it (.card / .pcell.face).
 const cardFace = (r, s) => '<svg viewBox="0 0 100 142" aria-hidden="true"><text x="'+(r==="10"?48:50)+'" y="66" text-anchor="middle" direction="ltr" font-family="Heebo, sans-serif" font-weight="800" font-size="'+(r==="10"?60:66)+'" letter-spacing="'+(r==="10"?-5:0)+'" fill="'+cardColor(s)+'">'+r+'</text>'+suitPath(s,50,104,1.12)+'</svg>';
+// The same card for a hand that is held as a fan: the rank and the suit sit in the left corner, the part that stays in sight.
+const fanFace = (r, s) => '<svg viewBox="0 0 100 142" aria-hidden="true"><text x="'+(r==="10"?24:25)+'" y="42" text-anchor="middle" direction="ltr" font-family="Heebo, sans-serif" font-weight="800" font-size="'+(r==="10"?41:46)+'" letter-spacing="'+(r==="10"?-5:0)+'" fill="'+cardColor(s)+'">'+r+'</text>'+suitPath(s,24,65,.66)+suitPath(s,64,104,.95)+'</svg>';
+// The thumbs that hold it, in the skin of the player's figure.
+const thumb = skin => '<svg viewBox="0 0 60 110" aria-hidden="true"><path d="M8 112V34Q8 6 30 6Q52 6 52 34V112z" fill="'+skin+'" stroke="'+INK+'" stroke-width="4"/><path d="M19 30Q19 15 30 15Q41 15 41 30Q30 36 19 30z" fill="#FFFAEE" fill-opacity=".55"/></svg>';
 const PETALS = Array.from({length:8}, (_,k)=>'<path d="M0 0Q14-18 0-36Q-14-18 0 0z" transform="rotate('+k*45+')" fill="'+(k%2?CLAY:CREAM)+'"/>').join("");
 const cardBack = '<svg viewBox="0 0 208 295" aria-hidden="true"><rect x="13" y="13" width="182" height="269" rx="12" fill="'+SAGE+'"/><rect x="27" y="27" width="154" height="241" rx="8" fill="none" stroke="'+PETROL+'" stroke-width="5"/><g transform="translate(104 147) scale(1.75)"><circle r="41" fill="'+PETROL+'"/>'+PETALS+'<circle r="8" fill="'+MUSTARD+'"/><path d="M0-62L7-52L0-42L-7-52zM0 62L7 52L0 42L-7 52z" fill="'+PETROL+'"/></g></svg>';
 
@@ -164,6 +168,6 @@ function hero(game){
 }
 
 window.Salon = {hero, INK, CLAY, CLAY_DARK, MUSTARD, CREAM, PAPER, PETROL, SAGE, CARD_RED, PEOPLE, person, skinOf, face, fabrics, FABRICS,
-  suit, suitPath, cardFace, cardBack, frieze, edge, isRed, myLook, setMyLook, lookFor, nextLook};
+  suit, suitPath, cardFace, fanFace, thumb, cardBack, frieze, edge, isRed, myLook, setMyLook, lookFor, nextLook};
 if(document.body) fabrics(); else document.addEventListener('DOMContentLoaded', fabrics);
 })();

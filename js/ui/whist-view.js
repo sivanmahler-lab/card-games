@@ -102,49 +102,55 @@ function animateTrickToWinner(winner, cb){
 }
 
 /* ---------- my hand ----------
-   The size of the cards and the number of rows are set for 13 cards, once per screen size, so a card never grows or
-   shrinks during a round. A card stays in its own row; when one leaves, only the rest of its row closes the gap. */
-let _hand = {deal:null, w:0, h:0, rows:new Map()};
-function handGrid(W, H){
-  const GX = 5, GY = 7;
-  let best = null;
-  for(let r=1;r<=4;r++){
-    const cols = Math.ceil(13/r);
-    const w = Math.min((W-(cols-1)*GX)/cols, (H-8-(r-1)*GY)/r/1.42, 112);
-    if(!best || w>best.w+.5) best = {r, cols, w};
+   Held as a fan. On a phone, two arcs one behind the other, so that each card shows a strip wide enough to read and to
+   touch; from seven cards down, one arc. The size of the cards is set for 13 cards, once per screen size, so a card
+   never grows or shrinks during a round. When a card leaves, its arc closes the gap. */
+let _hand = {deal:null, w:0, rows:new Map()};
+const rad = d => d*Math.PI/180;
+function fanSize(W, H){
+  const two = W<1000, per = two ? 7 : 13, half = two ? 17 : 22;      // half: the angle of the last card, in degrees
+  const LIFT = 16, BACK = .68, SINK = .08;                             // how much of the back arc shows; how deep the hand holds
+  const sin = Math.sin(rad(half)), cos = Math.cos(rad(half));
+  let w = 176, h, R, strip;
+  for(;; w--){
+    h = w*1.42;
+    R = Math.min((W/2 - w/2*cos - h/2*sin)/sin, w*.6*(per-1)/(2*rad(half)));
+    strip = 2*R*rad(half)/(per-1);
+    const tall = h*(1-SINK) + (two ? h*BACK : 0) + R*(1-cos) + LIFT;
+    if(tall<=H && strip>=w*.44 || w<=44) break;
   }
-  return {r:best.r, w:Math.floor(best.w), h:Math.floor(best.w*1.42), GX, GY};
+  return {two, per, w, h, R, step:2*half/(per-1), back:h*BACK, sink:h*SINK};
 }
 function renderHand(){
   const fan = document.getElementById('fan-0'), me = seatFor(0), hand = S.hands[me]||[];
   const W = fan.clientWidth, H = fan.clientHeight;
   if(!W || !H) return;
   const key = c=>c.suit+'-'+c.rank;
-  if(_hand.deal!==S.dealNum || _hand.W!==W || _hand.H!==H || hand.some(c=>!_hand.rows.has(key(c)))){
-    const g = handGrid(W, H);
-    const fresh = _hand.deal!==S.dealNum;
-    _hand = Object.assign(g, {deal:S.dealNum, W, H, rows:new Map()});
-    const per = Math.ceil(hand.length/g.r)||1;
-    hand.forEach((c,i)=>_hand.rows.set(key(c), Math.floor(i/per)));
-    if(fresh) fan.innerHTML = '';
-    fan.style.setProperty('--w', g.w+'px'); fan.style.setProperty('--h', g.h+'px');
+  if(_hand.deal!==S.dealNum || _hand.W!==W || _hand.H!==H){
+    if(_hand.deal!==S.dealNum) fan.querySelectorAll('.card').forEach(el=>el.remove());
+    _hand = Object.assign(fanSize(W, H), {deal:S.dealNum, W, H, rows:new Map()});
+    fan.style.setProperty('--w', _hand.w+'px'); fan.style.setProperty('--h', _hand.h.toFixed(1)+'px');
+    fan.parentElement.style.setProperty('--thumb', Math.round(_hand.w*.36)+'px');
   }
+  const f = _hand, n = hand.length;
+  // An arc keeps its cards until the whole hand fits in one.
+  if(!f.two || n<=f.per) f.rows.clear();
+  else if(hand.some(c=>!f.rows.has(key(c)))){ f.rows.clear(); hand.forEach((c,i)=>f.rows.set(key(c), i<Math.ceil(n/2) ? 0 : 1)); }
+  const arcs = f.rows.size ? [hand.filter(c=>f.rows.get(key(c))===0), hand.filter(c=>f.rows.get(key(c))===1)] : [[], hand];
+
   const legal = getLegalCardsForHuman();
   const mine = S.phase==='playing' && S.currentTrick.length<4 && currentTrickPlayer()===me && S.isHuman[me];
   const ok = c => !legal || legal.some(l=>l.suit===c.suit && l.rank===c.rank);
   if(selectedCard && !(mine && hand.some(c=>c.suit===selectedCard.suit && c.rank===selectedCard.rank && ok(c)))) selectedCard = null;
-  const old = new Map([...fan.children].map(el=>[el.dataset.key, el]));
-  const {r, w, h, GX, GY} = _hand;
-  const rows = Array.from({length:r}, (_,k)=>hand.filter(c=>_hand.rows.get(key(c))===k));
-  const top = (H - (r*h+(r-1)*GY))/2 + 2;
-  let n = 0;
-  rows.forEach((row,k)=>row.forEach((c,i)=>{
+  const old = new Map([...fan.querySelectorAll('.card')].map(el=>[el.dataset.key, el]));
+  let k = 0;
+  arcs.forEach((arc,row)=>arc.forEach((c,i)=>{
     let el = old.get(key(c));
     if(!el){
       el = document.createElement('button');
       el.type = 'button'; el.dataset.key = key(c);
-      el.innerHTML = cardInner(c); el.setAttribute('aria-label', cardLabel(c));
-      el.style.animationDelay = (n*.022).toFixed(3)+'s';
+      el.innerHTML = Salon.fanFace(RANK_LABEL(c.rank), cardSuit(c.suit)); el.setAttribute('aria-label', cardLabel(c));
+      el.style.animationDelay = (k*.022).toFixed(3)+'s';
       el.onclick = ()=>tapCard(c);
       fan.appendChild(el);
     }
@@ -152,12 +158,18 @@ function renderHand(){
     const picked = !!selectedCard && key(selectedCard)===key(c);
     el.className = 'card'+(mine && !ok(c) ? ' dim' : '')+(picked ? ' picked' : '');
     el.setAttribute('aria-pressed', picked);
-    // right to left, like the rest of the page
-    const x = (W + row.length*w + (row.length-1)*GX)/2 - (i+1)*w - i*GX, y = top + k*(h+GY) - (picked ? 6 : 0);
-    el.style.transform = 'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
-    n++;
+    // The first card is the rightmost, and lies on top: every card shows its left corner.
+    const deg = ((arc.length-1)/2-i)*f.step, a = rad(deg), r = f.R+(picked ? 16 : 0);
+    const x = W/2 + r*Math.sin(a) - f.w/2;
+    const y = H + f.sink - f.h - (row===0 ? f.back : 0) - f.R*(1-Math.cos(rad((f.per-1)/2*f.step))) + f.R - r*Math.cos(a);
+    el.style.zIndex = row*20 + arc.length-i;
+    el.style.transform = 'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+deg.toFixed(2)+'deg)';
+    k++;
   }));
   old.forEach(el=>el.remove());
+  const skin = Salon.skinOf(lookOf(me)), th = document.getElementById('thumbs');
+  if(th.dataset.skin!==skin){ th.dataset.skin = skin; th.innerHTML = Salon.thumb(skin)+Salon.thumb(skin); }
+  th.style.display = n ? '' : 'none';
 }
 // First tap picks a card, a second tap (or the button below) throws it. A card that is not allowed now says why.
 function tapCard(c){
