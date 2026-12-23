@@ -1811,7 +1811,7 @@ function enterRoom(ref, code, seat, host, myName){
 function createRoom(){
   const myName = readOnlineName();
   if(!myName) return;
-  return onlineAction('פותחים חדר...', async ()=>{
+  return onlineAction('פותחים שולחן...', async ()=>{
     let code, taken = true;
     while(taken){
       code = genRoomCode();
@@ -1831,7 +1831,7 @@ function joinRoom(){
   if(!/^[A-Z0-9]{6}$/.test(code)){ onlineFail('קוד הערב הוא 6 אותיות באנגלית או ספרות'); return; }
   const myName = readOnlineName();
   if(!myName) return;
-  return onlineAction('מצטרפים לחדר...', async ()=>{
+  return onlineAction('מצטרפים לשולחן...', async ()=>{
     const ref = fbDB.ref('sheshiyot_rooms/'+code);
     const data = (await UI.net(ref.once('value'))).val();
     if(!data || !data.meta){ onlineFail('לא מצאנו שולחן עם הקוד '+UI.ltr(code)+'. בדקו את הקוד ונסו שוב.'); return; }
@@ -1840,7 +1840,7 @@ function joinRoom(){
     // Coming back: a seat already held under this name goes back to this player (see rejoinSeat).
     const rejoin = findRejoinSeat(code, data.players||{}, myName);
     if(rejoin>=0){ await rejoinSeat(code, rejoin, myName, data); UI.onlineMsg(''); return; }
-    if(rejoin===-2){ onlineFail('השם הזה כבר מחובר לחדר. בחרו שם אחר, ואם זה המקום שלכם נסו שוב בעוד כמה שניות.'); return; }
+    if(rejoin===-2){ onlineFail('השם הזה כבר מחובר לשולחן. בחרו שם אחר, ואם זה המקום שלכם נסו שוב בעוד כמה שניות.'); return; }
     if(data.meta.status!=='waiting'){ onlineFail('המשחק בשולחן הזה כבר התחיל. לחזרה למקום שלכם, היכנסו באותו שם ששיחקתם בו.'); return; }
     // A transaction per seat, so two people joining at the same moment never get the same one.
     for(let seat=1; seat<4; seat++){
@@ -1848,7 +1848,7 @@ function joinRoom(){
       if(!res.committed) continue;
       ref.child('meta/lastActive').set(Date.now()).catch(()=>{});
       enterRoom(ref, code, seat, false, myName);
-      sendAdminAlert(`👥 שישיות - הצטרפות לחדר: ${myName}`);
+      sendAdminAlert(`👥 שישיות - הצטרפות לשולחן: ${myName}`);
       return;
     }
     onlineFail('השולחן מלא: כבר יש בו 4 שחקנים.');
